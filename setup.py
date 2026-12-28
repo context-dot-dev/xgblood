@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from setuptools import Extension, setup
+from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_ext import build_ext
 
 if sys.platform == "darwin":
@@ -20,6 +21,14 @@ else:
     suffix, loader = "so", "$ORIGIN"
 
 
+class HostWheel(bdist_wheel):
+    def get_tag(self):
+        impl, abi, tag = super().get_tag()
+        if sys.platform == "darwin" and tag.endswith("_universal2"):
+            tag = tag.removesuffix("universal2") + platform.machine()
+        return impl, abi, tag
+
+
 class BuildBlood(build_ext):
     def run(self):
         libraries = [f"build/{name}.{suffix}" for name in ("libxgblood", "libxgblood_inference")]
@@ -30,7 +39,7 @@ class BuildBlood(build_ext):
 
 
 setup(
-    cmdclass={"build_ext": BuildBlood},
+    cmdclass={"build_ext": BuildBlood, "bdist_wheel": HostWheel},
     ext_modules=[
         Extension(
             "xgblood.inference._arrays",
