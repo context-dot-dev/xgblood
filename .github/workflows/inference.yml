@@ -52,6 +52,7 @@ jobs:
           uv venv --python 3.12
           uv pip install -r requirements.txt py-ubjson==0.16.1 pandas==3.1.2
           .venv/bin/python -m inference.report
+          .venv/bin/python -m inference.heldout_report evidence/heldout/*/*
           git diff --exit-code -- evidence/inference-summary.json
           make inference
           .venv/bin/python -m inference.verify

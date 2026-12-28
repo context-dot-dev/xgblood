@@ -1,6 +1,6 @@
 # XGBlood implementation and verification
 
-[Back to XGBlood](../README.md) · [Prediction benchmarks](#prediction-benchmarks) · [Build](#build-and-run) · [Test coverage](#coverage-and-limits) · [Training and prediction](#performance)
+[Back to XGBlood](../README.md) · [Prediction benchmarks](#held-out-cpu-benchmarks) · [Build](#build-and-run) · [Test coverage](#coverage-and-limits) · [Training and prediction](#performance)
 
 Run commands from the repository root. In addition to the [prepared CPU predictor](#run-an-existing-model), the partial Blood port of [XGBoost 3.5.0](https://github.com/dmlc/xgboost/tree/v3.5.0) has two entry points.
 
@@ -25,11 +25,110 @@ plan.predict(X, out=scores)  # reuse a writable float32 output
 
 For a file, use `from xgblood.inference import load_model` and `plan = load_model("model.ubj", threads=4)`. JSON works too. With scikit-learn, pass `estimator.get_booster()` to `prepare`. This scores every tree. If early stopping selected a shorter prefix, slice the booster before preparing it. Predictions follow the booster objective, so a binary logistic model returns probabilities. The plan owns a snapshot. Prepare it again after changing the model.
 
-Use C-contiguous float32 rows in training column order. The plan does not validate column names. Reordering a DataFrame can silently change the result. Sparse inputs are densified. The plan handles scalar-leaf tree ensembles, including multiclass, parallel trees and dropout weights. It reuses the direct predictor for categorical masks, per-call base margins and empty ensembles. The native API remains the broader choice for vector leaves, linear models, explanations and GPU execution.
+Use C-contiguous float32 rows in training column order. Models with feature names check DataFrame labels and their order, including after JSON or UBJSON import. Unnamed models and NumPy arrays are positional. The [column check](../inference/columns.py) exercises [four layouts](../evidence/inference-columns.json). Sparse inputs are densified. The plan handles scalar-leaf tree ensembles, including multiclass, parallel trees and dropout weights. It reuses the direct predictor for categorical masks, per-call base margins and empty ensembles. The native API remains the broader choice for vector leaves, linear models, explanations and GPU execution.
 
 The scorer packs shallow trees into arrays once, keeps child links for deep or sparsely populated trees, and preserves the model's floating-point addition order. It traverses eight rows together. A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Concurrent callers can share the plan with separate output buffers.
 
-### Prediction benchmarks
+## Held-out CPU benchmarks
+
+We froze the [workloads](../inference/workloads.py) before measuring them. None of these models informed scorer tuning. They measure prediction cost, not predictive quality. Do not compare absolute times between datasets. Each job ran in its own GitHub-hosted Ubuntu 24.04 x86-64 VM, pinned to one logical CPU with one thread per predictor. Other tenants can still affect timings.
+
+| Input | Training rows | Test rows | Trees | Max depth | Test split |
+| --- | ---: | ---: | ---: | ---: | --- |
+| RAND Health Insurance Experiment, any visits | 16,152 | 4,038 | 128 | 5 | Random 20% of records |
+| Diamonds, price | 43,152 | 10,788 | 256 | 7 | Random 20% of records |
+| NYC flights, arrival over 15 minutes late | 273,355 | 53,991 | 1,024 | 6 | November and December |
+
+The CSVs come from pinned packages and have SHA-256 checksums. The first two datasets hold out records, so repeated feature combinations can cross the split. This affects 3,970 visits rows and 110 diamond rows. Diamond categories use alphabetical codes fitted on training data. The flight case excludes flights with unknown arrival delay and masks 10% of departure delays at random to exercise missing-value routing. Its eight features are available at departure.
+
+### Warm latency
+
+The tables below use the first run, selected by start time. Visits ran on AMD EPYC 9V45, diamonds on Intel Xeon Platinum 8573C and flights on AMD EPYC 9V74. The [raw reports](../evidence/heldout) include all observations. The Python baseline is XGBoost 3.5.0 `Booster.inplace_predict` with its usual validation and output allocation. XGBlood uses `plan.predict` with output allocation. Both score the same C-contiguous float32 slices. No cached predictions, data conversion, model loading or network latency enter the warm measurements.
+
+| Python API | Rows | XGBoost p50 (µs) | XGBlood p50 / p95 / p99 (µs) | XGBlood rows/s | Speedup (95% CI) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Visits | 1 | 43.97 | 3.72 / 4.05 / 8.16 | 259,345 | 11.832× (11.768–11.883) |
+| Visits | 32 | 86.62 | 23.64 / 24.86 / 34.71 | 1,330,839 | 3.665× (3.647–3.678) |
+| Visits | 1,024 | 876.12 | 698.22 / 728.35 / 836.79 | 1,458,248 | 1.255× (1.246–1.266) |
+| Diamonds | 1 | 60.79 | 9.79 / 12.38 / 22.42 | 96,905 | 6.208× (6.163–6.254) |
+| Diamonds | 32 | 218.23 | 67.27 / 79.13 / 98.09 | 460,891 | 3.244× (3.193–3.262) |
+| Diamonds | 1,024 | 2,795.08 | 2,083.81 / 2,243.02 / 2,826.23 | 480,335 | 1.341× (1.331–1.347) |
+| Flights | 1 | 148.37 | 35.78 / 47.66 / 70.98 | 26,379 | 4.146× (4.126–4.166) |
+| Flights | 32 | 789.18 | 396.89 / 431.22 / 519.66 | 79,127 | 1.988× (1.973–1.998) |
+| Flights | 1,024 | 17,974.41 | 12,408.56 / 12,665.18 / 13,362.11 | 82,089 | 1.449× (1.446–1.451) |
+
+The [C timer](../inference/native_clock.c) measures each native API using prebuilt inputs. XGBoost still parses the dense array interface and configuration. Treelite GTIL 4.8.1 gets a prepared configuration, TL2cgen 1.0.0 a prebuilt DMatrix, and XGBlood pointers to packed trees and caller-owned memory. Zeroing output buffers, copying the XGBoost result and checking outputs are outside the timer. TL2cgen compilation with GCC 13 and `-O3 -march=native` is excluded. These figures measure API latency with different calling conventions. They cannot isolate tree traversal.
+
+| Native p50 (µs) | Rows | XGBoost | Treelite GTIL | TL2cgen | XGBlood |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Visits | 1 | 14.84 | 10.16 | 3.10 | 2.30 |
+| Visits | 32 | 54.28 | 263.91 | 38.90 | 22.13 |
+| Visits | 1,024 | 824.54 | 8,346.30 | 889.50 | 693.98 |
+| Diamonds | 1 | 21.60 | 24.30 | 8.87 | 8.73 |
+| Diamonds | 32 | 167.12 | 714.91 | 175.14 | 65.84 |
+| Diamonds | 1,024 | 2,704.65 | 22,706.42 | 4,571.36 | 2,073.91 |
+| Flights | 1 | 83.16 | 172.04 | 75.93 | 34.54 |
+| Flights | 32 | 706.74 | 5,108.54 | 1,937.98 | 391.41 |
+| Flights | 1,024 | 17,653.04 | 162,911.22 | 60,731.67 | 12,378.60 |
+
+[Python](../inference/serving.py) and [native](../inference/native_bench.py) runs each use one warm-up block and 21 timed blocks with randomized engine order. Each block pairs requests across engines. At 1, 32 and 1,024 rows, Python records 2,121, 903 and 525 calls per engine, and native records 1,071, 651 and 525. Rows/s divides all rows by summed call time at concurrency one. The [bootstrap](../inference/latency.py) draws 4,096 paired resamples of whole blocks. Intervals describe within-run variability only. A p99 based on 525 timings leaves about five observations in the upper tail.
+
+We checked the entire held-out set and all timed predictions against XGBoost 3.5.0 from the xgboost-cpu wheel. The first run’s XGBlood outputs and margins matched exactly. Treelite and TL2cgen differed by at most 0.02149 in diamond price and 0.000001 in probabilities. The harness accepts absolute and relative tolerances of 1e-6 for XGBlood, and absolute error up to 1e-5 times the largest absolute reference value (minimum scale 1) for the other two scorers.
+
+### Repeat runs
+
+[Run 1](https://github.com/context-dot-dev/xgblood/actions/runs/52382551918), [Run 2](https://github.com/context-dot-dev/xgblood/actions/runs/52383031678) and [Run 3](https://github.com/context-dot-dev/xgblood/actions/runs/52383183078) used the same benchmark code. The workflow trained each model again on a fresh VM. Each dataset’s model and input hashes matched across all three runs. Ratios below divide XGBoost’s median time by XGBlood’s on that VM. Separate runner assignments can change the CPU model. The repeats show how results varied across these machines.
+
+| Dataset | Run | CPU | Python speedup at 1 / 32 / 1,024 rows | Native speedup at 1 / 32 / 1,024 rows |
+| --- | ---: | --- | ---: | ---: |
+| Visits | [1](../evidence/heldout/run1/visits) | EPYC 9V45 | 11.83× / 3.66× / 1.25× | 6.44× / 2.45× / 1.19× |
+| Visits | [2](../evidence/heldout/run2/visits) | EPYC 7763 | 22.47× / 4.97× / 1.21× | 6.80× / 2.33× / 1.11× |
+| Visits | [3](../evidence/heldout/run3/visits) | EPYC 9V74 | 15.36× / 4.39× / 1.26× | 5.72× / 2.57× / 1.18× |
+| Diamonds | [1](../evidence/heldout/run1/diamonds) | Xeon 8573C | 6.21× / 3.24× / 1.34× | 2.47× / 2.54× / 1.30× |
+| Diamonds | [2](../evidence/heldout/run2/diamonds) | EPYC 7763 | 9.40× / 3.26× / 1.27× | 3.06× / 2.33× / 1.20× |
+| Diamonds | [3](../evidence/heldout/run3/diamonds) | Xeon 8370C | 8.78× / 3.08× / 1.18× | 2.60× / 1.98× / 1.13× |
+| Flights | [1](../evidence/heldout/run1/flights) | EPYC 9V74 | 4.15× / 1.99× / 1.45× | 2.41× / 1.81× / 1.43× |
+| Flights | [2](../evidence/heldout/run2/flights) | Xeon 8573C | 4.01× / 2.25× / 1.40× | 2.41× / 1.95× / 1.40× |
+| Flights | [3](../evidence/heldout/run3/flights) | EPYC 9V74 | 4.13× / 2.00× / 1.46× | 2.46× / 1.83× / 1.44× |
+
+### Startup and memory
+
+Medians across seven fresh Python processes per engine in the first run. Startup measures process creation through the first result, including imports, loading the NumPy test file, loading the JSON model and scoring one row. The filesystem cache can be warm. Peak resident memory includes the interpreter, imports and transient allocations through first prediction. Preparing a live booster separately measures JSON export, parsing and packing in a warm process.
+
+| Workload | Startup ms, XGBoost / XGBlood | JSON load ms, XGBoost / XGBlood | Peak MiB, XGBoost / XGBlood | Live prepare ms |
+| --- | ---: | ---: | ---: | ---: |
+| Visits | 116.1 / 107.2 | 9.8 / 25.4 | 60.8 / 42.2 | 26.2 |
+| Diamonds | 172.7 / 188.9 | 68.6 / 108.0 | 90.9 / 58.9 | 124.7 |
+| Flights | 313.5 / 470.2 | 164.5 / 368.1 | 129.2 / 78.9 | 392.0 |
+
+We do not flush the page cache or simulate a service queue. The flight example’s estimated break-even point divides the difference in median startup times by the difference in median one-row warm latencies. This assumes sequential calls of the same size.
+
+### Reproduce the held-out runs
+
+The [benchmark workflow](../.github/workflows/benchmarks.yml) builds each case on a separate VM. For a local Linux x86-64 run, install Blood 0.0.22, Clang, Make, GCC, uv and Python 3.12 with headers. Run from the checkout root. Set `BLOOD_CC=clang-16` if the system Clang is too old.
+
+```sh
+set -e
+uv venv --python 3.12
+uv pip install -r requirements-inference.txt
+make inference
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+py=.venv/bin/python
+cpu=$("$py" -c 'import os; print(min(os.sched_getaffinity(0)))')
+for case in visits diamonds flights; do
+  dir="build/heldout/$case"
+  "$py" -m inference.workloads "$case" "$dir"
+  taskset -c "$cpu" "$py" -m inference.serving "$dir" --output "$dir/python.json"
+  taskset -c "$cpu" "$py" -m inference.native_bench --data "$dir" --output "$dir/native.json"
+done
+"$py" -m inference.heldout_report build/heldout/*
+```
+
+To verify archived timings without training, run `.venv/bin/python -m inference.heldout_report evidence/heldout/*/*`. This checks matching model, input and library hashes between APIs, then recomputes medians, p95, p99, throughput and confidence intervals from the raw samples. Each job trains locally. Different CPUs can produce different model hashes. Use the manifest in each Python report to identify the exact comparison.
+
+## Prediction benchmarks
+
+The original synthetic workloads below informed tuning. See the [held-out models](#held-out-cpu-benchmarks) for an independent comparison.
 
 Each entry is the median of four per-model speedups over XGBoost 3.5.0 `inplace_predict` with the same CPU thread budget. Each speedup divides the upstream median latency by the prepared median latency including output allocation. The [summary](../evidence/inference-summary.json) also compares the original single-threaded Blood predictor. The four models cover binary classification, depth-ten regression, regression with 25% missing inputs, and multiclass classification.
 
@@ -50,7 +149,7 @@ The [Mac](../evidence/inference-verify.json) and [Linux](../evidence/inference-v
 
 ### Reproduce prediction benchmarks
 
-Install the [quickstart dependencies](../README.md#quickstart). On an unchanged checkout, check the archived library and input hashes across thread counts and regenerate the summary from the recorded samples.
+Follow [Build from source](../README.md#quickstart) in the quickstart. On an unchanged checkout, check the archived library and input hashes across thread counts and regenerate the summary from the recorded samples.
 
 ```sh
 .venv/bin/python -m inference.report
