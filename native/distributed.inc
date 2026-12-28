@@ -32,30 +32,19 @@ void merge_categories(Matrix& dst, Matrix const& src) {
     U width = target.type.empty() ? 0 : target.type.at(2) - '0';
     Dictionary merged;
     merged.type = target.type;
-    if (!width) merged.offsets.push_back(0);
-    std::map<vector<uint8_t>, bool> seen;
-    for (Dictionary const* d : {static_cast<Dictionary const*>(&target), &incoming}) {
-      require(width ? d->values.size() % width == 0 : !d->offsets.empty(), "Invalid dictionary");
-      U n = width ? d->values.size() / width : d->offsets.size() - 1;
-      for (U i = 0; i < n; ++i) {
-        U begin = width ? i * width : d->offsets[i];
-        U end = width ? begin + width : d->offsets[i + 1];
-        require(begin <= end && end <= d->values.size(), "Invalid category offsets");
-        vector<uint8_t> key(d->values.begin() + begin, d->values.begin() + end);
-        if (!seen.emplace(key, true).second) continue;
-        merged.values.insert(merged.values.end(), key.begin(), key.end());
-        require(merged.values.size() <= INT32_MAX && seen.size() <= 16777216, "Too many categories");
-        if (!width) merged.offsets.push_back(merged.values.size());
-      }
-    }
+    merged.values.resize(target.values.size() + incoming.values.size());
+    merged.offsets.resize(target.offsets.size() + incoming.offsets.size());
+    U sizes[2]{};
+    require(xgn_merge_categories(SLICE(target.values), SLICE(target.offsets), SLICE(incoming.values),
+                                 SLICE(incoming.offsets), width, SLICE(merged.values),
+                                 SLICE(merged.offsets), sizes, 2), "Invalid distributed dictionary");
+    merged.values.resize(sizes[0]);
+    merged.offsets.resize(sizes[1]);
     target = std::move(merged);
   }
 }
 
-struct Shape {
-  U rows, cols, label, weight, margin, lower, upper, features, groups;
-  U quantile, bins, metadata, gradient, hessian;
-};
+using Shape = xgblood_ShardShape;
 
 std::shared_ptr<Matrix> gather(Matrix const& local, F* grad, F* hess) {
   int world = XGCommunicatorGetWorldSize(), rank = XGCommunicatorGetRank();
@@ -83,17 +72,15 @@ std::shared_ptr<Matrix> gather(Matrix const& local, F* grad, F* hess) {
            hess ? hess->size() : 0};
     broadcast(&p, sizeof(p), i);
     if (!p.rows) continue;
-    require(p.rows <= UINT32_MAX - total && p.cols && p.cols <= INT32_MAX,
-            "Invalid distributed matrix shape");
-    require(p.metadata <= 64 * 1024 * 1024 && p.groups <= UINT32_MAX, "Invalid distributed metadata");
-    require(p.label % p.rows == 0 && p.margin % p.rows == 0 && (!p.features || p.features == p.cols) &&
-                (!p.lower || p.lower == p.rows) && (!p.upper || p.upper == p.rows) &&
-                (!p.weight || p.weight == (p.groups ? p.groups - 1 : p.rows)),
-            "Inconsistent distributed metadata dimensions");
-    require(p.gradient == p.hessian && (grad ? p.gradient && p.gradient % p.rows == 0 : !p.gradient),
-            "Inconsistent distributed derivatives");
+    switch (xgn_shard_shape(&p, total, targets, grad != nullptr)) {
+      case 1: break;
+      case -2: throw std::invalid_argument("Invalid distributed metadata");
+      case -3: throw std::invalid_argument("Inconsistent distributed metadata dimensions");
+      case -4: throw std::invalid_argument("Inconsistent distributed derivatives");
+      case -5: throw std::invalid_argument("Inconsistent number of targets across workers.");
+      default: throw std::invalid_argument("Invalid distributed matrix shape");
+    }
     if (!total) targets = p.label / p.rows;
-    require(p.label / p.rows == targets, "Inconsistent number of targets across workers.");
     auto& shard = shards[i];
     shard.cols = p.cols;
     shard.rows = p.rows;

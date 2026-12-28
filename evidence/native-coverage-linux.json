@@ -1,7 +1,8 @@
 {
   "commit": "e7af83f73036892b4f82b08f73efe06b3904e392",
-  "source_sha256": "0d92c11a1dd35b3beffcbc584523a6c65fdd2813fff49421014035a5eeafc81b",
-  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+  "source_sha256": "481179999b50bf2ddf649f49555f8129a99269e9c8d5dfcbc8dc5f9196480433",
+  "library_sha256": "f4b37aa4e71006461d158f94885b3310c3a27b4298693bd14f8eeffe554a4081",
+  "adapter_library_sha256": "3c32a508b703662a249080b69a6f33832e79e4bc4c8c803d6e0196f77f3a5ed3",
   "python": {
     "full": {
       "xpassed": 2,
@@ -29,7 +30,7 @@
     }
   },
   "python_fixed_width": {
-    "library_sha256": "7ce5e33dd965ba571ebebddf0eccf8dc902ae6c7605bdd2af70e918b9e32a518",
+    "library_sha256": "c4cd4cab269aa129d43e09e5c8b6140d4e67ab394b4a8ac204f81d7b026f82a6",
     "counts": {
       "xpassed": 2,
       "xfailed": 0,
@@ -73,9 +74,9 @@
       "Json.DISABLED_RoundTripExhaustive"
     ],
     "missing": [],
-    "observed_entering_blood": 447,
-    "without_observed_entry": 372,
-    "distinct_blood_functions": 111,
+    "observed_entering_blood": 449,
+    "without_observed_entry": 370,
+    "distinct_blood_functions": 127,
     "host_support": [
       "tests/cpp/helpers.cc",
       "src/common/host_device_vector.cc",
@@ -107,7 +108,7 @@
   },
   "python_gpu": {
     "passed": 374,
-    "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d"
+    "library": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a"
   },
   "python_sycl": {
     "counts": {
@@ -118,7 +119,7 @@
       "failed": 0,
       "error": 0
     },
-    "library": "ac2cd53e26441c7f567726dfde683c111e7f83374726890b911247f7510aed6e"
+    "library": "6df96f5b1702f210449584053150d2b69eccae4b07937ba4924af46a3e0757da"
   },
   "device_suites": {
     "cuda-spark": {
@@ -130,7 +131,7 @@
         "failed": 0,
         "error": 0
       },
-      "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d"
+      "library": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a"
     },
     "cuda-dask": {
       "counts": {
@@ -141,7 +142,7 @@
         "failed": 0,
         "error": 0
       },
-      "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d"
+      "library": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a"
     },
     "jvm": {
       "counts": {
@@ -150,7 +151,7 @@
         "spark": 83,
         "spark_gpu": 25
       },
-      "library": "e4bc0faf8c08c31805a766ec9c6c992884ab05684ce2e29031b607e56a20be04"
+      "library": "9d6137c1e6841835d8d06835f0e5772d528e47d0c1b5df2097a5a94343711400"
     },
     "cpp_sycl": {
       "passed": 904,
@@ -174,7 +175,7 @@
         "Allocator.DISABLED_OOM",
         "Json.DISABLED_RoundTripExhaustive"
       ],
-      "library_sha256": "e4bc0faf8c08c31805a766ec9c6c992884ab05684ce2e29031b607e56a20be04"
+      "library_sha256": "9d6137c1e6841835d8d06835f0e5772d528e47d0c1b5df2097a5a94343711400"
     },
     "cpp_nccl": {
       "passed": 1400,
@@ -189,7 +190,7 @@
         "Allocator.DISABLED_OOM",
         "Json.DISABLED_RoundTripExhaustive"
       ],
-      "library_sha256": "e4bc0faf8c08c31805a766ec9c6c992884ab05684ce2e29031b607e56a20be04"
+      "library_sha256": "9d6137c1e6841835d8d06835f0e5772d528e47d0c1b5df2097a5a94343711400"
     }
   },
   "jvm_gpu_source_inventory": [
@@ -205,8 +206,8 @@
   ],
   "outside_these_python_reports": [],
   "cross_platform": {
-    "train": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
-    "inference": "0a765d595997d3c2d2ef35f1abd3bfcc53f7f656962008ee52608cd18b973cbf",
+    "train": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a",
+    "inference": "3c100c9870f17a2373f1ba1143691bd8e6270f678c3083c69ced02d45e60e3be",
     "artifacts": {
       "interop-gpu.pkl": "54c6a27888b426b7518025ea385640ed26193b45cf83ff07d22d7284931d334a",
       "interop-gpu.ubj": "dd7986624fa224274a712a02c3adefb289b9025ebaacd9ea7ace120c6ef084ff"

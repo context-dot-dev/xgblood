@@ -35,50 +35,46 @@ void parallel(size_t n, Kernel kernel) {
 }
 
 template <class Kernel>
-int tiles(size_t rows, Kernel kernel) {
-  if (!rows) return 0;
+uint64_t tiles(size_t len, uint64_t cols, size_t width, size_t margins, size_t output,
+               size_t cuts, Kernel kernel) {
   static auto const units = queue().get_device().get_info<sycl::info::device::max_compute_units>();
-  size_t block = std::max<size_t>(256, 1 + (rows - 1) / (2 * units));
-  size_t n = 1 + (rows - 1) / block;
-  std::vector<int> status(n);
-  auto results = status.data();
-  parallel(n, [=](size_t i) {
-    size_t start = i * block;
-    results[i] = kernel(start, std::min(block, rows - start));
-  });
-  return *std::min_element(status.begin(), status.end());
+  auto plan = [&](xgblood_SyclTile* data, size_t size) {
+    return xgn_sycl_tiles(len, cols, width, margins, output, units, data, size);
+  };
+  auto n = plan(nullptr, 0);
+  if (!n) return 0;
+  std::vector<xgblood_SyclTile> tasks(n);
+  auto items = tasks.data();
+  if (plan(items, n) != n) return 0;
+  parallel(n, [=](size_t i) { items[i].status = kernel(items[i]); });
+  return xgn_sycl_result(items, n, cuts);
 }
 
 inline uint64_t index(float const* x, size_t len, uint64_t cols, uint64_t limit,
                       float const* weights, size_t nw, uint32_t* bins, size_t nb, uint64_t* offsets,
                       size_t no, float* cuts, size_t cap, uint8_t* bytes, size_t nbytes) {
-  if (!cols || !len || len % cols || nb != len || nbytes != len || no != cols + 1) return 0;
-  auto stride = cap / cols;
+  auto stride = xgn_sycl_stride(len, cols, nb, no, cap, nbytes);
+  if (!stride) return 0;
   parallel(cols, [=](size_t col) {
     offsets[col + 1] =
         xgn_sycl_cuts(x, len, cols, col, limit, weights, nw, cuts + col * stride, stride);
   });
   auto size = xgn_sycl_pack(cuts, cap, offsets, no);
   if (!size) return 0;
-  auto status = tiles(len / cols, [=](size_t first, size_t n) {
-    auto offset = first * cols;
-    return xgn_sycl_bins(x + offset, n * cols, cuts, size, offsets, no, bins + offset, n * cols,
-                         bytes + offset, n * cols);
+  return tiles(len, cols, 0, 0, nb, size, [=](xgblood_SyclTile const& t) {
+    return xgn_sycl_bins(x + t.input, t.input_len, cuts, size, offsets, no,
+                         bins + t.output, t.output_len, bytes + t.output, t.output_len);
   });
-  return status ? 2 * size + (status == 2) : 0;
 }
 
 inline int predict(float const* x, size_t len, uint64_t cols, xgblood_Node const* nodes, size_t nn,
                    uint32_t const* roots, size_t nt, float const* base, size_t width,
                    float const* initial, size_t ni, uint32_t objective, uint32_t mode, float* out,
                    size_t size, uint32_t const* masks, size_t nm) {
-  if (!len || !cols || len % cols || size % (len / cols) || (ni && ni != len / cols * width))
-    return 0;
-  auto stride = size / (len / cols);
-  return tiles(len / cols, [=](size_t first, size_t n) {
-    return xgb_predict(x + first * cols, n * cols, cols, nodes, nn, roots, nt, base, width,
-                       ni ? initial + first * width : nullptr, ni ? n * width : 0, objective, mode,
-                       out + first * stride, n * stride, masks, nm);
+  return tiles(len, cols, width, ni, size, 0, [=](xgblood_SyclTile const& t) {
+    return xgb_predict(x + t.input, t.input_len, cols, nodes, nn, roots, nt, base, width,
+                       ni ? initial + t.margin : nullptr, t.margin_len, objective, mode,
+                       out + t.output, t.output_len, masks, nm);
   });
 }
 
@@ -86,13 +82,10 @@ inline int explain(float const* x, size_t len, uint64_t cols, xgblood_Node const
                    uint32_t const* roots, size_t nt, float const* leaves, size_t nl,
                    float const* base, size_t width, float const* initial, size_t ni, float* out,
                    size_t size, uint32_t const* masks, size_t nm, uint32_t mode) {
-  if (!len || !cols || len % cols || size % (len / cols) || (ni && ni != len / cols * width))
-    return 0;
-  auto stride = size / (len / cols);
-  return tiles(len / cols, [=](size_t first, size_t n) {
-    return xgn_explain(x + first * cols, n * cols, cols, nodes, nn, roots, nt, leaves, nl, base,
-                       width, ni ? initial + first * width : nullptr, ni ? n * width : 0,
-                       out + first * stride, n * stride, masks, nm, mode);
+  return tiles(len, cols, width, ni, size, 0, [=](xgblood_SyclTile const& t) {
+    return xgn_explain(x + t.input, t.input_len, cols, nodes, nn, roots, nt, leaves, nl, base,
+                       width, ni ? initial + t.margin : nullptr, t.margin_len,
+                       out + t.output, t.output_len, masks, nm, mode);
   });
 }
 

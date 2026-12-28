@@ -30,7 +30,7 @@
     "version": "3.5.0"
   },
   "blood": {
-    "library_sha256": "0a765d595997d3c2d2ef35f1abd3bfcc53f7f656962008ee52608cd18b973cbf",
+    "library_sha256": "3c100c9870f17a2373f1ba1143691bd8e6270f678c3083c69ced02d45e60e3be",
     "max_errors": {
       "categories0_outputs1_leaf_fit": 0.0,
       "categories0_outputs1_leaf_import": 0.0,

@@ -1,16 +1,49 @@
 namespace xgblood
 
+@export("xgn_sycl_tree_size")
+pub fn sycl_tree_size(rows: u64, depth: u32, limit: u32) -> u64 {
+    let leaves = rows
+    if limit != 0 && limit.to_u64() < leaves { leaves = limit.to_u64() }
+    if depth < 31 {
+        let bound: u64 = 1 << depth.to_u64()
+        if bound < leaves { leaves = bound }
+    }
+    if leaves == 0 || leaves > 1073741824 { return 0 }
+    2 * leaves - 1
+}
+
+// RegTree allocates sibling pairs in expansion order, even when the grow policy
+// visits the parent nodes out of order.
+@export("xgn_sycl_parents")
+pub fn sycl_parents(nodes: [Node], mut parents: [i32]) -> bool {
+    if nodes.len() != 2 * parents.len() + 1 { return false }
+    for p in mut parents { p = -1 }
+    for i in 0..nodes.len() {
+        let n = nodes[i]
+        if n.left == -1 && n.right == -1 { continue }
+        if n.left <= 0 || n.left.to_u64() <= i || n.left % 2 != 1 ||
+            n.right <= 0 || n.right.to_u64() >= nodes.len() ||
+            n.right.to_u64() != n.left.to_u64() + 1 { return false }
+        let slot = n.left.to_u64() / 2
+        if parents[slot] != -1 { return false }
+        parents[slot] = i.to_i32()
+    }
+    for p in parents { if p < 0 { return false } }
+    true
+}
+
 // SYCL dense rows contain feature-local bins, sparse rows contain sorted global
 // bins with an end sentinel. Keep the device's cuts intact for both layouts.
 @export("xgn_sycl_expand")
-pub fn sycl_expand(index: [u32], offsets: [u32], cuts: [f32], gradients: [f32],
+pub fn sycl_expand(index: [u8], width: u64, offsets: [u32], cuts: [f32], gradients: [f32],
                    dense: bool, p: Params, mut nodes: [Node]) -> u64 needs { Math } {
     if offsets.len() < 2 || gradients.len() == 0 || gradients.len() % 2 != 0 ||
         offsets[0] != 0 || offsets[offsets.len() - 1].to_u64() != cuts.len() { return 0 }
     let cols = offsets.len() - 1
     let rows = gradients.len() / 2
-    let stride = index.len() / rows
-    if stride * rows != index.len() || stride > cols || (dense && stride != cols) { return 0 }
+    if (width != 1 && width != 2 && width != 4) || index.len() % width != 0 { return 0 }
+    let stride = index.len() / width / rows
+    if stride * rows * width != index.len() || stride > cols || (dense && stride != cols) { return 0 }
     let starts = Vec.with_capacity<u64>(offsets.len())
     for i in 0..offsets.len() {
         if i > 0 && offsets[i] < offsets[i - 1] { return 0 }
@@ -22,7 +55,7 @@ pub fn sycl_expand(index: [u32], offsets: [u32], cuts: [f32], gradients: [f32],
         pairs.push(Pair { g: gradients[2*r].to_f64(), h: gradients[2*r+1].to_f64() })
         let col: u64 = 0
         for j in 0..stride {
-            let b = index[r * stride + j].to_u64()
+            let b = read_page_code(index, r * stride + j, width)
             if dense {
                 if starts[j] + b >= starts[j + 1] { return 0 }
                 bins[r * cols + j] = (starts[j] + b).to_u32()

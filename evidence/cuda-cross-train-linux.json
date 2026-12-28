@@ -7,28 +7,28 @@
   "cuda_enabled": true,
   "cuda_launches_pid_device_kind": [
     [
-      16023,
+      673,
       0,
       1
     ],
     [
-      16023,
+      673,
       0,
       3
     ],
     [
-      16023,
+      673,
       0,
       0
     ]
   ],
   "engine": "Blood native",
-  "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "library_sha256": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a",
   "machine": "x86_64",
   "phase": "train",
   "platform": "linux",
   "python": "3.12.1",
   "returncode": 0,
-  "source_sha256": "176bc9f82a8a13c799d74f3275100f3865b8e2c5bea9199ed9f2009d5fcbe7a4",
+  "source_sha256": "f5f348e1d86c3fb8b310d66a34ff86159fb86802704f6c746b1dcb97dfee3e1e",
   "test": "tests/cross-platform/test_cross_platform_model.py"
 }

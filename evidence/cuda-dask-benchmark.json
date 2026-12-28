@@ -4,8 +4,8 @@
   "trials": [
     {
       "backend": "wheel",
-      "seconds": 6.756466597000099,
-      "heldout_rmse": 1.2792982648333326,
+      "seconds": 6.989027413000031,
+      "heldout_rmse": 1.2829636150537858,
       "train_features_labels_sha256": [
         "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
         "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
@@ -21,14 +21,14 @@
     },
     {
       "backend": "blood",
-      "seconds": 18.98177601899988,
-      "heldout_rmse": 1.2731247148549336,
+      "seconds": 20.239994905999993,
+      "heldout_rmse": 1.276073236888834,
       "train_features_labels_sha256": [
         "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
         "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
       ],
       "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
-      "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+      "library_sha256": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a",
       "dask": "2026.7.1",
       "cupy": "14.3.0",
       "gpus": [
@@ -37,37 +37,37 @@
       ],
       "worker_launches_pid_device_kind": [
         [
-          37642,
+          2243,
           0,
           1
         ],
         [
-          37642,
+          2243,
           0,
           3
         ],
         [
-          37639,
+          2239,
           0,
           1
         ],
         [
-          37639,
+          2239,
           0,
           3
         ],
         [
-          37642,
+          2243,
           0,
           0
         ],
         [
-          37639,
+          2239,
           0,
           0
         ],
         [
-          37630,
+          2230,
           0,
           0
         ]
@@ -75,14 +75,14 @@
     },
     {
       "backend": "blood",
-      "seconds": 18.583035254999913,
-      "heldout_rmse": 1.279981871463148,
+      "seconds": 20.480655016000014,
+      "heldout_rmse": 1.2808096953399346,
       "train_features_labels_sha256": [
         "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
         "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
       ],
       "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
-      "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+      "library_sha256": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a",
       "dask": "2026.7.1",
       "cupy": "14.3.0",
       "gpus": [
@@ -91,37 +91,37 @@
       ],
       "worker_launches_pid_device_kind": [
         [
-          37729,
+          2311,
           0,
           1
         ],
         [
-          37729,
+          2311,
           0,
           3
         ],
         [
-          37733,
+          2313,
           0,
           1
         ],
         [
-          37733,
+          2313,
           0,
           3
         ],
         [
-          37729,
+          2313,
           0,
           0
         ],
         [
-          37733,
+          2311,
           0,
           0
         ],
         [
-          37712,
+          2301,
           0,
           0
         ]
@@ -129,8 +129,8 @@
     },
     {
       "backend": "wheel",
-      "seconds": 6.872026823999931,
-      "heldout_rmse": 1.2803996828797417,
+      "seconds": 6.915913897999985,
+      "heldout_rmse": 1.276329555863338,
       "train_features_labels_sha256": [
         "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
         "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
@@ -146,8 +146,8 @@
     },
     {
       "backend": "wheel",
-      "seconds": 6.3912716539998655,
-      "heldout_rmse": 1.280140311959359,
+      "seconds": 6.960807116999945,
+      "heldout_rmse": 1.29116694834514,
       "train_features_labels_sha256": [
         "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
         "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
@@ -163,14 +163,14 @@
     },
     {
       "backend": "blood",
-      "seconds": 20.161378902000024,
-      "heldout_rmse": 1.2874986844041454,
+      "seconds": 21.242916609000076,
+      "heldout_rmse": 1.279325253316943,
       "train_features_labels_sha256": [
         "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
         "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
       ],
       "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
-      "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+      "library_sha256": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a",
       "dask": "2026.7.1",
       "cupy": "14.3.0",
       "gpus": [
@@ -179,37 +179,37 @@
       ],
       "worker_launches_pid_device_kind": [
         [
-          40825,
+          5358,
           0,
           1
         ],
         [
-          40825,
+          5358,
           0,
           3
         ],
         [
-          40821,
+          5356,
           0,
           1
         ],
         [
-          40821,
+          5356,
           0,
           3
         ],
         [
-          40825,
+          5356,
           0,
           0
         ],
         [
-          40821,
+          5358,
           0,
           0
         ],
         [
-          40804,
+          5346,
           0,
           0
         ]
@@ -218,8 +218,8 @@
   ],
   "scope": "Fresh two-worker cluster per trial. Time demo main(client) after input checksum. Includes training and construction of the lazy prediction graph.",
   "median_seconds": {
-    "wheel": 6.756466597000099,
-    "blood": 18.98177601899988
+    "wheel": 6.960807116999945,
+    "blood": 20.480655016000014
   },
-  "speedup": 0.3559449121218788
+  "speedup": 0.3398722898052813
 }

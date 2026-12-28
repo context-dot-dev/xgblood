@@ -1,7 +1,7 @@
 {
   "commit": "e7af83f73036892b4f82b08f73efe06b3904e392",
-  "source_sha256": "0d92c11a1dd35b3beffcbc584523a6c65fdd2813fff49421014035a5eeafc81b",
-  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+  "source_sha256": "481179999b50bf2ddf649f49555f8129a99269e9c8d5dfcbc8dc5f9196480433",
+  "library_sha256": "f4b37aa4e71006461d158f94885b3310c3a27b4298693bd14f8eeffe554a4081",
   "r_binding_sha256": "db38c6fc0c9181e8e3d0b4b9d82756782ef4ed788fc38ca0b2404b9efb3e3079",
   "r_sessions": 5,
   "r": "R version 4.3.3 (2024-02-29)",
@@ -20,5 +20,5 @@
     "tutorials/saving_model",
     "tutorials/slicing_model"
   ],
-  "output": "Results of doctest builder run on 2026-12-28 11:09:03\n=====================================================\n\nDocument: tutorials/advanced_custom_obj\n---------------------------------------\n1 items passed all tests:\n  20 tests in tutorials/advanced_custom_obj\n20 tests in 1 items.\n20 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/aft_survival_analysis\n-----------------------------------------\n1 items passed all tests:\n   4 tests in tutorials/aft_survival_analysis\n4 tests in 1 items.\n4 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/intercept\n-----------------------------\n1 items passed all tests:\n  14 tests in tutorials/intercept\n14 tests in 1 items.\n14 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/saving_model\n--------------------------------\n1 items passed all tests:\n   4 tests in tutorials/saving_model\n4 tests in 1 items.\n4 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/slicing_model\n---------------------------------\n1 items passed all tests:\n   2 tests in tutorials/slicing_model\n2 tests in 1 items.\n2 passed and 0 failed.\nTest passed.\n\nDoctest summary\n===============\n   44 tests\n    0 failures in tests\n    0 failures in setup code\n    0 failures in cleanup code\n"
+  "output": "Results of doctest builder run on 2026-12-28 11:36:19\n=====================================================\n\nDocument: tutorials/advanced_custom_obj\n---------------------------------------\n1 items passed all tests:\n  20 tests in tutorials/advanced_custom_obj\n20 tests in 1 items.\n20 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/aft_survival_analysis\n-----------------------------------------\n1 items passed all tests:\n   4 tests in tutorials/aft_survival_analysis\n4 tests in 1 items.\n4 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/intercept\n-----------------------------\n1 items passed all tests:\n  14 tests in tutorials/intercept\n14 tests in 1 items.\n14 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/saving_model\n--------------------------------\n1 items passed all tests:\n   4 tests in tutorials/saving_model\n4 tests in 1 items.\n4 passed and 0 failed.\nTest passed.\n\nDocument: tutorials/slicing_model\n---------------------------------\n1 items passed all tests:\n   2 tests in tutorials/slicing_model\n2 tests in 1 items.\n2 passed and 0 failed.\nTest passed.\n\nDoctest summary\n===============\n   44 tests\n    0 failures in tests\n    0 failures in setup code\n    0 failures in cleanup code\n"
 }

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "da177841f1649f3381e16edb345ef45406da7c44cdf84ac052ad03181ead057a",
+  "source_sha256": "f64dc2c18f7c676be58f499d7a2dec8b4c9a7ae9f02571dfa24ac70ae1db99e7",
   "xgboost": "3.5.0",
   "seeds": [
     98761,
@@ -19,44 +19,12 @@
       "xgboost": "3.5.0",
       "seeds": [
         98761,
-        108760
+        123760
       ],
-      "passed": 10000,
+      "passed": 25000,
       "failures": {},
-      "nodes": 3303480,
-      "splits": 1568410,
-      "max_errors": {
-        "prediction": 5.960464477539063e-08,
-        "margin": 2.384185791015625e-07,
-        "max_leaf_error": 7.078051567077637e-08
-      }
-    },
-    {
-      "xgboost": "3.5.0",
-      "seeds": [
-        108761,
-        118760
-      ],
-      "passed": 10000,
-      "failures": {},
-      "nodes": 3222458,
-      "splits": 1527899,
-      "max_errors": {
-        "prediction": 1.1920928955078125e-07,
-        "margin": 2.384185791015625e-07,
-        "max_leaf_error": 5.960464477539063e-08
-      }
-    },
-    {
-      "xgboost": "3.5.0",
-      "seeds": [
-        118761,
-        128760
-      ],
-      "passed": 10000,
-      "failures": {},
-      "nodes": 3286802,
-      "splits": 1560061,
+      "nodes": 8172240,
+      "splits": 3877790,
       "max_errors": {
         "prediction": 1.1920928955078125e-07,
         "margin": 2.980232238769531e-07,
@@ -66,32 +34,16 @@
     {
       "xgboost": "3.5.0",
       "seeds": [
-        128761,
-        138760
+        123761,
+        148760
       ],
-      "passed": 10000,
+      "passed": 25000,
       "failures": {},
-      "nodes": 3321534,
-      "splits": 1577437,
+      "nodes": 8194526,
+      "splits": 3888933,
       "max_errors": {
         "prediction": 1.1920928955078125e-07,
         "margin": 3.5762786865234375e-07,
-        "max_leaf_error": 8.189090294763446e-08
-      }
-    },
-    {
-      "xgboost": "3.5.0",
-      "seeds": [
-        138761,
-        148760
-      ],
-      "passed": 10000,
-      "failures": {},
-      "nodes": 3232492,
-      "splits": 1532916,
-      "max_errors": {
-        "prediction": 1.1920928955078125e-07,
-        "margin": 2.384185791015625e-07,
         "max_leaf_error": 8.195638656616211e-08
       }
     },
@@ -99,28 +51,12 @@
       "xgboost": "3.5.0",
       "seeds": [
         148761,
-        158760
+        173760
       ],
-      "passed": 10000,
+      "passed": 25000,
       "failures": {},
-      "nodes": 3380586,
-      "splits": 1606953,
-      "max_errors": {
-        "prediction": 1.1920928955078125e-07,
-        "margin": 2.384185791015625e-07,
-        "max_leaf_error": 5.960464477539063e-08
-      }
-    },
-    {
-      "xgboost": "3.5.0",
-      "seeds": [
-        158761,
-        168760
-      ],
-      "passed": 10000,
-      "failures": {},
-      "nodes": 3254374,
-      "splits": 1543857,
+      "nodes": 8259608,
+      "splits": 3921464,
       "max_errors": {
         "prediction": 1.1920928955078125e-07,
         "margin": 2.384185791015625e-07,
@@ -130,49 +66,17 @@
     {
       "xgboost": "3.5.0",
       "seeds": [
-        168761,
-        178760
+        173761,
+        198760
       ],
-      "passed": 10000,
+      "passed": 25000,
       "failures": {},
-      "nodes": 3229602,
-      "splits": 1531471,
+      "nodes": 8079966,
+      "splits": 3831653,
       "max_errors": {
         "prediction": 1.1920928955078125e-07,
         "margin": 2.384185791015625e-07,
         "max_leaf_error": 8.195638656616211e-08
-      }
-    },
-    {
-      "xgboost": "3.5.0",
-      "seeds": [
-        178761,
-        188760
-      ],
-      "passed": 10000,
-      "failures": {},
-      "nodes": 3224368,
-      "splits": 1528844,
-      "max_errors": {
-        "prediction": 1.1920928955078125e-07,
-        "margin": 2.384185791015625e-07,
-        "max_leaf_error": 5.960464477539063e-08
-      }
-    },
-    {
-      "xgboost": "3.5.0",
-      "seeds": [
-        188761,
-        198760
-      ],
-      "passed": 10000,
-      "failures": {},
-      "nodes": 3250644,
-      "splits": 1541992,
-      "max_errors": {
-        "prediction": 1.1920928955078125e-07,
-        "margin": 2.384185791015625e-07,
-        "max_leaf_error": 5.960464477539063e-08
       }
     }
   ]

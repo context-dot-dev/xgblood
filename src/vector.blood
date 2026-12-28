@@ -252,6 +252,15 @@ pub fn vector_step(x: [f32], y: [f32], weights: [f32], initial: [f32], mut base:
                    p: Params, automatic: u32, mut nodes: [Node], mut values: [f32], mut leaves: [f32],
                    levels: [f32], grad: [f32], hess: [f32], mut rng: [u32], feature_weights: [f32],
                    forest_index: u32, directions: [i32], interactions: [u64], categories: [u32], mut masks: [u32]) -> u64 needs { Math } {
+    vector_tree_step(x, y, weights, initial, mut base, p, automatic, mut nodes, mut values, mut leaves,
+                     levels, grad, hess, mut rng, feature_weights, forest_index, directions,
+                     interactions, categories, mut masks)
+}
+
+priv fn vector_tree_step(x: [f32], y: [f32], weights: [f32], initial: [f32], mut base: [f32],
+                   p: Params, automatic: u32, mut nodes: [Node], mut values: [f32], mut leaves: [f32],
+                   levels: [f32], grad: [f32], hess: [f32], mut rng: [u32], feature_weights: [f32],
+                   forest_index: u32, directions: [i32], interactions: [u64], categories: [u32], mut masks: [u32]) -> u64 needs { Math } {
     let width = base.len()
     if width < 2 || nodes.len() == 0 || p.depth == 0 || p.max_bins < 2 || p.objective > 13 { return 0 }
     let dim = values.len() / nodes.len()

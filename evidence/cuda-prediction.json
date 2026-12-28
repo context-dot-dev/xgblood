@@ -1,6 +1,6 @@
 {
   "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
-  "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "library": "09d65fafb3cac7a91b10dfdb9bb8f64f7bbf302bf33d04fb5433bd017b41c26a",
   "pytest": [
     "tests/python-gpu/test_gpu_prediction.py",
     "--timeout=180",

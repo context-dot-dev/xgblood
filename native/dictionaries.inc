@@ -1,32 +1,29 @@
-// The 3.5 DMatrix format uses IDs 9..16 for alternating signed and unsigned integer widths.
-static const char* const dictionary_types[] = {"|i1", "|u1", "<i2", "<u2", "<i4", "<u4", "<i8", "<u8"};
+template <class Writer>
+string dictionary_json(Writer write) {
+  string text(256, '\0');
+  auto render = [&] { return write(reinterpret_cast<uint8_t*>(text.data()), text.size()); };
+  U size = render();
+  require(size, "Invalid category metadata");
+  bool retry = size > text.size();
+  text.resize(size);
+  if (retry) require(render() == size, "Inconsistent category metadata");
+  return text;
+}
 
 template <class T>
 void encode_dictionaries(J root, T const& m) {
   if (m.dictionaries.empty()) return;
   auto enc = json_object_new_array();
   json_object_object_add(root, "enc", enc);
+  Dictionary empty;
   for (U j = 0; j < m.cols; ++j) {
-    auto entry = json_object_new_object();
-    json_object_array_add(enc, entry);
-    auto offsets = json_object_new_array();
-    auto bytes = json_object_new_array();
-    json_object_object_add(entry, "offsets", offsets);
-    json_object_object_add(entry, "values", bytes);
     auto it = m.dictionaries.find(j);
-    int kind = 0;
-    if (it != m.dictionaries.end()) {
-      auto const& d = it->second;
-      if (!d.type.empty()) {
-        for (int i = 0; i < 8; ++i) {
-          if (d.type.substr(1) == dictionary_types[i] + 1) kind = i + 9;
-        }
-        require(kind, "Unsupported dictionary index type");
-      }
-      for (auto v : d.offsets) json_object_array_add(offsets, json_object_new_int(v));
-      for (auto b : d.values) json_object_array_add(bytes, json_object_new_int(b));
-    }
-    json_object_object_add(entry, "kind", json_object_new_int(kind));
+    auto const& d = it == m.dictionaries.end() ? empty : it->second;
+    auto entry = dictionary_json([&](uint8_t* output, U length) {
+      return xgn_dictionary_write(reinterpret_cast<const uint8_t*>(d.type.data()), d.type.size(),
+                                  SLICE(d.offsets), SLICE(d.values), output, length);
+    });
+    json_object_array_add(enc, json_object_get(parse(entry.c_str()).get()));
   }
 }
 
@@ -38,18 +35,16 @@ void decode_dictionaries(J root, T& m) {
   for (U j = 0; j < m.cols; ++j) {
     auto entry = at(enc, j);
     auto kind = number(get(entry, "kind"));
-    auto offsets = get(entry, "offsets");
-    auto bytes = get(entry, "values");
-    if (!kind && !length(offsets)) continue;
+    auto count = length(get(entry, "offsets")), size = length(get(entry, "values"));
+    if (!kind && !count && !size) continue;
     auto& d = m.dictionaries[j];
-    if (kind) {
-      require(kind >= 9 && kind <= 16, "Invalid dictionary index type");
-      d.type = dictionary_types[kind - 9];
-    }
-    d.offsets.resize(length(offsets));
-    for (U i = 0; i < d.offsets.size(); ++i) d.offsets[i] = number(at(offsets, i));
-    d.values.resize(length(bytes));
-    for (U i = 0; i < d.values.size(); ++i) d.values[i] = number(at(bytes, i));
+    d.type.resize(kind ? 3 : 0);
+    d.offsets.resize(count);
+    d.values.resize(size);
+    auto raw = str(entry);
+    require(xgn_dictionary_read(reinterpret_cast<uint8_t const*>(raw.data()), raw.size(),
+                                reinterpret_cast<uint8_t*>(d.type.data()), d.type.size(),
+                                SLICE(d.offsets), SLICE(d.values)), "Invalid category metadata");
   }
 }
 
@@ -70,9 +65,12 @@ template <class T>
 void encode_category_metadata(J root, T const& booster) {
   encode_dictionaries(root, booster);
   if (booster.category_masks.empty()) return;
-  auto masks = json_object_new_array();
+  auto text = dictionary_json([&](uint8_t* output, U length) {
+    return xgn_column_mask_write(SLICE(booster.category_masks), output, length);
+  });
+  auto masks = json_tokener_parse(text.c_str());
+  require(masks, "Invalid category masks");
   json_object_object_add(root, "category_masks", masks);
-  for (auto word : booster.category_masks) json_object_array_add(masks, json_object_new_uint64(word));
 }
 
 template <class T>
@@ -80,7 +78,8 @@ void decode_category_metadata(J root, T& booster) {
   decode_dictionaries(root, booster);
   if (auto masks = get(root, "category_masks")) {
     booster.category_masks.resize(length(masks));
-    for (U i = 0; i < booster.category_masks.size(); ++i)
-      booster.category_masks[i] = json_object_get_uint64(at(masks, i));
+    auto raw = str(masks);
+    require(xgn_column_mask_read(reinterpret_cast<uint8_t const*>(raw.data()), raw.size(),
+                                 SLICE(booster.category_masks)), "Invalid category masks");
   }
 }

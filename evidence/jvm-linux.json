@@ -13,8 +13,8 @@
     "test"
   ],
   "returncode": 0,
-  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
-  "jni_sha256": "9b5da437a804fd136baa4740c2eed60516fbbdc351df605703990872a8ee1bf0",
+  "library_sha256": "f4b37aa4e71006461d158f94885b3310c3a27b4298693bd14f8eeffe554a4081",
+  "jni_sha256": "452a44e4aa2f22397402dae6e3e95558d76c26818db7cafd479ca66ed56319f0",
   "jni_change": "Replace private BoosterCtx handle cast with a CPU context for gradient descriptors",
   "imports": [
     "XGBAPISetLastError",

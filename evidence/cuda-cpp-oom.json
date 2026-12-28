@@ -1,17 +1,17 @@
 {
   "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
   "upstream": {
-    "executable_sha256": "b732781fba90c107bb9b9d5aab10656263f3ffdcc192fbc19945df98e28ba2e8",
+    "executable_sha256": "1bef3e7fe5481b0f12dc6fbee75cad47f72c2e88b23958f8aec15dec6570e990",
     "passed": [
       "Allocator.DISABLED_OOM"
     ],
-    "time": "0.233s"
+    "time": "0.2s"
   },
   "blood": {
-    "executable_sha256": "faaff35091a487f43d54cc232e3863acae61e7a0bad078e0b185788d8d1697f0",
+    "executable_sha256": "51dddf22b176bf66166a76c91786b6872f4182b99387ecbd696f41383ae8930d",
     "passed": [
       "Allocator.DISABLED_OOM"
     ],
-    "time": "0.213s"
+    "time": "0.193s"
   }
 }

@@ -28,17 +28,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 3335750,
-        "fit_blood": 1138375,
-        "predict_ref": 107375,
-        "predict_blood": 38125
+        "fit_ref": 3597333,
+        "fit_blood": 1116375,
+        "predict_ref": 439917,
+        "predict_blood": 41458
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 742458,
-        "save_blood": 2184000,
-        "import_blood": 1799625,
-        "import_ref": 806750
+        "save_ref": 668583,
+        "save_blood": 2203625,
+        "import_blood": 1746542,
+        "import_ref": 764584
       },
       "nodes": 630,
       "splits": 303,
@@ -77,17 +77,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 10149083,
-        "fit_blood": 3040917,
-        "predict_ref": 115209,
-        "predict_blood": 27041
+        "fit_ref": 9631042,
+        "fit_blood": 2909541,
+        "predict_ref": 116875,
+        "predict_blood": 23834
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 357417,
-        "save_blood": 1611916,
-        "import_blood": 1657375,
-        "import_ref": 581917
+        "save_ref": 392792,
+        "save_blood": 1871167,
+        "import_blood": 1650708,
+        "import_ref": 568375
       },
       "nodes": 388,
       "splits": 182,
@@ -127,17 +127,17 @@
         "num_class": 3
       },
       "first_ns": {
-        "fit_ref": 1448917,
-        "fit_blood": 253625,
-        "predict_ref": 44083,
-        "predict_blood": 19667
+        "fit_ref": 1474334,
+        "fit_blood": 283667,
+        "predict_ref": 86583,
+        "predict_blood": 24083
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 516542,
-        "save_blood": 4000666,
-        "import_blood": 4380667,
-        "import_ref": 815500
+        "save_ref": 467167,
+        "save_blood": 3825875,
+        "import_blood": 4336250,
+        "import_ref": 934584
       },
       "nodes": 398,
       "splits": 163,
@@ -177,17 +177,17 @@
         "num_class": 10
       },
       "first_ns": {
-        "fit_ref": 42287167,
-        "fit_blood": 17182709,
-        "predict_ref": 449291,
-        "predict_blood": 267458
+        "fit_ref": 41914291,
+        "fit_blood": 17062375,
+        "predict_ref": 478459,
+        "predict_blood": 193333
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 2022625,
-        "save_blood": 13556666,
-        "import_blood": 15496416,
-        "import_ref": 3438583
+        "save_ref": 2049500,
+        "save_blood": 14000000,
+        "import_blood": 15556041,
+        "import_ref": 3613709
       },
       "nodes": 4272,
       "splits": 2016,
@@ -226,17 +226,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 18335375,
-        "fit_blood": 8259084,
-        "predict_ref": 453000,
-        "predict_blood": 277125
+        "fit_ref": 18056459,
+        "fit_blood": 8103750,
+        "predict_ref": 472500,
+        "predict_blood": 203833
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 980166,
-        "save_blood": 4149375,
-        "import_blood": 3542625,
-        "import_ref": 1518500
+        "save_ref": 1010042,
+        "save_blood": 3689834,
+        "import_blood": 3622125,
+        "import_ref": 1530750
       },
       "nodes": 2484,
       "splits": 1222,
@@ -275,17 +275,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 82423208,
-        "fit_blood": 36485333,
-        "predict_ref": 2269500,
-        "predict_blood": 808208
+        "fit_ref": 82756791,
+        "fit_blood": 36805333,
+        "predict_ref": 2299666,
+        "predict_blood": 870250
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 1810042,
-        "save_blood": 6002959,
-        "import_blood": 4658625,
-        "import_ref": 2564542
+        "save_ref": 1660209,
+        "save_blood": 7434875,
+        "import_blood": 5350375,
+        "import_ref": 2624292
       },
       "nodes": 4466,
       "splits": 2213,
@@ -324,17 +324,17 @@
         "max_delta_step": 0.8
       },
       "first_ns": {
-        "fit_ref": 3442667,
-        "fit_blood": 1507875,
-        "predict_ref": 97250,
-        "predict_blood": 53875
+        "fit_ref": 3417583,
+        "fit_blood": 1494625,
+        "predict_ref": 101000,
+        "predict_blood": 46500
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 759417,
-        "save_blood": 1455958,
-        "import_blood": 1519500,
-        "import_ref": 520792
+        "save_ref": 433000,
+        "save_blood": 1727375,
+        "import_blood": 1588709,
+        "import_ref": 575584
       },
       "nodes": 602,
       "splits": 291,
@@ -373,17 +373,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 16652542,
-        "fit_blood": 7514375,
-        "predict_ref": 261000,
-        "predict_blood": 143042
+        "fit_ref": 19203541,
+        "fit_blood": 8703500,
+        "predict_ref": 294667,
+        "predict_blood": 109458
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 628750,
-        "save_blood": 2687500,
-        "import_blood": 2200333,
-        "import_ref": 994917
+        "save_ref": 618750,
+        "save_blood": 2547083,
+        "import_blood": 2886875,
+        "import_ref": 1131333
       },
       "nodes": 1455,
       "splits": 715,
@@ -422,17 +422,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 149008833,
-        "fit_blood": 74035708,
-        "predict_ref": 2418750,
-        "predict_blood": 1575417
+        "fit_ref": 146427333,
+        "fit_blood": 70952250,
+        "predict_ref": 2334792,
+        "predict_blood": 1217833
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 1316166,
-        "save_blood": 5424167,
-        "import_blood": 4025250,
-        "import_ref": 2286208
+        "save_ref": 1292292,
+        "save_blood": 5270500,
+        "import_blood": 3886209,
+        "import_ref": 2228459
       },
       "nodes": 3816,
       "splits": 1892,
@@ -471,17 +471,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 735072250,
-        "fit_blood": 422348833,
-        "predict_ref": 6784125,
-        "predict_blood": 4615208
+        "fit_ref": 730763583,
+        "fit_blood": 431031791,
+        "predict_ref": 7013375,
+        "predict_blood": 3524125
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 1691667,
-        "save_blood": 7237333,
-        "import_blood": 6058166,
-        "import_ref": 3289875
+        "save_ref": 4468791,
+        "save_blood": 8258875,
+        "import_blood": 6583958,
+        "import_ref": 3785667
       },
       "nodes": 5884,
       "splits": 2917,
@@ -520,17 +520,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 523875,
-        "fit_blood": 90250,
-        "predict_ref": 37792,
-        "predict_blood": 8083
+        "fit_ref": 887833,
+        "fit_blood": 111292,
+        "predict_ref": 63500,
+        "predict_blood": 10292
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 171166,
-        "save_blood": 419041,
-        "import_blood": 373417,
-        "import_ref": 163584
+        "save_ref": 153834,
+        "save_blood": 433417,
+        "import_blood": 385666,
+        "import_ref": 170000
       },
       "nodes": 15,
       "splits": 5,
@@ -569,17 +569,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 334459,
-        "fit_blood": 60083,
-        "predict_ref": 30917,
-        "predict_blood": 8166
+        "fit_ref": 332833,
+        "fit_blood": 60042,
+        "predict_ref": 29750,
+        "predict_blood": 7125
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 104333,
-        "save_blood": 276125,
-        "import_blood": 245625,
-        "import_ref": 124625
+        "save_ref": 92250,
+        "save_blood": 260000,
+        "import_blood": 239833,
+        "import_ref": 121708
       },
       "nodes": 3,
       "splits": 0,
@@ -618,17 +618,17 @@
         "max_delta_step": 0.0
       },
       "first_ns": {
-        "fit_ref": 370750,
-        "fit_blood": 69750,
-        "predict_ref": 36084,
-        "predict_blood": 7833
+        "fit_ref": 369417,
+        "fit_blood": 66958,
+        "predict_ref": 37333,
+        "predict_blood": 7708
       },
       "prediction_max_error": 0.0,
       "json_ns": {
-        "save_ref": 111833,
-        "save_blood": 381042,
-        "import_blood": 374083,
-        "import_ref": 130750
+        "save_ref": 100042,
+        "save_blood": 376667,
+        "import_blood": 373375,
+        "import_ref": 138959
       },
       "nodes": 15,
       "splits": 5,

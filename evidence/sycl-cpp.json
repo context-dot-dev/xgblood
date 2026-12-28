@@ -940,9 +940,9 @@
     "src/common/linalg_op.cc",
     "src/common/optional_weight.cc"
   ],
-  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
-  "executable_sha256": "2db5bdd3da65bb1ee68ec16c900f2d6d445d6b674e61e28291724a2cd8f470cb",
-  "engine_sha256": "6e39b1149e857df1ddee1454d9fd765ab17db9d86a86ad6a175d165ae2a02903",
+  "library_sha256": "f4b37aa4e71006461d158f94885b3310c3a27b4298693bd14f8eeffe554a4081",
+  "executable_sha256": "f941a0a36c981e8f87824f9167f3b3dd9c6f2691dfc0158cf599dd1b15a1b9c2",
+  "engine_sha256": "6b1b9d6865305f3a0e390843f31676d1efe0c26a02a9b708ce99b68638f1cbce",
   "adapter_sha256": {
     "cpp/adapter.cc": "66e328c65949afaecb2ec22bda214c40046bd1b8aae9e11e1d69bb017203d44e",
     "cpp/bridge.cc": "0bba12001e0846822e3f459fe5c2342345d0a9b76ce166fdd6c4ca8411bda1bf",
@@ -973,16 +973,16 @@
     "private_api/tree.cc": "29a0395265995933ceb5a3b79a288f9e665ca6d26398021a678b37f55c6a49df",
     "private_api/tree_sampling.cc": "4d4266a55c1fe85b04a999d912ebc40a51443c46f5b0e1341a0114bc0ddf7a30",
     "private_api/tree_store.cc": "3bb371fc0e9c5f097a3ca9b049ed1805606352fe5cb66f5ee0120e2bfae9d59a",
-    "sycl/private/data.cc": "ca604d4d5f812330d8b383218b5a8a497d117b63e67d161a60dd6f8a9ad3f79b",
-    "sycl/private/expand.cc": "c838d196ee9d2ec4aeb049ad6ca52081860cbe0894492949d17010a4d2755ed5",
+    "sycl/private/data.cc": "82b84af9a621317558e9c78451a7a73f50144f2fdfbf845322734f155be60aa1",
+    "sycl/private/expand.cc": "5fb5684b679f0d528ca800d24c6f8125a2a16e7a5ebc94dd2bebbfbee164dd20",
     "sycl/private/hist.cc": "4e95dbe52c3fa5c0ba89a1d4772a5368135e995112630d985c3d7df6f4ae8ebb",
     "sycl/private/objective.cc": "b1c0e9cf39657d143be4c48d07ab37669bc54b15eaf5e320ecc74284a91c236d",
     "sycl/private/stump.cc": "a124247e35d690a48cafd4efc5b470d8a94cc0551aef2797078a3c2a06e8859e",
     "sycl/private/vector.cc": "9fd595f3958c303d35cf5860486032228be3ff78d43df44023dcde6ff0da512a",
     "sycl/private/access.blood": "01b7b3c5378ab74a0f5bb255ee564b215303a47d2c4e3155be3aa744c64d832e",
-    "sycl/private/expand.blood": "31482d58dbabeee0f20729d50987dc32120695a24d35acd9a8cf55326b2736e7",
-    "sycl/private/sycl_hist.blood": "6fbcde28c71a01cbfe1e05caa38f10a2e0254cb674ff43e39c034ba7a1a45288",
+    "sycl/private/expand.blood": "d79c348a0a0a5244e05756dfb137b35e1566940fd3b28d14fde9fbc9aaa8337c",
+    "sycl/private/sycl_hist.blood": "aed6ac2b6c70545906b52390d39093ba5ffb093dd54a72eadefadff4c38640af",
     "sycl/private/sycl_objective.blood": "7909b640000c64c7f2391121984cfeb31e8221667343ffc527fba251fc46c897",
-    "sycl/private/updater.blood": "9f82e1c7f6ba6ca800380406dc5d9a146bfe64a031868fec0a2fddca67bdd708"
+    "sycl/private/updater.blood": "f920d18105f0ccaf5d98a051b842aa005130fc2bba51abe5073989cf799174d6"
   }
 }

@@ -95,6 +95,9 @@ def capture(report, code, args, suite_name="upstream"):
         h.update(str(file.relative_to(ROOT)).encode())
         h.update(file.read_bytes())
     evidence["source_sha256"] = h.hexdigest()
+    ext = "dylib" if sys.platform == "darwin" else "so"
+    library = ROOT / "build" / f"libxgblood.{ext}"
+    evidence["library_sha256"] = hashlib.sha256(library.read_bytes()).hexdigest()
     suffix = "-extras" if evidence["extras"] else ""
     platform = "-linux" if sys.platform == "linux" else ""
     target = ROOT / "evidence" / f"{suite_name}{suffix}{platform}.json"
@@ -122,7 +125,7 @@ if __name__ == "__main__":
         statuses = ROOT / "build" / f"{suite_name}-status.json"
         statuses.unlink(missing_ok=True)
         os.environ["XGBLOOD_STATUS_FILE"] = str(statuses)
-    code = subprocess.run(cmd).returncode
+    code = subprocess.run(cmd, check=False).returncode
     if full and report.exists():
         capture(report, code, args, suite_name)
     sys.exit(code)

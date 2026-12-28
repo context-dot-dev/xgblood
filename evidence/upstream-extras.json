@@ -10,6 +10,7 @@
   },
   "engine": "Blood with Python ctypes adapter",
   "extras": true,
+  "library_sha256": "5644ce5f52b1a5ee7efad1c7903b05843120d5644afa6673740761cb71f9dfdc",
   "pytest": [
     "tests/python",
     "-n",
@@ -829,5 +830,5 @@
     "python.test_tracker.test_socket_error": "Linux is required.",
     "python.test_tracker.test_wait": "Linux is required."
   },
-  "source_sha256": "069e233c31271efb588c35b190885ff87ae972537544fd0cb99f77814820709f"
+  "source_sha256": "f64dc2c18f7c676be58f499d7a2dec8b4c9a7ae9f02571dfa24ac70ae1db99e7"
 }

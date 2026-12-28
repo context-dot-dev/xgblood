@@ -46,12 +46,12 @@ def build(width):
     start = source.index("@inline(always)\npriv fn batch_lanes()")
     stop = source.index("@inline(always)", start + 1)
     source = source[:start] + source[stop:]
-    if source.count("batch_lanes()") != 8 or source.count("; 16]") != 5:
+    if source.count("batch_lanes()") != 8 or source.count("; 8]") != 5:
         raise RuntimeError(
             "Review traversal loop and scratch-array bounds before specializing"
         )
     file.write_text(
-        source.replace("batch_lanes()", str(width)).replace("; 16]", f"; {width}]")
+        source.replace("batch_lanes()", str(width)).replace("; 8]", f"; {width}]")
     )
     subprocess.run(
         ["make", "native", f"PYTHON={sys.executable}"], cwd=target, check=True

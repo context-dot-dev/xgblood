@@ -10,6 +10,7 @@
   },
   "engine": "Blood with Python ctypes adapter",
   "extras": true,
+  "library_sha256": "3c32a508b703662a249080b69a6f33832e79e4bc4c8c803d6e0196f77f3a5ed3",
   "pytest": [
     "tests/test_distributed/test_with_dask",
     "--timeout=120",
@@ -107,5 +108,5 @@
     "test_distributed.test_with_dask.test_with_dask.test_worker_left": "dmlc/xgboost#11405: test_worker_left is flaky",
     "test_distributed.test_with_dask.test_with_dask.test_worker_restarted": "unconditional skip"
   },
-  "source_sha256": "da177841f1649f3381e16edb345ef45406da7c44cdf84ac052ad03181ead057a"
+  "source_sha256": "f64dc2c18f7c676be58f499d7a2dec8b4c9a7ae9f02571dfa24ac70ae1db99e7"
 }

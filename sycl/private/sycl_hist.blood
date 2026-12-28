@@ -49,3 +49,30 @@ pub fn sycl_subtract(mut out: [f32], parent: [f32], sibling: [f32]) -> bool {
     for i in 0..out.len() { out[i] = parent[i] - sibling[i] }
     true
 }
+
+@export("xgn_sycl_index_width")
+pub fn sycl_index_width(dense: bool, bins: u64) -> u64 {
+    if !dense || bins > 65536 { return 4 }
+    if bins > 256 { 2 } else { 1 }
+}
+
+@export("xgn_sycl_min_bins")
+pub fn sycl_min_bins(offsets: [u32]) -> u64 {
+    if offsets.is_empty() { return 0 }
+    let count = offsets[offsets.len()-1]
+    for i in 1..offsets.len() {
+        let size = offsets[i] - offsets[i-1]
+        if size < count { count = size }
+    }
+    count.to_u64()
+}
+
+@export("xgn_sycl_page_stride")
+pub fn sycl_page_stride(offsets: [u64], stride: u64) -> u64 {
+    let widest = stride
+    for i in 1..offsets.len() {
+        let size = offsets[i] - offsets[i-1]
+        if size > widest { widest = size }
+    }
+    widest
+}

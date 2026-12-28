@@ -5,9 +5,7 @@
 
 namespace xgboost::sycl::common {
 void GHistIndexMatrix::ResizeIndex(::sycl::queue* queue, size_t n) {
-  auto width = !isDense_ || max_num_bins > 65536 ? BinTypeSize::kUint32BinsTypeSize
-               : max_num_bins > 256 ? BinTypeSize::kUint16BinsTypeSize
-                                    : BinTypeSize::kUint8BinsTypeSize;
+  auto width = static_cast<BinTypeSize>(xgn_sycl_index_width(isDense_, max_num_bins));
   index.SetBinTypeSize(width);
   index.Resize(queue, n * width);
 }
@@ -22,17 +20,15 @@ void GHistIndexMatrix::Init(::sycl::queue* queue, Context const* ctx, DMatrix* m
   cut.SetDevice(ctx->Device());
   auto const& ptr = cut.Ptrs();
   auto const& values = cut.Values();
-  nbins = min_num_bins = values.size();
-  for (size_t i = 0; i < nfeatures; ++i)
-    min_num_bins = std::min<size_t>(min_num_bins, ptr[i + 1] - ptr[i]);
+  nbins = values.size();
+  min_num_bins = xgn_sycl_min_bins(ptr.data(), ptr.size());
   std::vector<uint8_t> categories;
   for (auto type : info.feature_types.ConstHostVector()) categories.push_back(type == FeatureType::kCategorical);
   row_stride = isDense_ ? nfeatures : 0;
   if (!isDense_) {
     for (auto const& page : matrix->GetBatches<SparsePage>()) {
       auto const& offsets = page.offset.ConstHostVector();
-      for (size_t i = 1; i < offsets.size(); ++i)
-        row_stride = std::max(row_stride, offsets[i] - offsets[i - 1]);
+      row_stride = xgn_sycl_page_stride(offsets.data(), offsets.size(), row_stride);
     }
   }
   ResizeIndex(queue, info.num_row_ * row_stride);

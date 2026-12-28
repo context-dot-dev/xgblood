@@ -55,6 +55,11 @@ priv struct Coordinate {
 @export("xgb_linear_step")
 pub fn linear_step(x: [f32], y: [f32], weights: [f32], initial: [f32], mut base: [f32], mut coef: [f32],
                    p: Params, automatic: u32, order: [u32], selector: u32, top: u64) -> i32 needs { Math } {
+    fit_linear_step(x, y, weights, initial, mut base, mut coef, p, automatic, order, selector, top)
+}
+
+priv fn fit_linear_step(x: [f32], y: [f32], weights: [f32], initial: [f32], mut base: [f32], mut coef: [f32],
+                   p: Params, automatic: u32, order: [u32], selector: u32, top: u64) -> i32 needs { Math } {
     let groups = base.len()
     let cols = order.len()
     if cols == 0 || groups == 0 || coef.len() != (cols + 1) * groups || p.objective > 10 { return 0 }

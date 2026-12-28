@@ -1380,6 +1380,7 @@
     "XGBoostParameter.Json": "common/test_parameter.cc",
     "XGBoostParameter.Update": "common/test_parameter.cc"
   },
+  "executable_sha256": "51dddf22b176bf66166a76c91786b6872f4182b99387ecbd696f41383ae8930d",
   "cuda_dispatch": {
     "0": [
       0,
@@ -1624,9 +1625,8 @@
     "src/data/extmem_quantile_dmatrix.cu"
   ],
   "upstream_internal_kernels": [],
-  "library_sha256": "e4bc0faf8c08c31805a766ec9c6c992884ab05684ce2e29031b607e56a20be04",
-  "engine_sha256": "d54c3eaf417573b9a7abf7bf123ce5d51d3318d32d823e18757a8f37b3c0068b",
-  "executable_sha256": "faaff35091a487f43d54cc232e3863acae61e7a0bad078e0b185788d8d1697f0",
+  "library_sha256": "9d6137c1e6841835d8d06835f0e5772d528e47d0c1b5df2097a5a94343711400",
+  "engine_sha256": "4cdbeba6049ffd08cc78927a40c705008e6413b294622d3c6c8973110f4a84ad",
   "private_ptx_sha256": "83caff20682db3a13884a7d82c576cb80e919730253e570acc722fb4c93a7882",
   "private_host_sha256": "4a03230c3bef765aa1b61a7592f2baa7a8dd4d831c48f772324278f27f184ab1",
   "adapter_sha256": {

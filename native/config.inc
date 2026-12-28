@@ -121,21 +121,20 @@ float config_score(Booster const& b, float v) {
 }
 string rng_config(Booster const& b) {
   std::ostringstream out;
-  if (b.linear.rng)
-    out << *b.linear.rng;
-  else if (b.rng[624] > 624)
+  auto const& rng = b.linear.rng.empty() ? b.rng : b.linear.rng;
+  if (rng[624] > 624)
     out << std::mt19937(b.p.seed);
   else {
     // libc++ serializes the next word first, libstdc++ appends the cursor.
 #ifdef _LIBCPP_VERSION
     for (U i = 0; i < 624; ++i) {
       if (i) out << ' ';
-      out << b.rng[(i + b.rng[624]) % 624];
+      out << rng[(i + rng[624]) % 624];
     }
 #else
     for (U i = 0; i < 625; ++i) {
       if (i) out << ' ';
-      out << b.rng[i];
+      out << rng[i];
     }
 #endif
   }
@@ -396,11 +395,7 @@ int XGBoosterSerializeToBuffer(void* h, U* n, const char** out) {
       auto const& state = b->linear;
       auto linear = object(doc.get(), "LinearState");
       json_object_object_add(linear, "converged", json_object_new_boolean(state.converged));
-      if (state.rng) {
-        std::ostringstream stream;
-        stream << *state.rng;
-        put(linear, "rng", stream.str());
-      }
+      if (!state.rng.empty()) put(linear, "rng", rng_config(*b));
       auto order = json_object_new_array();
       json_object_object_add(linear, "order", order);
       for (auto v : state.shuffled) json_object_array_add(order, json_object_new_uint64(v));
@@ -432,9 +427,14 @@ int XGBoosterUnserializeFromBuffer(void* h, const void* buf, U n) {
       auto& state = next.linear;
       state.converged = json_object_get_boolean(get(linear, "converged"));
       if (auto encoded = get(linear, "rng")) {
-        state.rng = std::make_shared<std::mt19937>();
         std::istringstream stream(str(encoded));
-        require(bool(stream >> *state.rng) && stream.peek() == EOF, "Invalid linear RNG state");
+        state.rng.resize(625);
+        for (U i = 0; i < 624; ++i)
+          require(bool(stream >> state.rng[i]), "Invalid linear RNG state");
+#ifndef _LIBCPP_VERSION
+        require(bool(stream >> state.rng[624]) && state.rng[624] <= 624, "Invalid linear RNG cursor");
+#endif
+        require(stream.peek() == EOF, "Invalid linear RNG state");
       }
       auto order = get(linear, "order");
       if (length(order)) {

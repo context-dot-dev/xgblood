@@ -1,0 +1,151 @@
+namespace xgblood
+
+// A numeric column needs a lower sentinel and at least one bin, including
+// when the shard is empty. Category IDs use one entry per category.
+@export("xgn_quantile_capacity")
+pub fn quantile_capacity(rows: u64, cols: u64, limit: u64, categories: [u32]) -> u64 {
+    if cols == 0 || cols > 4294967295 || limit < 2 { return 0 }
+    let numeric = std.num.min(limit, std.num.max(1, rows)) + 1
+    if categories.is_empty() { return cols * numeric }
+    if categories.len() != cols { return 0 }
+    let capacity: u64 = 0
+    for n in categories {
+        capacity += if n == 0 { numeric } else { n.to_u64() }
+    }
+    capacity
+}
+
+@export("xgn_quantile_cuts")
+pub fn quantile_cuts(x: [f32], limit: u64, weights: [f32], groups: [u32], categories: [u32],
+                     mut offsets: [u64], mut output: [f32]) -> u64 {
+    if offsets.len() < 2 { return 0 }
+    if groups.is_empty() || weights.is_empty() {
+        return public_cuts(x, limit, weights, categories, mut offsets, mut output)
+    }
+    let expanded = Vec.filled<f32>(x.len() / (offsets.len() - 1), 0.0)
+    if !group_weights(groups, weights, mut expanded[..]) { return 0 }
+    public_cuts(x, limit, expanded[..], categories, mut offsets, mut output)
+}
+
+@export("xgn_quantile_weights")
+pub fn quantile_weights(rows: u64, weights: u64, groups: [u32], reference: u64) -> i32 {
+    if !groups.is_empty() && groups[groups.len() - 1].to_u64() != rows { return -1 }
+    if weights == 0 { return 1 }
+    if !groups.is_empty() {
+        if weights != groups.len() - 1 { return -2 }
+    } else if weights != rows && (reference == 0 || weights != reference - 1) { return -3 }
+    1
+}
+
+// The first pass records the shape of each batch. Subsequent passes consume
+// exactly that sequence, even when a worker contributes empty batches.
+@repr(C)
+pub struct QuantileReplay {
+    cols: u64
+    rows: u64
+    cursor: u64
+    index: u64
+    ref_cols: u64
+    pass: u32
+    passes: u32
+    device: i32
+    distributed: bool
+    use_ref: bool
+}
+
+@export("xgn_quantile_plan")
+pub fn quantile_plan(mut state: QuantileReplay, bins: u64, external: bool, distributed: bool,
+                     has_ref: bool, ref_rows: u64, ref_cols: u64, ref_bins: u64) -> i32 {
+    if bins < 2 || bins > 65536 { return 0 }
+    // Empty distributed shards have no local cuts to contribute.
+    state.use_ref = has_ref && (!distributed || ref_rows != 0)
+    if state.use_ref && ref_bins != 0 && ref_bins != bins { return -1 }
+    state.ref_cols = ref_cols
+    state.distributed = distributed
+    state.device = -1
+    // Disk-backed batches replay one index pass instead of two.
+    state.passes = if external { 3 } else { 4 }
+    1
+}
+
+@export("xgn_quantile_batch")
+pub fn quantile_batch(mut state: QuantileReplay, sizes: [u64], rows: u64, cols: u64,
+                      device: i32, missing: f32, mut data: [f32]) -> i32 {
+    if state.pass == 0 && state.index == 0 { state.cols = cols }
+    if cols != state.cols || (cols == 0 && (!state.distributed || rows > 0)) { return -1 }
+    if state.use_ref && cols != 0 && state.ref_cols != cols { return -1 }
+    if rows > 0 {
+        if state.pass == 0 && state.cursor == 0 { state.device = device }
+        if state.device != device { return -2 }
+    }
+    if rows * cols != data.len() { return -3 }
+    if state.pass != 0 {
+        if state.index >= sizes.len() || sizes[state.index] != rows { return -4 }
+        if !clean_values(mut data, missing) { return -5 }
+    }
+    state.cursor += rows
+    state.index += 1
+    1
+}
+
+@export("xgn_quantile_advance")
+pub fn quantile_advance(mut state: QuantileReplay, count: u64) -> bool {
+    if state.index == 0 || state.index != count { return false }
+    if state.pass == 0 { state.rows = state.cursor }
+    if state.cursor != state.rows { return false }
+    state.index = 0
+    state.cursor = 0
+    state.pass += 1
+    true
+}
+
+@export("xgn_quantile_match")
+pub fn quantile_match(cached: [f32], values: [f32]) -> bool {
+    if cached.len() != values.len() { return false }
+    for i in 0..values.len() {
+        if cached[i] != values[i] && !(std.f32.is_nan(cached[i]) && std.f32.is_nan(values[i])) {
+            return false
+        }
+    }
+    true
+}
+
+// The destination may already contain earlier batches. Its row count is
+// the insertion cursor, not the matrix's precomputed final row count.
+@repr(C)
+pub struct BatchShape {
+    rows: u64
+    pointers: u64
+    labels: u64
+    weights: u64
+    margin: u64
+    lower: u64
+    upper: u64
+}
+
+@export("xgn_batch_metadata")
+pub fn batch_metadata(before: BatchShape, batch: BatchShape, groups: [u32],
+                      mut output: [u32]) -> i32 {
+    let a = before.rows
+    let b = batch.rows
+    if a != 0 && b != 0 {
+        if (before.pointers == 0) != groups.is_empty() { return -1 }
+        if before.labels / a != batch.labels / b || before.margin / a != batch.margin / b ||
+            before.lower / a != batch.lower / b || before.upper / a != batch.upper / b { return -2 }
+    }
+    if !groups.is_empty() {
+        if a + b > 4294967295 || groups[0] != 0 || groups[groups.len() - 1].to_u64() != b ||
+            batch.pointers != groups.len() { return 0 }
+        let first = if before.pointers == 0 { 0 } else { before.pointers - 1 }
+        if output.len() != first + groups.len() { return 0 }
+        for i in 0..groups.len() {
+            if i > 0 && groups[i] < groups[i - 1] { return 0 }
+            output[first + i] = a.to_u32() + groups[i]
+        }
+        // Ranking weights are per query, while every other field is per row.
+        a = first
+        b = groups.len() - 1
+    }
+    if a != 0 && b != 0 && before.weights / a != batch.weights / b { return -2 }
+    1
+}

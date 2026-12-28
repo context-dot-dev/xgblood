@@ -1,8 +1,13 @@
-void convert_base(F& scores, uint32_t link, bool strict_log = false) {
-  auto status = xgn_margin(SLICE(scores), link, strict_log);
+void check_margin_status(int32_t status) {
   require(status != -1, "Invalid logistic base score");
   require(status != -3, "Invalid log-link base score");
-  require(status == 1, "Invalid log1p base score");
+  require(status != -5, "Invalid log1p base score");
+}
+
+void convert_base(F& scores, uint32_t link, bool strict_log = false) {
+  auto status = xgn_margin(SLICE(scores), link, strict_log);
+  check_margin_status(status);
+  require(status == 1, "Invalid base score");
 }
 
 struct LinearState {
@@ -74,31 +79,24 @@ struct LinearState {
 
     apply_defaults(p);
     F next = base;
-    if (!initialized && !automatic) convert_base(next, prediction_link(p.objective), p.objective == 5);
-    auto order = shuffled;
-    if (order.empty()) {
-      order.resize(m.cols);
-      for (U i = 0; i < m.cols; ++i) order[i] = i;
+    p.first_round = rounds;
+    auto state = rng;
+    if (state.empty() && (selector == "shuffle" || selector == "random")) {
+      state.resize(625);
+      state.back() = 625;
     }
-    std::shared_ptr<std::mt19937> random;
-    if (selector == "shuffle" || selector == "random") {
-      random = rng ? std::make_shared<std::mt19937>(*rng) : std::make_shared<std::mt19937>(p.seed);
-      if (p.seed_round) random->seed(p.seed * 127u + rounds);
-      if (selector == "shuffle")
-        std::shuffle(order.begin(), order.end(), *random);
-      else
-        for (auto& f : order) f = (*random)() % m.cols;
-    }
-
+    vector<uint32_t> order(m.cols);
     F weights = coef.empty() ? F(size) : coef;
-    uint32_t mode = selector == "greedy" ? 1 : selector == "thrifty" ? 2 : 0;
-    require(xgb_linear_step(m.data(), mul(m.rows, m.cols), SLICE(m.labels), SLICE(m.weights),
-                            SLICE(m.initial), SLICE(next), SLICE(weights), &p,
-                            !initialized && automatic, SLICE(order), mode, top),
-            "Blood linear update failed");
-    if (tolerance > 0) converged = xgn_converged(SLICE(coef), SLICE(weights), tolerance);
+    auto status = xgn_linear_round(
+        m.data(), mul(m.rows, m.cols), SLICE(m.labels), SLICE(m.weights), SLICE(m.initial),
+        SLICE(next), SLICE(coef), SLICE(weights), &p, !initialized, automatic,
+        prediction_link(p.objective), reinterpret_cast<uint8_t const*>(selector.data()),
+        selector.size(), top, tolerance, SLICE(state), SLICE(shuffled), SLICE(order));
+    check_margin_status(status);
+    require(status > 0, "Blood linear update failed");
+    if (tolerance > 0) converged = status == 2;
     if (selector == "shuffle") shuffled.swap(order);
-    if (random) rng.swap(random);
+    rng.swap(state);
     coef.swap(weights);
     base.swap(next);
     initialized = true;
@@ -152,5 +150,5 @@ struct LinearState {
   U top = 0;
   float tolerance = 0;
   vector<uint32_t> shuffled;
-  std::shared_ptr<std::mt19937> rng;
+  vector<uint32_t> rng;
 };

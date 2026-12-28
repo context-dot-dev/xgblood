@@ -1,0 +1,71 @@
+namespace xgblood
+
+@repr(C) @derive(Copy)
+pub struct ShardShape {
+    rows: u64
+    cols: u64
+    label: u64
+    weight: u64
+    margin: u64
+    lower: u64
+    upper: u64
+    features: u64
+    groups: u64
+    quantile: u64
+    bins: u64
+    metadata: u64
+    gradient: u64
+    hessian: u64
+}
+
+// Validate sizes received from the peer before allocating any payload buffers.
+@export("xgn_shard_shape")
+pub fn shard_shape(p: ShardShape, total: u64, targets: u64, custom: bool) -> i32 {
+    if p.rows == 0 || p.rows > 4294967295 - total || p.cols == 0 || p.cols > 2147483647 { return -1 }
+    if p.metadata > 67108864 || p.groups > 4294967295 { return -2 }
+    let weights = if p.groups == 0 { p.rows } else { p.groups - 1 }
+    if p.label % p.rows != 0 || p.margin % p.rows != 0 || (p.features != 0 && p.features != p.cols) ||
+        (p.lower != 0 && p.lower != p.rows) || (p.upper != 0 && p.upper != p.rows) ||
+        (p.weight != 0 && p.weight != weights) { return -3 }
+    if p.gradient != p.hessian || (p.gradient != 0) != custom || p.gradient % p.rows != 0 { return -4 }
+    if total != 0 && p.label / p.rows != targets { return -5 }
+    1
+}
+
+// Preserve first occurrence across ranks. Keep numeric IDs in their original width.
+@export("xgn_merge_categories")
+pub fn merge_categories(a: [u8], ai: [i32], b: [u8], bi: [i32], width: u64,
+                        mut output: [u8], mut offsets: [i32], mut sizes: [u64]) -> bool {
+    if sizes.len() != 2 || (width == 0 && offsets.is_empty()) { return false }
+    let keys = Vec.new<str>()
+    if !column_keys(a, ai, width, mut keys) { return false }
+    let split = keys.len()
+    if !column_keys(b, bi, width, mut keys) { return false }
+    let ids = std.Map.new<str, u64>()
+    let n: u64 = 0
+    let pos: u64 = 0
+    if width == 0 { offsets[0] = 0 }
+    for i in 0..keys.len() {
+        if ids.contains(keys[i]) { continue }
+        ids.insert_str_view(keys[i], n)
+        n += 1
+        if n > 16777216 { return false }
+        let raw = if i < split { a } else { b }
+        let ptr = if i < split { ai } else { bi }
+        let j = if i < split { i } else { i - split }
+        let start = if width == 0 { ptr[j].to_u64() } else { j * width }
+        let end = if width == 0 { ptr[j + 1].to_u64() } else { start + width }
+        if end - start > output.len() - pos || end - start > 2147483647 - pos { return false }
+        for k in start..end {
+            output[pos] = raw[k]
+            pos += 1
+        }
+        if width == 0 {
+            if n >= offsets.len() { return false }
+            offsets[n] = pos.to_i32()
+        }
+    }
+    sizes[0] = pos
+    sizes[1] = if width == 0 { n + 1 } else { 0 }
+    true
+}

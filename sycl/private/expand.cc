@@ -3,13 +3,10 @@
 
 namespace xgboost::sycl::tree {
 namespace {
-template <typename T>
-std::vector<uint32_t> ReadBins(::sycl::queue* queue, common::Index const& index) {
-  std::vector<T> data(index.Size());
-  if (!data.empty()) {
-    queue->memcpy(data.data(), index.data<T>(), data.size() * sizeof(T)).wait_and_throw();
-  }
-  return {data.begin(), data.end()};
+std::vector<uint8_t> ReadBins(::sycl::queue* queue, common::Index const& index) {
+  std::vector<uint8_t> bins(index.Size() * index.GetBinTypeSize());
+  if (!bins.empty()) queue->memcpy(bins.data(), index.data<uint8_t>(), bins.size()).wait_and_throw();
+  return bins;
 }
 
 xgblood_Params Options(xgboost::tree::TrainParam const& param) {
@@ -38,27 +35,23 @@ void Expand(::sycl::queue* queue, xgboost::tree::TrainParam const& param,
   auto const& cuts = matrix.cut.cut_values_.ConstHostVector();
   auto const& offsets = matrix.cut.cut_ptrs_.ConstHostVector();
   auto const& index = matrix.index;
-  auto bins = index.GetBinTypeSize() == sizeof(uint8_t) ? ReadBins<uint8_t>(queue, index)
-            : index.GetBinTypeSize() == sizeof(uint16_t) ? ReadBins<uint16_t>(queue, index)
-                                                         : ReadBins<uint32_t>(queue, index);
+  auto bins = ReadBins(queue, index);
   std::vector<float> pairs(2 * gradients.Size());
   static_assert(sizeof(GradientPair) == 2 * sizeof(float));
   queue->memcpy(pairs.data(), gradients.ConstDevicePointer(), pairs.size() * sizeof(float))
       .wait_and_throw();
   auto p = Options(param);
-  auto leaves = std::min(gradients.Size(), size_t{1} << std::min(63u, p.depth));
-  if (p.max_leaves) leaves = std::min<size_t>(leaves, p.max_leaves);
-  CHECK_GT(leaves, 0);
-  std::vector<xgblood_Node> nodes(2 * leaves - 1);
-  auto count = xgn_sycl_expand(bins.data(), bins.size(), offsets.data(), offsets.size(),
+  auto capacity = xgn_sycl_tree_size(gradients.Size(), p.depth, p.max_leaves);
+  CHECK_GT(capacity, 0);
+  std::vector<xgblood_Node> nodes(capacity);
+  auto count = xgn_sycl_expand(bins.data(), bins.size(), index.GetBinTypeSize(),
+                               offsets.data(), offsets.size(),
                                cuts.data(), cuts.size(), pairs.data(), pairs.size(),
                                matrix.IsDense(), &p, nodes.data(), nodes.size());
   CHECK_GT(count, 0);
-  tree->SetRoot(nodes[0].weight, nodes[0].cover);
   std::vector<bst_node_t> parents(count / 2);
-  for (size_t i = 0; i < count; ++i) {
-    if (nodes[i].left != -1) parents.at(nodes[i].left / 2) = i;
-  }
+  CHECK(xgn_sycl_parents(nodes.data(), count, parents.data(), parents.size()));
+  tree->SetRoot(nodes[0].weight, nodes[0].cover);
   for (auto i : parents) {
     auto const& n = nodes[i];
     auto const& l = nodes.at(n.left);
@@ -168,11 +161,11 @@ void HistUpdater<T>::EvaluateSplits(std::vector<ExpandEntry> const& nodes, Matri
     qu_->memcpy(data.data(), hist_[entry.nid].DataConst(), data.size() * sizeof(T)).wait_and_throw();
     std::vector<double> hist(data.begin(), data.end());
     auto& node = snode_host_.at(entry.nid);
-    double best[5]{};
+    double best[6]{};
     auto index = xgn_sycl_split(hist.data(), hist.size(), ptr.data(), ptr.size(),
-                                node.stats.GetGrad(), node.stats.GetHess(), &p, best, 5);
+                                node.stats.GetGrad(), node.stats.GetHess(), &p, best, 6);
     if (!index) continue;
-    auto feature = std::upper_bound(ptr.begin(), ptr.end(), index - 1) - ptr.begin() - 1;
+    auto feature = static_cast<bst_feature_t>(best[5]);
     node.best.Update(best[0], feature, cuts[index - 1], false,
                      GradStats<T>(best[1], best[2]), GradStats<T>(best[3], best[4]));
   }
@@ -181,22 +174,17 @@ void HistUpdater<T>::EvaluateSplits(std::vector<ExpandEntry> const& nodes, Matri
 template <typename T>
 void HistUpdater<T>::ApplySplit(std::vector<ExpandEntry> nodes, Matrix const& matrix, RegTree* tree) {
   auto const& index = matrix.index;
-  auto bins = index.GetBinTypeSize() == sizeof(uint8_t) ? ReadBins<uint8_t>(qu_, index)
-            : index.GetBinTypeSize() == sizeof(uint16_t) ? ReadBins<uint16_t>(qu_, index)
-                                                         : ReadBins<uint32_t>(qu_, index);
+  auto bins = ReadBins(qu_, index);
   auto const& ptr = matrix.cut.Ptrs();
   auto const& values = matrix.cut.Values();
   for (auto const& entry : nodes) {
     auto const& node = (*tree)[entry.nid];
-    auto f = node.SplitIndex();
-    int32_t boundary = -1;
-    for (auto i = ptr[f]; i < ptr[f+1]; ++i)
-      if (values[i] == node.SplitCond()) boundary = i;
     auto rows = row_set_collection_[entry.nid];
     std::vector<size_t> ids(rows.Size());
     if (rows.Size()) qu_->memcpy(ids.data(), rows.begin, ids.size() * sizeof(size_t)).wait_and_throw();
-    auto n = xgn_sycl_partition(bins.data(), bins.size(), matrix.row_stride, matrix.IsDense(),
-                                f, ptr[f], ptr[f+1], boundary, node.DefaultLeft(), ids.data(), ids.size());
+    auto n = xgn_sycl_partition(bins.data(), bins.size(), index.GetBinTypeSize(), matrix.row_stride,
+                                matrix.IsDense(), node.SplitIndex(), ptr.data(), ptr.size(), values.data(),
+                                values.size(), node.SplitCond(), node.DefaultLeft(), ids.data(), ids.size());
     CHECK_GT(n, 0);
     auto first = row_set_collection_.Data().Begin();
     if (rows.Size()) qu_->memcpy(first + (rows.begin - first), ids.data(), ids.size()*sizeof(size_t)).wait_and_throw();

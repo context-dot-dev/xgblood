@@ -13,8 +13,8 @@
     "test"
   ],
   "returncode": 0,
-  "library_sha256": "e4bc0faf8c08c31805a766ec9c6c992884ab05684ce2e29031b607e56a20be04",
-  "jni_sha256": "6fa47bd3510fa36ade6750064c809e8d3550432fa294a5e4e2a04b955bc5febf",
+  "library_sha256": "9d6137c1e6841835d8d06835f0e5772d528e47d0c1b5df2097a5a94343711400",
+  "jni_sha256": "5cf5527d06bdf72aed32459cd45d6f51bb379a1e0e44b06f5a0ccc02b85a4b0b",
   "jni_change": "Replace private BoosterCtx handle cast with a CPU context for gradient descriptors; use CUDA runtime device selection and replay cuDF proxy batches",
   "imports": [
     "XGBAPISetLastError",
@@ -288,57 +288,57 @@
   },
   "cuda_launches": [
     [
-      35232,
+      14499,
       0,
       1
     ],
     [
-      35232,
+      14499,
       0,
       0
     ],
     [
-      35281,
+      14546,
       0,
       1
     ],
     [
-      35281,
+      14546,
       0,
       0
     ],
     [
-      35281,
+      14546,
       0,
       1
     ],
     [
-      35281,
+      14546,
       0,
       0
     ],
     [
-      35281,
+      14546,
       0,
       1
     ],
     [
-      35281,
+      14546,
       0,
       0
     ],
     [
-      35281,
+      14546,
       0,
       2
     ],
     [
-      35281,
+      14546,
       0,
       2
     ],
     [
-      35281,
+      14546,
       0,
       2
     ]

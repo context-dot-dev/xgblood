@@ -2,7 +2,7 @@
   "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
   "engine": "blood",
   "platform": "linux-cpu",
-  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+  "library_sha256": "f4b37aa4e71006461d158f94885b3310c3a27b4298693bd14f8eeffe554a4081",
   "tests": {
     "tests/cpp/data/test_adapter.cc": "eba3960f2fc98f921fd2a1d7e4334c790e8015d3e6446a0d950f730e8dceeeb4",
     "tests/cpp/data/test_array_interface.cc": "1444e79e25b38d7d1e992d204df4adf4c1ef0b6ca17e54d91e8a95c45f9e11f5",

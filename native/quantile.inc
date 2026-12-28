@@ -1,6 +1,13 @@
 // CPU quantile matrices retain the original rows for the Blood trainer.
 // Only exported CSR values are replaced by representatives of their bins.
 namespace {
+void check_quantile_weights(Matrix const& m, U reference = 0) {
+  auto status = xgn_quantile_weights(m.rows, m.weights.size(), SLICE(m.group_ptr), reference);
+  require(status != -1, "Invalid group structure");
+  require(status != -2, "Weight count must be equal to the number of query groups");
+  require(status == 1, "Invalid sample weight length");
+}
+
 void matrix_cuts(Matrix const& source, U max_bin, vector<U>& offsets, F& cuts) {
   require(source.cols && source.cols <= UINT32_MAX && max_bin >= 2);
   if (source.quantile) {
@@ -9,28 +16,16 @@ void matrix_cuts(Matrix const& source, U max_bin, vector<U>& offsets, F& cuts) {
     cuts = source.cuts;
     return;
   }
-  require(source.group_ptr.empty() || source.group_ptr.back() == source.rows,
-          "Invalid group structure");
-  F by_row;
-  if (!source.group_ptr.empty() && !source.weights.empty()) {
-    require(source.weights.size() + 1 == source.group_ptr.size(),
-            "Weight count must be equal to the number of query groups");
-    by_row = expand_groups(source.group_ptr, source.weights, source.rows);
-  }
-  auto const& weights = source.group_ptr.empty() ? source.weights : by_row;
+  check_quantile_weights(source);
   vector<uint32_t> categories;
   category_sizes(source, source.data(), categories);
-  U numeric = std::min(max_bin, std::max<U>(1, source.rows)) + 1;
-  U capacity = categories.empty() ? mul(source.cols, numeric) : 0;
-  for (U size : categories) {
-    U count = size ? size : numeric;
-    require(capacity <= UINT64_MAX - count);
-    capacity += count;
-  }
+  U capacity = xgn_quantile_capacity(source.rows, source.cols, max_bin, SLICE(categories));
+  require(capacity, "Invalid quantile cut capacity");
   offsets.resize(source.cols + 1);
   cuts.resize(capacity);
-  U n = xgn_public_cuts(source.data(), mul(source.rows, source.cols), max_bin, SLICE(weights),
-                        SLICE(categories), SLICE(offsets), SLICE(cuts));
+  U n = xgn_quantile_cuts(source.data(), mul(source.rows, source.cols), max_bin,
+                          SLICE(source.weights), SLICE(source.group_ptr), SLICE(categories),
+                          SLICE(offsets), SLICE(cuts));
   require(n && n <= capacity, "Cannot generate quantile cuts");
   cuts.resize(n);
 }
@@ -63,60 +58,55 @@ void create_quantile_matrix(void* iter, void* proxy, void* ref, DataIterResetCal
   auto m = std::make_shared<Matrix>();
   auto max_bin = get(options.get(), "max_bin");
   m->cut_bins = max_bin ? number(max_bin) : 256;
-  require(m->cut_bins >= 2 && m->cut_bins <= 65536, "max_bin must be between 2 and 65536");
   auto reference = ref ? lookup<Matrix>(ref) : nullptr;
-  // Dask can assign the training and validation partitions to different ranks.
-  // An empty worker has no local cuts to contribute to the shared matrix.
-  bool distributed = XGCommunicatorGetWorldSize() > 1;
-  if (distributed && reference && !reference->rows) reference.reset();
-  if (reference && reference->cut_bins)
-    require(m->cut_bins == reference->cut_bins, "Inconsistent `max_bin` with reference DMatrix");
+  xgblood_QuantileReplay state{};
+  auto plan = xgn_quantile_plan(&state, m->cut_bins, external, XGCommunicatorGetWorldSize() > 1,
+                                ref != nullptr, reference ? reference->rows : 0,
+                                reference ? reference->cols : 0, reference ? reference->cut_bins : 0);
+  require(plan != -1, "Inconsistent `max_bin` with reference DMatrix");
+  require(plan == 1, "max_bin must be between 2 and 65536");
+  if (!state.use_ref) reference.reset();
   std::unique_ptr<FILE, decltype(&fclose)> cache(external ? tmpfile() : nullptr, fclose);
   require(!external || cache, "Cannot create quantile cache");
   vector<U> sizes;
-  // External memory uses a disk-backed row cache and a single index replay.
-  // In-memory quantile matrices replay both the row and column index passes.
-  for (unsigned pass = 0; pass < (external ? 3u : 4u); ++pass) {
+  while (state.pass < state.passes) {
     reset(iter);
-    U index = 0, start = 0;
     for (;;) {
       batch->clear_batch();
       int rc = next(iter);
       require(rc >= 0, "Iterator failed");
       if (!rc) break;
-      if (pass == 0 && index == 0) {
-        m->cols = batch->cols;
+      U start = state.cursor;
+      int device = -1;
+#ifdef XGBLOOD_CUDA
+      device = batch->gpu;
+#endif
+      auto status = xgn_quantile_batch(&state, SLICE(sizes), batch->rows, batch->cols,
+                                       device, missing, SLICE(batch->values));
+      require(status != -1, "Inconsistent number of features.");
+      require(status != -2, "Inconsistent device across input batches");
+      require(status != -4, "Inconsistent iterator shape");
+      require(status != -5, "Input data contains `inf` or a value too large");
+      require(status == 1, "Invalid batch shape");
+      if (state.pass == 0 && state.index == 1) {
+        m->cols = state.cols;
         m->features = batch->features;
         m->dictionaries = batch->dictionaries;
         m->feature_weights = batch->feature_weights;
       }
-#ifdef XGBLOOD_CUDA
-      // Empty array descriptors have no CUDA pointer from which to infer an ordinal.
-      if (batch->rows) {
-        if (pass == 0 && !m->rows) m->gpu = batch->gpu;
-        require(m->gpu == batch->gpu, "Inconsistent device across input batches");
-      }
-#endif
-      require((m->cols || (distributed && !batch->rows)) && batch->cols == m->cols,
-              "Inconsistent number of features.");
       require(m->dictionaries == batch->dictionaries,
               "Inconsistent number of categories between batches");
       require(m->features == batch->features && m->feature_weights == batch->feature_weights,
               "Inconsistent feature metadata between batches");
-      require(batch->values.size() == mul(batch->rows, m->cols), "Invalid batch shape");
-      if (pass == 0) {
-        require(batch->rows <= UINT64_MAX - m->rows);
+      if (state.pass == 0) {
         sizes.push_back(batch->rows);
-        m->rows += batch->rows;
       } else {
-        require(index < sizes.size() && sizes[index] == batch->rows, "Inconsistent iterator shape");
-        clean(batch->values, missing);
         F scratch;
         auto data = reference && reference->dictionaries != batch->dictionaries
                         ? category_data(*batch, reference->dictionaries, scratch)
                         : batch->data();
         auto count = batch->values.size();
-        if (pass == 1) {
+        if (state.pass == 1) {
           if (external && count) {
             require(fwrite(data, sizeof(float), count, cache.get()) == count,
                     "Quantile cache write failed");
@@ -125,22 +115,21 @@ void create_quantile_matrix(void* iter, void* proxy, void* ref, DataIterResetCal
           }
           append_batch_metadata(*m, *batch, start);
         } else if (count) {
-          require(
-              std::equal(data, data + count, m->data() + start * m->cols,
-                         [](float x, float y) { return x == y || (std::isnan(x) && std::isnan(y)); }),
-              "Inconsistent data between iterator passes");
+          require(xgn_quantile_match(m->data() + start * m->cols, count, data, count),
+                  "Inconsistent data between iterator passes");
         }
       }
-      ++index;
-      start += batch->rows;
     }
-    require(index && index == sizes.size(), "Must have at least 1 batch and a consistent iterator");
-    if (pass == 0) {
-      require(!reference || !m->cols || reference->cols == m->cols,
-              "Inconsistent number of features.");
+    require(xgn_quantile_advance(&state, sizes.size()),
+            "Must have at least 1 batch and a consistent iterator");
+    if (state.pass == 1) {
+      m->rows = state.rows;
+#ifdef XGBLOOD_CUDA
+      m->gpu = state.device;
+#endif
       if (!external) m->values.reserve(mul(m->rows, m->cols));
     }
-    if (pass == 1) {
+    if (state.pass == 2) {
       if (external && m->rows) {
         require(fflush(cache.get()) == 0, "Quantile cache flush failed");
         auto bytes = mul(mul(m->rows, m->cols), sizeof(float));
@@ -149,17 +138,8 @@ void create_quantile_matrix(void* iter, void* proxy, void* ref, DataIterResetCal
         m->mapped = static_cast<float const*>(ptr);
         cache.reset();
       }
-      if (!m->weights.empty()) {
-        auto const& groups = m->group_ptr;
-        if (!groups.empty()) {
-          require(m->weights.size() + 1 == groups.size(),
-                  "Weight count must be equal to the number of query groups");
-        } else {
-          require(m->weights.size() == m->rows ||
-                      (reference && m->weights.size() + 1 == reference->group_ptr.size()),
-                  "Invalid sample weight length");
-        }
-      }
+      if (reference || !m->cols)
+        check_quantile_weights(*m, reference ? reference->group_ptr.size() : 0);
       if (reference || m->cols) {
         matrix_cuts(reference ? *reference : *m, m->cut_bins, m->cut_ptr, m->cuts);
       }

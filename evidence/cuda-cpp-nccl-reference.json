@@ -1422,5 +1422,5 @@
     "XGBoostParameter.Json": "common/test_parameter.cc",
     "XGBoostParameter.Update": "common/test_parameter.cc"
   },
-  "executable_sha256": "7e53b79cd8f60fbb9e4b1ed339df11ee7c4e71ab72542ac745c6eb229d46dd7c"
+  "executable_sha256": "1220fb0e2cd46d93bbb59f32291c7b20c545c3f255a88816fb8e2a72e8519f1a"
 }

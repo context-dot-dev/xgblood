@@ -52,9 +52,9 @@ void prepare_categories(Matrix const& m, xgblood_Params const& params, U max_spl
   U largest = category_sizes(m, data, categories);
   if (!largest) return;
   require(params.max_bins != 0, "Categorical splits require hist or approx");
-  U words = mul(max_splits, (largest + 31) / 32 + 1);
-  require(words < (1u << 30) - 1, "Too many category masks");
-  masks.resize(words + 1);
+  U words = xgn_column_mask_capacity(largest, max_splits);
+  require(words, "Too many category masks");
+  masks.resize(words);
   masks[0] = 1;
 }
 
@@ -66,11 +66,11 @@ void append_categories(vector<Node>& layer, U count, vector<uint32_t> const& mas
     require(forest.empty(), "Cannot remove categorical features during training");
     return;
   }
-  U offset = forest.empty() ? 0 : forest.size() - 1;
-  require(count <= layer.size());
-  U used = xgn_rebase_masks(layer.data(), count, SLICE(masks), offset);
-  require(used, "Invalid category mask size or offset");
-  auto first = masks.begin() + (forest.empty() ? 0 : 1);
-  forest.insert(forest.end(), first, masks.begin() + used);
-  forest[0] = static_cast<uint32_t>(offset + used);
+  U previous = forest.size();
+  require(count <= layer.size() && masks[0] && masks[0] <= masks.size(), "Invalid category masks");
+  forest.resize((previous ? previous - 1 : 0) + masks[0]);
+  if (!xgn_column_mask_append(layer.data(), count, SLICE(masks), previous, SLICE(forest))) {
+    forest.resize(previous);
+    throw std::invalid_argument("Invalid category mask size or offset");
+  }
 }

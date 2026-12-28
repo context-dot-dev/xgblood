@@ -180,11 +180,12 @@ struct Matrix : Object {
   vector<uint32_t> group_ptr;
   std::map<U, Dictionary> dictionaries;
   std::map<string, vector<string>> features;
+  float const* borrowed = nullptr;
   float const* mapped = nullptr;
   ~Matrix() {
     if (mapped) munmap(const_cast<float*>(mapped), rows * cols * sizeof(float));
   }
-  const float* data() const { return mapped ? mapped : values.data(); }
+  const float* data() const { return borrowed ? borrowed : (mapped ? mapped : values.data()); }
   F& info(const string& name) {
     if (name == "feature_weights") return feature_weights;
     if (name == "label_lower_bound") return lower;
@@ -196,20 +197,12 @@ struct Matrix : Object {
   }
   void groups(char const* field, vector<U> const& v, bool column = false) {
     require(rows <= UINT32_MAX);
-    vector<uint32_t> ptr = {0};
-    if (string(field) == "qid") {
-      require(v.size() <= UINT32_MAX && (column || v.size() == rows));
-      for (U i = 1; i < v.size(); i++) {
-        require(v[i] >= v[i - 1], "qid must be sorted in non-decreasing order");
-        if (v[i] != v[i - 1]) ptr.push_back(i);
-      }
-      if (!v.empty()) ptr.push_back(v.size());
-    } else {
-      for (auto size : v) {
-        require(size <= UINT32_MAX - ptr.back(), "Invalid group size");
-        ptr.push_back(ptr.back() + size);
-      }
-    }
+    const bool qid = std::strcmp(field, "qid") == 0;
+    require(v.size() <= UINT32_MAX && (!qid || column || v.size() == rows));
+    vector<uint32_t> ptr(v.size() + 1);
+    U count = xgn_group_ptr(SLICE(v), qid, SLICE(ptr));
+    require(count, qid ? "qid must be sorted in non-decreasing order" : "Invalid group size");
+    ptr.resize(count);
     invalidate();
     group_ptr.swap(ptr);
   }
@@ -218,7 +211,7 @@ struct Matrix : Object {
     auto& dest = info(name);
     if (&dest == &feature_weights) {
       require(proxy || v.empty() || v.size() == cols);
-      for (float x : v) require(std::isfinite(x) && x >= 0, "Feature weight must be greater than 0");
+      require(xgn_meta_values(SLICE(v), true), "Feature weight must be greater than 0");
     } else
       require(v.empty() ||
                   (&dest == &weights && (proxy || v.size() < rows ||
@@ -226,13 +219,11 @@ struct Matrix : Object {
                   (!rows && &dest == &initial) || v.size() == rows ||
                   (&dest != &weights && rows && v.size() % rows == 0),
               &dest == &weights ? "Invalid sample weight length" : "Invalid metadata length");
-    for (float x : v) {
-      if (&dest == &labels)
-        require(std::isfinite(x), "Label contains NaN, infinity or a value too large.");
-      if (&dest == &weights)
-        require(std::isfinite(x) && x >= 0, "Invalid sample weight, weights must be positive values");
-      if (&dest == &initial) require(std::isfinite(x), "Invalid base margin");
-    }
+    if (&dest == &labels)
+      require(xgn_meta_values(SLICE(v), false), "Label contains NaN, infinity or a value too large.");
+    if (&dest == &weights)
+      require(xgn_meta_values(SLICE(v), true), "Invalid sample weight, weights must be positive values");
+    if (&dest == &initial) require(xgn_meta_values(SLICE(v), false), "Invalid base margin");
     // Repeated synchronization through the C++ DMatrix must preserve training caches.
     if (dest.size() == v.size() &&
         (v.empty() || std::memcmp(dest.data(), v.data(), v.size() * sizeof(float)) == 0)) return;
@@ -309,48 +300,37 @@ struct Array {
                              cols, step, stride, type);
 #endif
   }
-  template <class T, class V>
-  vector<T> read() const {
-    vector<T> dst(mul(rows, cols));
-    if constexpr (std::is_same_v<T, V>) {
-      if (!dst.empty() && stride == sizeof(V) && step == cols * sizeof(V)) {
-        std::memcpy(dst.data(), reinterpret_cast<const void*>(address), dst.size() * sizeof(V));
-        return dst;
-      }
-    }
-    for (U i = 0; i < rows; ++i)
-      for (U j = 0; j < cols; ++j) {
-        V v;
-        std::memcpy(&v, reinterpret_cast<const void*>(address + i * step + j * stride), sizeof(v));
-        if constexpr (std::is_same_v<T, U>) require(v >= 0);
-        dst[i * cols + j] = v;
-      }
-    return dst;
-  }
   template <class T = float>
   vector<T> copy() const {
+    vector<T> dst(mul(rows, cols));
+    if (dst.empty()) return dst;
+    U width = type == "f16" ? 16 : type[1] - '0';
+    auto bytes = (rows - 1) * step + (cols - 1) * stride + width;
+    auto src = reinterpret_cast<uint8_t const*>(address);
     if constexpr (std::is_same_v<T, float>) {
-      if (type == "f2") return read<T, _Float16>();
-      if (type == "f4") return read<T, float>();
-      if (type == "f8") return read<T, double>();
-      if (type == "f16") return read<T, long double>();
+      if (type == "f4" && stride == width && step == cols * width) {
+        std::memcpy(dst.data(), src, bytes);
+      } else if (type == "f16") {
+        // X86 extended precision uses the platform long double ABI.
+        for (U i = 0; i < rows; ++i)
+          for (U j = 0; j < cols; ++j) {
+            long double v;
+            std::memcpy(&v, src + i * step + j * stride, sizeof(v));
+            dst[i * cols + j] = static_cast<float>(v);
+          }
+      } else {
+        require(xgn_array_float(src, bytes, type[0], width, cols, step, stride, SLICE(dst)));
+      }
+    } else {
+      static_assert(std::is_same_v<T, U>);
+      require(xgn_array_index(src, bytes, type[0], width, cols, step, stride, SLICE(dst)),
+              "Expected non-negative integer array");
     }
-    if (type == "u8") return read<T, uint64_t>();
-    if (type == "u4") return read<T, uint32_t>();
-    if (type == "i4") return read<T, int32_t>();
-    if (type == "i8") return read<T, int64_t>();
-    if (type == "i2") return read<T, int16_t>();
-    if (type == "u2") return read<T, uint16_t>();
-    if (type == "u1" || type == "b1") return read<T, uint8_t>();
-    if (type == "i1") return read<T, int8_t>();
-    throw std::invalid_argument("Expected integer array");
+    return dst;
   }
 };
 void clean(F& v, float missing) {
-  for (auto& x : v) {
-    if (x == missing) x = NAN;
-    require(!std::isinf(x), "Input data contains `inf` or a value too large");
-  }
+  require(xgn_clean(SLICE(v), missing), "Input data contains `inf` or a value too large");
 }
 void dense(Matrix& m, char const* s, float missing) {
   Array a(s);
@@ -621,8 +601,7 @@ int XGDMatrixNumNonMissing(void* h, U* out) {
   return guard([&]() -> int {
     require(out);
     auto m = lookup<Matrix>(h);
-    *out = 0;
-    for (U i = 0; i < m->rows * m->cols; i++) *out += !std::isnan(m->data()[i]);
+    *out = xgn_nnz(m->data(), mul(m->rows, m->cols));
     return 0;
   });
 }
@@ -630,22 +609,10 @@ int XGDMatrixSetDenseInfo(void* h, const char* field, const void* data, U n, int
   return guard([&]() -> int {
     require(data || !n);
     F dst(n);
-    for (U i = 0; i < n; i++) switch (type) {
-        case 1:
-          dst[i] = static_cast<const float*>(data)[i];
-          break;
-        case 2:
-          dst[i] = static_cast<const double*>(data)[i];
-          break;
-        case 3:
-          dst[i] = static_cast<const uint32_t*>(data)[i];
-          break;
-        case 4:
-          dst[i] = static_cast<const uint64_t*>(data)[i];
-          break;
-        default:
-          throw std::invalid_argument("Unknown metadata type");
-      }
+    require(type >= 1 && type <= 4, "Unknown metadata type");
+    U width = (type % 2) ? 4 : 8;
+    require(xgn_array_float(static_cast<uint8_t const*>(data), mul(n, width),
+                            type <= 2 ? 'f' : 'u', width, n, 0, width, SLICE(dst)));
     lookup<Matrix>(h)->set(field, std::move(dst));
     return 0;
   });
@@ -673,11 +640,8 @@ int XGDMatrixSetInfoFromInterface(void* h, const char* field, const char* data) 
     if (string(field) == "group" || string(field) == "qid") {
       if (a.type[0] == 'f') {
         auto values = a.copy();
-        vector<U> ids;
-        for (auto x : values) {
-          require(x >= 0 && double(x) <= UINT32_MAX && std::floor(x) == x);
-          ids.push_back(U(x));
-        }
+        vector<U> ids(values.size());
+        require(xgn_float_ids(SLICE(values), SLICE(ids)));
         m->groups(field, ids, column);
       } else
         m->groups(field, a.copy<U>(), column);
@@ -749,25 +713,20 @@ struct Proxy : Matrix {
 };
 
 static void append_batch_metadata(Matrix& m, Matrix& batch, U start) {
-  auto groups = m.group_ptr.empty() ? 0 : m.group_ptr.size() - 1;
-  if (start && batch.rows) {
-    require(m.group_ptr.empty() == batch.group_ptr.empty(), "Inconsistent group metadata");
-  }
-  if (!batch.group_ptr.empty()) {
-    require(start + batch.rows <= UINT32_MAX && batch.group_ptr.back() == batch.rows,
-            "Invalid group structure");
-    if (m.group_ptr.empty()) m.group_ptr.push_back(0);
-    for (U i = 1; i < batch.group_ptr.size(); ++i) m.group_ptr.push_back(start + batch.group_ptr[i]);
-  }
+  auto describe = [](Matrix const& src, U rows) {
+    return xgblood_BatchShape{rows, src.group_ptr.size(), src.labels.size(), src.weights.size(),
+                               src.initial.size(), src.lower.size(), src.upper.size()};
+  };
+  auto before = describe(m, start), incoming = describe(batch, batch.rows);
+  if (!batch.group_ptr.empty())
+    m.group_ptr.resize((before.pointers ? before.pointers - 1 : 0) + incoming.pointers);
+  auto status = xgn_batch_metadata(&before, &incoming, SLICE(batch.group_ptr), SLICE(m.group_ptr));
+  require(status != -1, "Inconsistent group metadata");
+  require(status != -2, "Inconsistent metadata between batches");
+  require(status == 1, "Invalid group structure");
   for (auto field : {"label", "weight", "base_margin", "label_lower_bound", "label_upper_bound"}) {
     auto& dst = m.info(field);
     auto& src = batch.info(field);
-    auto grouped = &dst == &m.weights && !batch.group_ptr.empty();
-    U prev = grouped ? groups : start;
-    U length = grouped ? batch.group_ptr.size() - 1 : batch.rows;
-    if (prev && length) {
-      require(dst.size() / prev == src.size() / length, "Inconsistent metadata between batches");
-    }
     dst.insert(dst.end(), src.begin(), src.end());
   }
 }
@@ -2341,6 +2300,22 @@ int XGBoosterPredictFromDense(void* h, char const* d, char const* cfg, void* pro
                               U* nd, const float** out) {
   return guard([&]() -> int {
     auto opts = parse(cfg);
+#if !defined(XGBLOOD_CUDA) && !defined(XGBLOOD_SYCL)
+    if (!proxy && std::isnan(config(opts.get()))) {
+      Array a(d);
+      if (a.type == "f4" && a.address && a.address % alignof(float) == 0 &&
+          a.stride == sizeof(float) && a.step == a.cols * sizeof(float)) {
+        Matrix input;
+        input.rows = a.rows;
+        input.cols = a.cols;
+        input.borrowed = reinterpret_cast<float const*>(a.address);
+        require(xgn_valid_dense(input.borrowed, mul(a.rows, a.cols)),
+                "Input data contains `inf` or a value too large");
+        output(h, input, opts.get(), dims, nd, out);
+        return 0;
+      }
+    }
+#endif
     auto m = proxy ? lookup<Proxy>(proxy) : std::make_shared<Proxy>();
     auto initial = std::move(m->initial);
     dense(*m, d, config(opts.get()));

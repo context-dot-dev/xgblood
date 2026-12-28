@@ -1,0 +1,79 @@
+namespace xgblood
+
+@repr(C)
+pub struct CustomLayout {
+    trees: u64
+    splits: u64
+    capacity: u64
+}
+
+// Derivatives already include sample weights and margins. Observation weights
+// still participate in finding quantile cuts, but must not rescale the pairs.
+@export("xgn_custom_layout")
+pub fn custom_layout(rows: u64, labels: u64, base: [f32], first: bool, vector: bool,
+                     grad: [f32], mut hess: [f32], mut next: [f32], mut p: Params,
+                     mut layout: CustomLayout) -> i32 {
+    if rows == 0 || p.parallel == 0 || grad.len() != hess.len() { return 0 }
+    let width = next.len()
+    let expand = first && p.objective != 2 && base.len() == 1 && labels > rows
+    let expected = if expand { labels / rows } else { base.len() }
+    if width == 0 || width != expected || (p.objective == 2 && width == 1) ||
+       grad.len() != rows * width { return -1 }
+    if vector && width < 2 { return -2 }
+    for i in 0..width {
+        let score = if expand { base[0] } else { base[i] }
+        if first && p.objective == 1 {
+            if !(score > 0.0 && score < 1.0) { return -3 }
+            next[i] = logistic_margin(score)
+        } else { next[i] = score }
+    }
+    let leaves = std.num.min(rows, 1u64 << std.num.min(63u32, p.depth).to_u64())
+    if p.max_leaves > 0 { leaves = std.num.min(leaves, p.max_leaves.to_u64()) }
+    let groups = if vector { 1u64 } else { width }
+    let parallel = p.parallel.to_u64()
+    if groups > 2147483647u64 / parallel / (2 * leaves - 1) { return -4 }
+    layout.trees = groups * parallel
+    layout.splits = (leaves - 1) * layout.trees
+    layout.capacity = 2 * layout.splits + layout.trees
+    p.eta /= p.parallel.to_f32()
+    for i in 0..grad.len() {
+        if !std.f32.is_finite(grad[i]) || !std.f32.is_finite(hess[i]) { return -5 }
+        if hess[i] < 0.0 { hess[i] = 0.0 }
+    }
+    1
+}
+
+@export("xgn_custom_round")
+pub fn custom_round(x: [f32], grad: [f32], hess: [f32], mut base: [f32], weights: [f32],
+                    p: Params, mut rng: [u32], fw: [f32], directions: [i32], interactions: [u64],
+                    mut nodes: [Node], mut roots: [u32], categories: [u32], mut masks: [u32],
+                    mut scores: [f32], mut leaves: [f32], origin: u64) -> u64 needs { Math } {
+    let parallel = p.parallel.to_u64()
+    let width = base.len()
+    if width == 0 || parallel == 0 || nodes.is_empty() || nodes.len() % parallel != 0 { return 0 }
+    let used: u64 = 0
+    if leaves.is_empty() {
+        used = custom_step(x, grad, hess, width, weights, p, mut rng, fw, directions, interactions,
+                           mut nodes, mut roots, categories, mut masks)
+        if used == 0 || used > nodes.len() { return 0 }
+        if parallel > 1 && width > 1 && interleave_groups(mut nodes[0..used], mut roots, width, parallel) == 0 { return 0 }
+    } else {
+        if roots.len() != parallel || leaves.len() != width * nodes.len() ||
+           scores.len() % nodes.len() != 0 { return 0 }
+        let components = scores.len() / nodes.len()
+        let capacity = nodes.len() / parallel
+        for t in 0..parallel {
+            let end = used + capacity
+            let n = vector_tree_step(x, [], weights, [], mut base, p, 0, mut nodes[used..end],
+                                     mut scores[used * components..end * components],
+                                     mut leaves[used * width..end * width], [], grad, hess, mut rng,
+                                     fw, t.to_u32(), directions, interactions, categories, mut masks)
+            if n == 0 || n > capacity { return 0 }
+            roots[t] = 0
+            if relocate_range(mut nodes[used..used+n], mut roots[t..t+1], 0, used) == 0 { return 0 }
+            used += n
+        }
+    }
+    if relocate_range(mut nodes[0..used], mut roots, 0, origin) == 0 { return 0 }
+    used
+}

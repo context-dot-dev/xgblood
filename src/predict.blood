@@ -74,7 +74,7 @@ priv struct HeapNode {
 
 @inline(always)
 priv fn batch_lanes() -> u64 {
-    if std.os.host_cpu() is std.os.CpuArch.Aarch64 { 16 } else { 8 }
+    8
 }
 
 @inline(always)
@@ -87,7 +87,7 @@ priv fn heap_child(x: [f32], offset: u64, heap: [HeapNode], pos: u64) -> u64 {
 
 @inline(always)
 @overflow(wrap)
-priv fn heap_layer(x: [f32], row: u64, cols: u64, heap: [HeapNode], mut pos: [u64; 16]) {
+priv fn heap_layer(x: [f32], row: u64, cols: u64, heap: [HeapNode], mut pos: [u64; 8]) {
     for lane in 0..batch_lanes() {
         pos[lane] = heap_child(x, (row + lane) * cols, heap, pos[lane])
     }
@@ -109,7 +109,7 @@ priv fn heap_batch(x: [f32], cols: u64, steps: [Step], depth: u64, group: u64, w
     }
     let row = first
     while row + batch_lanes() <= rows {
-        let pos: [u64; 16] = [0u64; 16]
+        let pos: [u64; 8] = [0u64; 8]
         // Unrolling exposes independent loads from consecutive layers to the CPU.
         heap_layer(x, row, cols, heap, mut pos)
         if depth > 1 { heap_layer(x, row, cols, heap, mut pos) }
@@ -188,7 +188,7 @@ priv fn batch(x: [f32], cols: u64, nodes: [Node], roots: [u32], base: [f32], ini
         }
         let row = first
         while row + batch_lanes() <= rows {
-            let pos: [u64; 16] = [0u64; 16]
+            let pos: [u64; 8] = [0u64; 8]
             for level in 0..depth.to_u64() {
                 for lane in 0..batch_lanes() {
                     pos[lane] = advance(x, (row + lane) * cols, steps, pos[lane], allow_left)

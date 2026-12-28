@@ -46,8 +46,8 @@ make verify-native
 .venv/bin/python native_python.py
 uv pip install --target .work/extras --no-deps -r requirements-extras.txt
 XGBLOOD_EXTRAS=1 .venv/bin/python native_python.py --full
-.venv/bin/python native_benchmark.py --repeats 5
-.venv/bin/python native_benchmark.py --repeats 5 --threads 4
+.venv/bin/python native_benchmark.py --repeats 5 --output build/native-local.json
+.venv/bin/python native_benchmark.py --repeats 5 --threads 4 --output build/native-local-threads4.json
 
 # Distributed Python suites on Linux, Java 21 for Spark
 uv pip install --target .work/extras --no-deps -r requirements-dask.txt
@@ -82,7 +82,7 @@ The full CPU Python suite contains 803 tests with extras enabled. Each report in
 | [Adapter Linux x86-64](evidence/upstream-extras-linux.json) | 801 | 2 | 0 | 0 |
 | [Adapter macOS arm64](evidence/upstream-extras.json) | 797 | 2 | 4 | 0 |
 
-Linux ran the float128 view, IPv6 tracker, socket error, and tracker timeout cases skipped on macOS. The native Linux run used two pytest workers, 8 vCPUs, 16 GB RAM and `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`. Each worker checked the shared library hash. An earlier 8 GB machine ran out of memory. The macOS full-suite record predates the latest Linux build. For the Linux performance comparisons, install `xgboost-cpu==3.5.0` in place of the full wheel.
+Linux ran the float128 view, IPv6 tracker, socket error, and tracker timeout cases skipped on macOS. The native Linux run used two pytest workers, 8 vCPUs, 16 GB RAM and `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`. Each worker checked the shared library hash. An earlier 8 GB machine ran out of memory. For the Linux performance comparisons, install `xgboost-cpu==3.5.0` in place of the full wheel.
 
 The optional adapter is sensitive to resource contention. [Earlier adapter runs](evidence/adapter-retries-linux.json) hit the unchanged 60-second parallel grid-search timeout twice on one Linux VM. An all-reduce worker received SIGKILL on the 8 GB VM with both two and four pytest workers. The grid-search demo passed in 32.41 seconds when run alone. Two fresh 16 GB VMs passed the full Linux adapter suite with identical results, one using four pytest workers and one using two. The Python adapter can use fewer concurrent pytest workers with `XGBLOOD_TEST_WORKERS=2 XGBLOOD_EXTRAS=1 make upstream`. This changes test scheduling only.
 
@@ -92,9 +92,9 @@ The [custom objective check](native/custom_e2e.py) compares independent fits and
 
 ### Reproduce the large parity run
 
-The [Linux comparison](evidence/random-linux.json) covers 100,000 independent fits across seeds 98,761 through 198,760. Across 32,706,340 nodes, every checked split feature, threshold, default direction, child and held-out leaf ID matched. The largest absolute prediction difference was 1.20 × 10⁻⁷ or less. The first 24,000 cases informed rounding fixes. The latest ten-shard run reused the same 100,000 seeds, so it is a regression check. These randomized cases cover squared error, logistic and multiclass soft probabilities with variations in weights, cardinality, missingness, row count, depth and bin count.
+The [Linux comparison](evidence/random-linux.json) covers 100,000 independent fits across seeds 98,761 through 198,760. Across 32,706,340 nodes, every checked split feature, threshold, default direction, child and held-out leaf ID matched. The largest absolute prediction difference was 1.20 × 10⁻⁷ or less. The first 24,000 cases informed rounding fixes. The latest four-shard run reused the same 100,000 seeds, so it is a regression check. These randomized cases cover squared error, logistic and multiclass soft probabilities with variations in weights, cardinality, missingness, row count, depth and bin count.
 
-Run `.venv/bin/python e2e_random.py --count 100000 --workers 4` locally, or use `.venv/bin/python boat_verify.py --machines 10 --count 100000` with an authenticated Boat CLI. The latter creates temporary Linux machines with four worker processes each, consumes Boat starts, uploads the port and harness without user environment secrets, verifies contiguous seed coverage, writes the result and requests shutdown. The recorded run used ten shards of 10,000 seeds each.
+Run `.venv/bin/python e2e_random.py --count 100000 --workers 4` locally, or use `.venv/bin/python boat_verify.py --machines 4 --count 100000` with an authenticated Boat CLI. The latter creates temporary Linux machines with four worker processes each, consumes Boat starts, uploads the port and harness without user environment secrets, verifies contiguous seed coverage, writes the result and requests shutdown. The recorded run used four shards of 25,000 seeds each.
 
 The [R run](evidence/r-linux.json) passed all 174 testthat cases with 1,909 assertions, no skips and one warning when reading `best_iteration` after zero-round training. Run `.venv/bin/python r_verify.py` on Linux after `make native`, with R 4.3 or later, development headers, the R package dependencies and RhpcBLASctl. The [R bridge](r/bridge.cc) links the R frontend and its upstream JSON and array helpers to the port.
 
@@ -106,11 +106,11 @@ All 174 JVM cases passed, including 67 Java, 18 Scala, 83 Spark and six examples
 
 Run `.venv/bin/python native_coverage.py` to reconcile the [reports](evidence/native-coverage-linux.json) with the pinned source revision. The Linux CPU Python, Dask, Spark, R, JVM, C API and private C++ suites used the same native library. Device suites use different libraries and overlap with CPU cases. A file counts as represented when a case in it ran. This check alone cannot establish coverage of every configuration.
 
-Across the CPU, SYCL, CUDA and CUDA with NCCL profiles, 1,489 of 1,492 distinct GoogleTest names passed at least once. Three GPU host-memory tests remain skipped. The coverage check rejects additional missing cases and test source files without a collected case.
+Across the CPU, SYCL, CUDA and CUDA with NCCL profiles, 1,489 of 1,492 distinct GoogleTest names passed at least once. [Three GPU host-memory tests](https://github.com/mrmps/xgblood/issues/1) remain skipped. The coverage check rejects additional missing cases and test source files without a collected case.
 
 The private [CPU GoogleTest build](evidence/cpp-private-linux.json) passed the same 819 enabled tests as [upstream](evidence/cpp-reference-linux.json). The [disabled exhaustive JSON check](evidence/cpp-exhaustive-linux.json) passed separately using upstream host utilities. The eight public cases and [154-case subset](evidence/cpp-linux.json) overlap with the full suite. The [TCP check](evidence/cpp-workers-linux.json) uses three independent worker processes. The [projected-gradient comparison](evidence/cpp-projected-linux.json) checks 14 trees against upstream.
 
-The [instrumented build](evidence/cpp-observed-linux.json) recorded calls into 111 Blood functions from 447 of the 819 enabled tests. This includes calls from fixture setup. The other 372 had no observed parent-process entry. The test executable links the [private bridge](private_api) and 25 upstream host support and test sources, including JSON, networking and threading. Many tests directly instantiate upstream C++ headers.
+The [instrumented build](evidence/cpp-observed-linux.json) recorded calls into 127 Blood functions from 449 of the 819 enabled tests. This includes calls from fixture setup. The other 370 had no observed parent-process entry. The test executable links the [private bridge](private_api) and 25 upstream host support and test sources, including JSON, networking and threading. Many tests directly instantiate upstream C++ headers.
 
 To reproduce on Linux, install Ninja, CMake, g++, GoogleTest, GoogleMock, json-c and the build prerequisites above. Use a clean checkout of the pinned upstream source. The reference executable and port link separately.
 
@@ -132,51 +132,77 @@ CPU training is serial. Explicit thread budgets above one allow large batches to
 
 ### Native XGBoost API
 
-The [native benchmark](native_benchmark.py) launches two isolated Python processes using the same upstream frontend. Training starts from the same raw arrays and includes DMatrix creation and binning. Prediction uses identical fitted trees. It separately measures fresh matrices, reused matrices with prediction caching allowed, and in-place arrays. It checks predictions, margins and leaf IDs before timing. Both engines receive the same thread budget and run in alternating order. Ratios divide upstream time by Blood time. Values below 1 mean Blood was slower.
+The [three-way comparison](evidence/native-comparison.json) uses the XGBoost 3.5.0 wheel, [the previous port](https://github.com/mrmps/xgblood/commit/a7e83eb0f5b6a81e09d2a477eff28e12b4e6d617) and this build. Each runs in a separate Python process. The [harness](native_benchmark.py) verifies the input hashes and fitted predictions, raw margins, and leaf IDs before timing. All three engines predict from the same upstream UBJ model. A training trial includes matrix creation and binning. A fresh prediction trial excludes matrix construction, and a warm prediction can use cached results. The held-out fifth supplies the prediction inputs. These datasets informed tuning.
 
-The default build selects a prediction batch size at runtime. The optional [fixed-width build](native_tuning.py) emits a separate copy with literal loop bounds and scratch sizes so Blood can unroll the loop. Run `.venv/bin/python native_tuning.py --full` with the same dependencies and extras. It selects 16 rows on arm64 and eight on x86-64. The resulting library lives under `build/lanes16/build/native` or `build/lanes8/build/native`. The full Python runs on [Mac](evidence/native-lanes16-python-darwin.json) and [Linux](evidence/native-lanes8-python-linux.json) verify the specialized builds. The other upstream suites used the default build. In a [fresh single-thread Linux run](evidence/native-lanes8-linux.json) with five trials per case, the eight-row build reached 1.27× median in-place batch speed versus upstream. On the 25,000-row batch, it took 6.58 ms versus 6.74 ms. Each comparison uses its own paired baseline on the same VM.
+Each engine ran 12 warmed samples per workload covering all six timing orders twice. Each Mac row uses one run. Each Linux row uses three separate Boat VMs with eight vCPUs and 16 GB each. For each workload, take the ratio of median times on each machine, then the median ratio across machines. The table gives the median across 13 equally weighted workloads. Ratios above one favor the current port. Raw sample times, counts of workloads won and ranges across machines are in the linked reports.
 
-Each row summarizes 13 equally weighted workloads with five timed samples per engine. Batch predictions use the held-out fifth. First DMatrix calls exclude matrix construction. Linux used one shared Boat VM with four vCPUs. These workloads informed tuning. The fixed-width experiments above used earlier revisions.
-
-| Median speedup | Training | First DMatrix call | Cached DMatrix | In-place batch | In-place row |
+| Machine and thread budget | Training vs upstream | Training vs previous | In-place batch vs upstream | In-place batch vs previous | Batch wins vs upstream |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [M5 Max, 1 thread](evidence/native-benchmark.json) | 2.37× | 1.14× | 0.98× | 1.09× | 1.09× |
-| [M5 Max, 4 threads](evidence/native-benchmark-threads4.json) | 3.59× | 1.79× | 1.15× | 1.20× | 1.09× |
-| [Linux Boat, 1 thread](evidence/native-benchmark-linux.json) | 2.63× | 1.10× | 1.02× | 1.05× | 1.11× |
-| [Linux Boat, 4 threads](evidence/native-benchmark-linux-threads4.json) | 2.44× | 0.87× | 1.00× | 0.74× | 1.30× |
+| [M5 Max, 1](evidence/native-benchmark.json) | 2.19× | 1.01× | 1.68× | 1.22× | 12/13 |
+| [M5 Max, 4](evidence/native-benchmark-threads4.json) | 4.02× | 0.99× | 1.70× | 1.10× | 12/13 |
+| Linux, 1 ([1](evidence/native-benchmark-linux.json), [2](evidence/native-benchmark-linux-run2.json), [3](evidence/native-benchmark-linux-run3.json)) | 2.44× | 1.03× | 1.23× | 1.32× | 13/13 |
+| Linux, 4 ([1](evidence/native-benchmark-linux-threads4.json), [2](evidence/native-benchmark-linux-threads4-run2.json), [3](evidence/native-benchmark-linux-threads4-run3.json)) | 1.92× | 1.01× | 1.14× | 1.47× | 9/13 |
 
-The 100,000-row, 48-feature case uses 50 rounds and predicts 25,000 rows. Times are medians in milliseconds including Python dispatch.
+The largest workload trains 50 rounds on 100,000 rows and 48 columns, then predicts 25,000 rows. Times in milliseconds are medians per engine, including Python dispatch. Both four-thread training runs lost to upstream. The current CPU trainer runs serially. Batched prediction uses eight-row traversal and can borrow contiguous float32 inputs during synchronous calls.
 
-| Machine | XGBoost train | Blood train | XGBoost in-place | Blood in-place |
-| --- | ---: | ---: | ---: | ---: |
-| M5 Max, 1 thread | 738.31 | 455.85 | 6.96 | 6.73 |
-| M5 Max, 4 threads | 279.99 | 460.46 | 2.51 | 2.62 |
-| Linux Boat, 1 thread | 1119.25 | 612.12 | 7.86 | 10.50 |
-| Linux Boat, 4 threads | 413.18 | 568.08 | 3.21 | 5.08 |
+| Machine and threads | Train upstream | Train previous | Train current | Batch upstream | Batch previous | Batch current |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M5 Max, 1 | 728.26 | 448.83 | 444.06 | 6.85 | 6.26 | 3.58 |
+| M5 Max, 4 | 325.63 | 545.40 | 552.27 | 2.67 | 2.68 | 1.42 |
+| Linux, 1 | 1105.00 | 555.60 | 549.17 | 7.69 | 10.68 | 6.42 |
+| Linux, 4 | 422.22 | 633.43 | 630.80 | 2.72 | 5.63 | 2.67 |
 
-Both four-thread runs lost to upstream on the largest training case. Linux in-place batch prediction on that case was slower at both budgets. The cached numbers measure repeated requests for the same matrix and model.
+### Three workloads added after CPU tuning
+
+I froze the CPU code before generating these workloads. The first generator produced different input hashes across platforms. The measurements below use seeded integers scaled by a power of two, and the coverage script verifies matching input hashes across all four runs. Each workload trains 24 rounds and predicts on an additional 25% as many rows. Fitted predictions, raw margins and leaf IDs matched upstream exactly on each machine. Each cell shows training speedup followed by in-place batch speedup versus upstream. Each machine ran 12 trials per workload.
+
+| Machine and threads | Binary, 20,000 × 96 | Regression, 150,000 × 12 | Three classes, 40,000 × 40, 35% missing |
+| --- | ---: | ---: | ---: |
+| [M5 Max, 1](evidence/native-benchmark-holdout-comparison.json) | 1.91× / 1.94× | 1.31× / 1.85× | 0.75× / 3.79× |
+| [M5 Max, 4](evidence/native-benchmark-threads4-holdout-comparison.json) | 0.65× / 1.14× | 0.49× / 1.72× | 0.32× / 3.49× |
+| [Linux, 1](evidence/native-benchmark-linux-holdout-comparison.json) | 1.81× / 1.03× | 1.18× / 1.28× | 1.03× / 3.46× |
+| [Linux, 4](evidence/native-benchmark-linux-threads4-holdout-comparison.json) | 0.66× / 0.41× | 0.47× / 1.00× | 0.39× / 2.00× |
+
+All six four-thread training comparisons favored upstream. The current port trains serially. Four-thread Linux prediction on the wide binary model took 0.887 ms, down from 1.487 ms in the previous port. Upstream took 0.363 ms.
+
+### Matrix construction and reproduction
+
+The [quantile benchmark](evidence/native-quantile-comparison.json) measures just matrix construction on the Mac. It uses 65,536 × 16 float32 data with missing values, weighted groups of 64 rows, 128 bins and one thread. All three engines produced identical cuts. Medians across 30 trials were 86.74, 42.79 and 38.77 ms for fresh cuts, in upstream, previous and current order. With a reference matrix built on the same input outside the timer, they took 25.09, 6.45 and 3.47 ms. The 7.24× ratio applies only to reference reuse.
+
+To reproduce, start in a Git checkout with the native build prerequisites above. Runs with `--previous` write files ending in `-comparison.json`. Save each run under a separate name before repeating. The final command summarizes the three archived one-thread Linux runs. For a Linux comparison use the CPU wheel. The optional [16-row experiment](native_tuning.py) uses a separate build and [passed the same Linux Python inventory](evidence/native-lanes16-python-linux.json).
+
+```sh
+git worktree add --detach .work/before a7e83eb0f5b6a81e09d2a477eff28e12b4e6d617
+make -C .work/before native PYTHON="$PWD/.venv/bin/python"
+make native
+previous=$(find .work/before/build/native -name 'libxgboost.*' -type f)
+.venv/bin/python native_benchmark.py --previous "$previous" --repeats 12
+.venv/bin/python native_benchmark.py --previous "$previous" --repeats 12 --threads 4
+.venv/bin/python native_benchmark.py --previous "$previous" --repeats 12 --holdout --output build/holdout.json
+.venv/bin/python native_benchmark.py --previous "$previous" --repeats 12 --holdout --threads 4 --output build/holdout-threads4.json
+.venv/bin/python native/quantile_benchmark.py --previous "$previous" --cycles 5
+.venv/bin/python native_benchmark.py --summarize evidence/native-benchmark-linux{,-run2,-run3}.json
+```
 
 ### Direct API
 
-The following eight-machine comparison is historical. The latest Linux [direct run](evidence/benchmark-linux.json) used one separate VM.
+Each row uses one machine and nine warmed trials per workload. All 13 workloads carry equal weight. Ratios above one favor Blood.
 
 | One thread, 13 cases | Training | Batch vs in-place | Batch vs resident DMatrix | One row vs in-place |
 | --- | ---: | ---: | ---: | ---: |
-| [M5 Max](evidence/benchmark.json) | 2.38× | 1.83× | 1.38× | 3.67× |
-| [AMD EPYC VMs](evidence/benchmark-replicates-linux.json) | 2.90× | 1.80× | 1.24× | 3.42× |
+| [M5 Max](evidence/benchmark.json) | 2.32× | 2.19× | 1.84× | 3.64× |
+| [Linux VM](evidence/benchmark-linux.json) | 2.78× | 2.58× | 1.64× | 4.46× |
 
 The two largest cases use 32 and 50 rounds respectively. Batch times use the held-out fifth of each dataset and upstream in-place prediction.
 
 | Time in ms | Training rows × features | XGBoost train | Blood train | XGBoost batch | Blood batch |
 | --- | --- | ---: | ---: | ---: | ---: |
-| M5 Max | 52,428 × 32 | 155.60 | 79.61 | 2.34 | 1.61 |
-| M5 Max | 100,000 × 48 | 727.34 | 429.49 | 7.23 | 5.28 |
-| AMD EPYC VMs | 52,428 × 32 | 274.07 | 125.49 | 3.51 | 3.94 |
-| AMD EPYC VMs | 100,000 × 48 | 1370.06 | 885.32 | 9.92 | 13.09 |
+| M5 Max | 52,428 × 32 | 146.61 | 71.40 | 2.26 | 1.20 |
+| M5 Max | 100,000 × 48 | 735.80 | 438.43 | 6.58 | 3.44 |
+| Linux VM | 52,428 × 32 | 449.78 | 226.13 | 5.42 | 3.96 |
+| Linux VM | 100,000 × 48 | 2043.65 | 1466.41 | 15.69 | 11.98 |
 
-The 1,000× goal remains unmet. Across the eight Linux VMs, training on the wide case ranged from 2.02× to 2.35×. Excluding the three small edge cases, median training speedups were 2.32× on the Mac and 2.84× on Linux. Median batch speedups versus in-place prediction were 1.51× and 0.99× respectively.
-
-For each workload, each machine ran nine warmed trials with one training thread. Linux summaries use the median across eight Boat VMs of each paired ratio and each time separately. The summary ratios above are the median of the 13 workload ratios. The VM runs shared infrastructure and varied in wall time. All eight used the same Linux library binary. The [replicate file](evidence/benchmark-replicates-linux.json) contains all timed samples. The [Linux baseline](evidence/before-linux.json) and Mac baseline have identical input hashes. Upstream output hashes are checked separately on each platform.
+Excluding the three small edge cases, median training speedups were 2.22× on the Mac and 2.61× on Linux. Median batch speedups versus in-place prediction were 1.99× and 1.85× respectively. The [earlier eight-VM comparison](evidence/benchmark-replicates-linux.json) measures the previous build. The [Linux baseline](evidence/before-linux.json) and Mac baseline have identical input hashes. Upstream output hashes are checked separately on each platform.
 
 The Mac used an Apple M5 Max, Python 3.12.14, NumPy 2.5.5 and Blood 0.0.22 at release optimization level 3. Both Python APIs start training from raw arrays. Upstream constructs a DMatrix and calls train. Both include binning. Prediction uses identical upstream-trained trees and held-out rows. The in-place comparison includes API overhead. The resident DMatrix comparison supplies the equivalent base margin to force fresh computation. Trial order alternates. The [13 workloads](fixtures.py) include three small edge cases. Their ratios carry equal weight in the median. See [raw measurements](evidence/benchmark.json).
 
@@ -207,7 +233,7 @@ make -f sycl/Makefile verify-sycl
 .venv/bin/python native_benchmark.py --sycl
 ```
 
-All 11 upstream Python SYCL tests passed on the OpenMP CPU device. The [verification record](evidence/sycl-linux.json) includes additional checks for actual queue submissions and CPU equivalence. The [benchmark](evidence/sycl-benchmark-linux.json) uses four threads for both the upstream CPU wheel and the SYCL build, with the same held-out inputs and upstream-trained UBJ models. Across 13 workloads with three trials each, median speedups were 1.47× for training and 0.64× for in-place batch prediction.
+All 11 upstream Python SYCL tests passed on the OpenMP CPU device. The [verification record](evidence/sycl-linux.json) includes additional checks for actual queue submissions and CPU equivalence. The [benchmark](evidence/sycl-benchmark-linux.json) uses four threads for both the upstream CPU wheel and the SYCL build, with the same held-out inputs and upstream-trained UBJ models. Across 13 workloads with three trials each, median speedups were 1.24× for training and 0.62× for in-place batch prediction on a Context Modal CPU sandbox.
 
 The [private SYCL build](evidence/sycl-cpp.json) passed 904 enabled GoogleTests, including the 819 CPU cases. The [upstream executable](evidence/sycl-cpp-reference.json) passed 902 and failed the two tree expansion tests for loss-guided and depth-wise growth. Both executables ran the same test sources. The candidate links no upstream SYCL plugin objects. [Its DPC++ adapters](sycl/private) use queue operations and host transfers to run Blood calculations on the CPU. The atomic and block histogram settings use the same deterministic host implementation.
 
@@ -234,13 +260,13 @@ python -m pip install --target .work/wheel --no-deps xgboost==3.5.0
 python cuda/benchmark.py
 ```
 
-All 374 [independently collected cases](evidence/cuda-collection.json) passed on CUDA library `62c5c8e9b555`. The nine groups ran across two pairs of L4 GPUs with Hypothesis seed 2026 and the visible device order reversed for the second process on each pair. On an earlier build, a [separate generated input](evidence/cuda-linear-replay.json) broke the monotone MAE expectation of the GPU linear coordinate test on both the unmodified wheel and Blood. That counterexample remains reproducible.
+All 374 [independently collected cases](evidence/cuda-collection.json) passed on CUDA library `09d65fafb3ca`. The nine groups ran across two pairs of L4 GPUs with Hypothesis seed 2026 and the visible device order reversed for the second process on each pair. On an earlier build, a [separate generated input](evidence/cuda-linear-replay.json) broke the monotone MAE expectation of the GPU linear coordinate test on both the unmodified wheel and Blood. That counterexample remains reproducible.
 
-On one NVIDIA L4, [the same Python build](evidence/cuda-benchmark.json) took 94.99 ms to train 16 rounds of depth-five trees on a prebuilt 16,384 × 24 matrix, compared with 21.03 ms upstream. Training RMSE was 0.386 for Blood and 0.394 upstream. For 262,144 × 24 CuPy inputs and the same upstream model, median synchronized in-place prediction took 0.720 ms versus 0.708 ms upstream. Predictions matched exactly. The medians use five fits and 21 predictions after one warm-up call each.
+On one NVIDIA L4, [the same Python build](evidence/cuda-benchmark.json) took 95.01 ms to train 16 rounds of depth-five trees on a prebuilt 16,384 × 24 matrix, compared with 21.59 ms upstream. Training RMSE was 0.386 for Blood and 0.394 upstream. For 262,144 × 24 CuPy inputs and the same upstream model, median synchronized in-place prediction took 0.722 ms versus 0.814 ms upstream. Predictions matched exactly. The medians use five fits and 21 predictions after one warm-up call each.
 
 ### CUDA GoogleTests
 
-Use a CUDA development environment with two visible devices, CMake, Ninja, g++, GoogleTest and GoogleMock. The L4 runs used compute capability 8.9. The NCCL profile also needs the shared NCCL library and development headers. Run the two `--oom` commands only on an idle GPU. They exercise an upstream disabled allocator test that deliberately requests four times the available device memory and checks that allocation fails.
+Use a CUDA 12.9 development environment with two visible devices, CMake, Ninja, g++, GoogleTest and GoogleMock. The L4 runs used compute capability 8.9. The NCCL profile also needs the shared NCCL library and development headers. Run the two `--oom` commands only on an idle GPU. They exercise an upstream disabled allocator test that deliberately requests four times the available device memory and checks that allocation fails.
 
 ```sh
 python cuda_cpp_verify.py --reference --arch 89
@@ -255,7 +281,7 @@ The [candidate](evidence/cuda-cpp.json) and [reference](evidence/cuda-cpp-refere
 
 The [NCCL build](evidence/cuda-cpp-nccl.json) adds 42 cases to that same inventory and exercises the distributed bodies of the quantile checks. It passed 1,400 of 1,407 cases with the same five skips and two disabled tests. The [reference](evidence/cuda-cpp-nccl-reference.json) matched all 1,407 statuses using the same shared NCCL 2.25.1 library. The [allocator check](evidence/cuda-cpp-nccl-oom.json) also passed on this pair. The NCCL profile links upstream NCCL transport objects, uses device channels for variable-length gathers and keeps the worker’s per-operation deadline separate from the tracker control connection. The control connection uses the upstream default timeout, which can extend waits during teardown.
 
-The CUDA C++ profiles use library `e4bc0faf8c08` built without the Python profile’s NCCL option. They compile the pinned test files unchanged. [Private Blood kernels](cuda/private/kernels/main.blood) handle quantisation, row IDs, sampling, histogram updates, split prefixes, categorical scores, interaction masks, class histograms and leaf calculations. [The C++ adapter](cuda/private) stages device descriptors, applies the upstream header rules for gain and constraints, and marshals results. This executable still links upstream device containers, ELLPACK, sketching, matrix, utility and host support objects listed in its report. No upstream `src/tree/` object is linked into the candidate. The production library is built separately from the GoogleTest executable.
+The CUDA C++ profiles use library `9d6137c1e684` built without the Python profile’s NCCL option. They compile the pinned test files unchanged. [Private Blood kernels](cuda/private/kernels/main.blood) handle quantisation, row IDs, sampling, histogram updates, split prefixes, categorical scores, interaction masks, class histograms and leaf calculations. [The C++ adapter](cuda/private) stages device descriptors, applies the upstream header rules for gain and constraints, and marshals results. This executable still links upstream device containers, ELLPACK, sketching, matrix, utility and host support objects listed in its report. No upstream `src/tree/` object is linked into the candidate. The production library is built separately from the GoogleTest executable.
 
 ## Distributed CUDA
 
@@ -280,4 +306,4 @@ DASK_CUDA_TEST_DISABLE_DEVICE_SPECIFIC=1 python cuda_verify.py dask
 
 The test host cannot report NVML CPU affinity. The Dask setting disables device-specific affinity, RMM setup and spill storage in the cluster launcher. cuDF, CuPy, CUDA kernels and NCCL still run. The JVM build uses socket collectives. With `NCCL_HOME`, distributed GPU shards use dynamically loaded NCCL for row and metadata broadcasts. Each worker retains a complete training matrix, reused across rounds after a collective check for changes. This checks single-host behavior and does not measure multi-host scaling.
 
-The [Dask benchmark](evidence/cuda-dask-benchmark.json) times the pinned `sklearn_gpu_training.py` demo on two L4s. Run `python -m pip install --target build/reference --no-deps xgboost==3.5.0` followed by `XGBLOOD_REFERENCE="$PWD/build/reference" python cuda_dask_benchmark.py`. Each trial uses a fresh two-worker cluster. Timing starts after cluster setup and input verification and includes data generation, 100 rounds of training on 262,144 rows by 100 features, evaluation and construction of a lazy prediction graph. Median elapsed time over three trials per engine was 6.76 s for the upstream GPU wheel and 18.98 s for this port (0.36×). The held-out RMSE ranges were 1.279–1.280 and 1.273–1.287 respectively. Models differed across trials.
+The [Dask benchmark](evidence/cuda-dask-benchmark.json) times the pinned `sklearn_gpu_training.py` demo on two L4s. Run `python -m pip install --target build/reference --no-deps xgboost==3.5.0` followed by `XGBLOOD_REFERENCE="$PWD/build/reference" python cuda_dask_benchmark.py`. Each trial uses a fresh two-worker cluster. Timing starts after cluster setup and input verification and includes data generation, 100 rounds of training on 262,144 rows by 100 features, evaluation and construction of a lazy prediction graph. Median elapsed time over three trials per engine was 6.96 s for the upstream GPU wheel and 20.48 s for this port (0.34×). The held-out RMSE ranges were 1.276–1.291 and 1.276–1.281 respectively. Models differed across trials.

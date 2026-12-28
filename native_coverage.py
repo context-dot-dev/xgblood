@@ -6,6 +6,7 @@ import re
 import subprocess
 
 import cuda_verify
+import native_benchmark
 import upstream
 
 ROOT = upstream.ROOT
@@ -33,6 +34,14 @@ def main():
             digest.update(str(file.relative_to(ROOT)).encode())
             digest.update(file.read_bytes())
     source = digest.hexdigest()
+    direct = hashlib.sha256()
+    for file in sorted([*ROOT.glob("src/*.blood"), *ROOT.glob("xgblood/*.py")]):
+        if not file.is_file():
+            continue
+        direct.update(str(file.relative_to(ROOT)).encode())
+        direct.update(file.read_bytes())
+    assert direct.hexdigest() == load("random-linux")["source_sha256"]
+    adapter_binary = load("upstream-extras-linux")["library_sha256"]
     binary = load("native-linux")["libraries"]["blood"]
     python = {}
     observed = set()
@@ -53,6 +62,8 @@ def main():
             }[suite]
         )
         assert adapter["returncode"] == 0 and adapter["commit"] == upstream.REV
+        assert adapter["source_sha256"] == direct.hexdigest()
+        assert adapter["library_sha256"] == adapter_binary
         assert adapter["results"] == {
             item: status for status, items in cases.items() for item in items
         }
@@ -62,8 +73,8 @@ def main():
         assert len(set(executed)) == len(executed)
         observed.update("tests/" + item.split("::")[0] for item in executed)
         python[suite] = report["counts"]
-    tuned = load("native-lanes8-linux")
-    tuned_tests = load("native-lanes8-python-linux")
+    tuned = load("native-lanes16-linux")
+    tuned_tests = load("native-lanes16-python-linux")
     assert tuned["upstream_commit"] == tuned_tests["commit"] == upstream.REV
     assert tuned["engines"]["blood"]["library_sha256"] == tuned_tests["library_sha256"]
     assert tuned_tests["returncode"] == 0 and tuned_tests["extras"]
@@ -88,11 +99,45 @@ def main():
     for group, tests in jvm["cases"].items():
         assert len(tests) == jvm["counts"][group]
         assert all(status == "passed" for status in tests.values())
-    for name in ("native-benchmark-linux", "native-benchmark-linux-threads4"):
-        benchmark = load(name)
-        assert benchmark["upstream_commit"] == upstream.REV
-        assert benchmark["engines"]["blood"]["library_sha256"] == binary
-        assert benchmark["engines"]["upstream"]["library_sha256"] != binary
+    comparison = load("native-comparison")
+    holdout_inputs = {}
+    for platform, lib, replicas in [
+        ("Linux", binary, 3),
+        ("macOS", load("native")["libraries"]["blood"], 1),
+    ]:
+        for threads in (1, 4):
+            record = comparison[f"{platform}{threads}"]
+            paths = [OUT / name for name in record["reports"]]
+            assert len(set(paths)) == len(paths) == replicas
+            assert native_benchmark.summarize(paths) == record
+            for path in paths:
+                benchmark = json.loads(path.read_text())
+                assert benchmark["engines"]["blood"]["library_sha256"] == lib
+                assert benchmark["threads"] == threads
+            stem = paths[0].stem + "-holdout-comparison"
+            trial = load(stem)
+            assert trial["engines"] == benchmark["engines"]
+            assert trial["threads"] == threads and trial["repeats"] == 12
+            assert trial["cases"].keys() == native_benchmark.HOLDOUT.keys()
+            native_benchmark.summarize([OUT / (stem + ".json")])
+            for name, case in trial["cases"].items():
+                assert (
+                    holdout_inputs.setdefault(name, case["input_sha256"])
+                    == case["input_sha256"]
+                )
+                assert (
+                    case["max_errors"]["fit_leaf"]
+                    == case["max_errors"]["fixed_leaf"]
+                    == 0
+                )
+    quantile = load("native-quantile-comparison")
+    assert quantile["upstream_commit"] == upstream.REV
+    mac = load("native-benchmark")["engines"]
+    for kind, details in quantile["engines"].items():
+        assert details["library_sha256"] == mac[kind]["library_sha256"]
+    for key in ("input_sha256", "cuts_sha256"):
+        assert len({x[key] for x in quantile["engines"].values()}) == 1
+    assert load("cpp-projected-linux")["library_sha256"] == binary
     workers = load("cpp-workers-linux")
     assert workers["library_sha256"] == binary and workers["revision"] == upstream.REV
     assert workers["received"] == {str(i): list(range(3)) for i in range(3)}
@@ -316,6 +361,7 @@ def main():
         "commit": upstream.REV,
         "source_sha256": source,
         "library_sha256": binary,
+        "adapter_library_sha256": adapter_binary,
         "python": python,
         "python_fixed_width": {
             "library_sha256": tuned_tests["library_sha256"],

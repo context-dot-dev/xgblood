@@ -1,0 +1,73 @@
+namespace xgblood
+
+// Row and element strides are byte distances. The source may be unaligned.
+@export("xgn_array_float")
+pub fn array_float(src: [u8], kind: u8, bytes: u64, cols: u64, step: u64, stride: u64,
+                   mut out: [f32]) -> bool {
+    if out.is_empty() { return true }
+    if cols == 0 || out.len() % cols != 0 || bytes > 8 { return false }
+    for i in 0..out.len() / cols {
+        let offset = i * step
+        for j in 0..cols {
+            out[i * cols + j] = column_value(src, offset + j * stride, kind, bytes)
+        }
+    }
+    true
+}
+
+@export("xgn_array_index")
+pub fn array_index(src: [u8], kind: u8, bytes: u64, cols: u64, step: u64, stride: u64,
+                   mut out: [u64]) -> bool {
+    if kind == 'f' || bytes > 8 || bytes == 0 { return false }
+    if out.is_empty() { return true }
+    if cols == 0 || out.len() % cols != 0 { return false }
+    let sign = if kind == 'i' { 1u64 << (8 * bytes - 1).to_u8() } else { 0u64 }
+    for i in 0..out.len() / cols {
+        let offset = i * step
+        for j in 0..cols {
+            let v = collective_bits(src, offset + j * stride, bytes)
+            if (v & sign) != 0 { return false }
+            out[i * cols + j] = v
+        }
+    }
+    true
+}
+
+@export("xgn_float_ids")
+pub fn float_ids(input: [f32], mut ids: [u64]) -> bool {
+    if input.len() != ids.len() { return false }
+    for i in 0..input.len() {
+        let v = input[i]
+        if !std.f32.is_finite(v) || v < 0.0 || v >= 4294967296.0 || std.f32.floor(v) != v { return false }
+        ids[i] = v.to_u64()
+    }
+    true
+}
+
+@export("xgn_clean")
+pub fn clean_values(mut values: [f32], missing: f32) -> bool {
+    if std.f32.is_nan(missing) { return valid_dense(values) }
+    for v in mut values {
+        if v == missing { v = std.f32.NAN }
+        else if std.f32.is_infinite(v) { return false }
+    }
+    true
+}
+
+@export("xgn_valid_dense")
+pub fn array_valid_dense(values: [f32]) -> bool { valid_dense(values) }
+
+priv fn valid_dense(values: [f32]) -> bool {
+    let bad: u32 = 0
+    for v in values {
+        bad |= if (std.f32.to_bits(v) & 0x7fffffff) == 0x7f800000 { 1 } else { 0 }
+    }
+    bad == 0
+}
+
+@export("xgn_nnz")
+pub fn array_nnz(values: [f32]) -> u64 {
+    let count: u64 = 0
+    for v in values { if !std.f32.is_nan(v) { count += 1 } }
+    count
+}

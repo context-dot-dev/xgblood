@@ -5,8 +5,8 @@
   "cases": {
     "Json.DISABLED_RoundTripExhaustive": "common/test_json.cc"
   },
-  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
-  "executable_sha256": "ee2eb4b4ddf9954688dc792b16c64fda7169f97fda255149802665d5df0a8470",
+  "library_sha256": "f4b37aa4e71006461d158f94885b3310c3a27b4298693bd14f8eeffe554a4081",
+  "executable_sha256": "590f3a0c98914ec872563d96a84ff1a6a415337726fa308fe5b1384bb95dadb2",
   "host_support": [
     "tests/cpp/helpers.cc",
     "src/common/host_device_vector.cc",

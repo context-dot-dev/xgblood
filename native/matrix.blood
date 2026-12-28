@@ -302,6 +302,10 @@ pub fn importance(nodes: [Node], roots: [u32], selected: [u32], kind: u32,
 // Training emits class-major forests. Prediction consumes interleaved groups.
 @export("xgn_interleave")
 pub fn interleave(mut nodes: [Node], mut roots: [u32], width: u64, parallel: u64) -> i32 {
+    interleave_groups(mut nodes, mut roots, width, parallel)
+}
+
+priv fn interleave_groups(mut nodes: [Node], mut roots: [u32], width: u64, parallel: u64) -> i32 {
     if width == 0 || parallel == 0 || width * parallel != roots.len() { return 0 }
     let original = Vec.filled<Node>(nodes.len(), Node {})
     let starts = Vec.filled<u32>(roots.len(), 0)

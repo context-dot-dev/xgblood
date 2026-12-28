@@ -1,54 +1,23 @@
 namespace {
-U column_rows(J col) {
-  require(json_object_is_type(col, json_type_object), "Expected a column array interface");
-  auto dims = get(col, "shape");
-  require(length(dims) == 1 || (length(dims) == 2 && number(at(dims, 1)) == 1),
-          "Expected a one-dimensional column");
-  return number(at(dims, 0));
-}
-
-void read_column(J col, U rows, U cols, U index, float missing, F& values) {
-  require(column_rows(col) == rows, "Inconsistent column lengths");
-  auto type = str(get(col, "typestr"));
-  require(type.size() == 3 && (type[0] == '<' || type[0] == '|' || type[0] == '=') && type[2] >= '1' &&
-              type[2] <= '8',
-          "Unsupported column dtype");
-  U width = type[2] - '0';
-  auto steps = get(col, "strides");
-  int64_t step = width;
-  if (steps) {
-    require(
-        length(steps) == length(get(col, "shape")) && json_object_is_type(at(steps, 0), json_type_int),
-        "Invalid column strides");
-    step = json_object_get_int64(at(steps, 0));
-  }
-  U stride = step < 0 ? 0 - static_cast<U>(step) : static_cast<U>(step);
-  U span = rows ? mul(rows - 1, stride) : 0;
-  auto first = number(at(get(col, "data"), 0));
-  require(!rows || (first && (step >= 0 || first > span)), "Invalid column pointer");
-  auto base = step < 0 ? first - span : first;
-  require(span <= UINTPTR_MAX - width && base <= UINTPTR_MAX - width - span, "Column address overflow");
-
+struct ColumnBuffer {
 #ifdef XGBLOOD_CUDA
-  xgb_cuda::Staged staged, bitmap;
-  base = staged.read(col, base, rows ? span + width : 0);
+  xgb_cuda::Staged staged;
 #endif
-  const uint8_t* valid = nullptr;
-  U bytes = 0;
-  if (auto mask = get(col, "mask")) {
-    auto kind = str(get(mask, "typestr"));
-    require(column_rows(mask) == rows && (kind == "<t1" || kind == "|t1") && !get(mask, "strides"),
-            "Expected a contiguous Arrow validity bitmap");
-    bytes = rows / 8 + (rows % 8 != 0);
-    auto address = number(at(get(mask, "data"), 0));
-    require(!bytes || (address && address <= UINTPTR_MAX - bytes), "Invalid validity bitmap");
+  const uint8_t* read([[maybe_unused]] J desc, U address, U size) {
+    if (!size) return nullptr;
+    require(address && address <= UINTPTR_MAX - size, "Invalid column pointer");
 #ifdef XGBLOOD_CUDA
-    address = bitmap.read(mask, address, bytes);
+    address = staged.read(desc, address, size);
 #endif
-    valid = reinterpret_cast<const uint8_t*>(address);
+    return reinterpret_cast<uint8_t const*>(address);
   }
-  auto data = reinterpret_cast<const uint8_t*>(base);
-  require(xgn_column(data, rows ? span + width : 0, valid, bytes, type[1], width, stride, step < 0,
+};
+
+void read_column(J desc, xgblood_ColumnLayout const& col, U cols, U index, float missing, F& values) {
+  ColumnBuffer data, valid;
+  auto src = data.read(desc, col.address, col.bytes);
+  auto mask = valid.read(desc ? get(desc, "mask") : nullptr, col.mask, col.mask_size);
+  require(xgn_column(src, col.bytes, mask, col.mask_size, col.kind, col.width, col.stride, col.reverse,
                      index, cols, missing, SLICE(values)),
           "Unsupported column type or input data contains `inf` or a value too large");
 }
@@ -60,81 +29,82 @@ struct Categories : Object {
   string interfaces;
 };
 
-Dictionary read_dictionary(J desc) {
+Dictionary read_dictionary(J desc, xgblood_ColumnLayout const& keys,
+                           xgblood_ColumnLayout const& chars) {
   Dictionary dict;
-  require(json_object_is_type(desc, json_type_object), "Invalid category index");
-  if (auto offsets = get(desc, "offsets")) {
-    Array lengths(str(offsets).c_str()), bytes(str(get(desc, "values")).c_str());
-    require(lengths.type == "i4" && lengths.cols == 1 && lengths.rows > 0 && bytes.type == "u1" &&
-                bytes.cols == 1 && bytes.step == 1,
-            "Invalid string dictionary");
-    dict.offsets = lengths.copy<int32_t>();
-    auto end = dict.offsets.back();
-#ifdef XGBLOOD_CUDA
-    // cuDF exposes the character buffer with size zero. Its terminal offset
-    // supplies the byte count, unlike ordinary Arrow host descriptors.
-    if (xgb_cuda::input && end > 0 && bytes.rows == 0) {
-      require(bytes.address != 0, "Invalid category string buffer");
-      bytes.address = bytes.staging.read(get(desc, "values"), bytes.address, end);
-      bytes.rows = end;
-    }
-#endif
-    require(end >= 0 && static_cast<U>(end) <= bytes.rows, "Invalid category offsets");
-    dict.values.resize(end);
-    if (end) std::memcpy(dict.values.data(), reinterpret_cast<void const*>(bytes.address), end);
+  ColumnBuffer index;
+  auto src = index.read(chars.kind && desc ? get(desc, "offsets") : desc, keys.address, keys.bytes);
+  if (chars.kind) {
+    dict.offsets.resize(keys.rows);
   } else {
-    Array keys(str(desc).c_str());
-    require(keys.type[0] == 'i' || keys.type[0] == 'u', "Category index has floating point dtype");
-    require(keys.cols == 1 && !get(desc, "mask"), "Invalid category index");
-    dict.type = str(get(desc, "typestr"));
-    U width = keys.type[1] - '0';
-    dict.values.resize(mul(keys.rows, width));
-    for (U i = 0; i < keys.rows; ++i) {
-      auto src = reinterpret_cast<void const*>(keys.address + i * keys.step);
-      std::memcpy(dict.values.data() + i * width, src, width);
-    }
+    dict.type = {char(keys.endian), char(keys.kind), char('0' + keys.width)};
+    dict.values.resize(mul(keys.rows, keys.width));
+  }
+  require(xgn_column_index(&keys, src, keys.bytes, SLICE(dict.offsets), SLICE(dict.values)),
+          "Invalid category index");
+  if (chars.kind && dict.offsets.back()) {
+    U size = dict.offsets.back();
+    U capacity = chars.bytes;
+#ifdef XGBLOOD_CUDA
+    // cuDF can leave the character buffer length implicit in the terminal offset.
+    if (xgb_cuda::input && !capacity) capacity = size;
+#endif
+    require(size <= capacity, "Invalid category offsets");
+    ColumnBuffer bytes;
+    auto ptr = bytes.read(desc ? get(desc, "values") : nullptr, chars.address, size);
+    dict.values.assign(ptr, ptr + size);
   }
   return dict;
 }
 
-J column_data(J col) {
-  if (!json_object_is_type(col, json_type_array)) return col;
-  require(length(col) == 2, "Expected category names and codes");
-  return at(col, 1);
-}
-
 void columnar(Matrix& m, char const* data, float missing, Dictionaries const* ref = nullptr) {
   require(data && !m.mapped);
-  auto holder = std::shared_ptr<json_object>(json_tokener_parse(data), json_object_put);
-  std::shared_ptr<Categories> handle;
-  J columns = holder.get();
-  if (json_object_is_type(columns, json_type_object)) {
-    if (auto ptr = get(columns, "ref_categories")) {
-      handle = lookup<Categories>(reinterpret_cast<void*>(number(ptr)));
-      ref = &handle->dictionaries;
-    }
-    columns = get(columns, "columns");
+  U header[2] = {};
+  vector<xgblood_ColumnLayout> plan(3 * 32);
+  auto read_plan = [&] {
+    return xgn_column_plan(reinterpret_cast<uint8_t const*>(data), std::strlen(data), header, 2, SLICE(plan));
+  };
+  int status = read_plan();
+  if (status == 2) {
+    plan.resize(mul(header[0], 3));
+    status = read_plan();
   }
-  U cols = length(columns);
-  require(cols && (!handle || cols == handle->cols), "Invalid column count");
-  U rows = column_rows(column_data(at(columns, 0)));
+  require(status != -1, "Category index has floating point dtype");
+  require(status == 1, "Invalid column array interface");
+  U cols = header[0], rows = plan.front().rows;
+  std::shared_ptr<Categories> handle;
+  if (header[1]) {
+    handle = lookup<Categories>(reinterpret_cast<void*>(header[1]));
+    require(cols == handle->cols, "Invalid column count");
+    ref = &handle->dictionaries;
+  }
+  J columns = nullptr;
+#ifdef XGBLOOD_CUDA
+  // The staging layer also needs each device buffer's CUDA stream descriptor.
+  auto holder = std::shared_ptr<json_object>(json_tokener_parse(data), json_object_put);
+  columns = holder.get();
+  if (json_object_is_type(columns, json_type_object)) columns = get(columns, "columns");
+  require(length(columns) == cols, "Invalid device columns");
+#endif
   F values(mul(rows, cols));
   Dictionaries dictionaries;
   for (U j = 0; j < cols; ++j) {
-    J col = at(columns, j);
-    bool categorical = json_object_is_type(col, json_type_array);
+    J col = columns ? at(columns, j) : nullptr;
+    bool categorical = plan[3 * j + 1].kind != 0;
     require(!ref || categorical == bool(ref->count(j)),
             "The data type doesn't match the training data");
-    read_column(column_data(col), rows, cols, j, missing, values);
+    read_column(col && categorical ? at(col, 1) : col, plan[3 * j], cols, j, missing, values);
     if (!categorical) continue;
-    auto dict = read_dictionary(at(col, 0));
+    auto dict = read_dictionary(col ? at(col, 0) : nullptr, plan[3 * j + 1], plan[3 * j + 2]);
     auto const& target = ref ? ref->at(j) : dict;
     require(dict.type == target.type,
             "Category index type must match between the training and test set");
     U width = dict.type.empty() ? 0 : dict.type[2] - '0';
-    require(xgn_recode(SLICE(dict.values), SLICE(dict.offsets), SLICE(target.values),
-                       SLICE(target.offsets), width, j, cols, SLICE(values)),
-            "Found a category not in the training data or invalid category index");
+    bool valid = ref ? xgn_recode(SLICE(dict.values), SLICE(dict.offsets), SLICE(target.values),
+                                  SLICE(target.offsets), width, j, cols, SLICE(values))
+                     : xgn_column_codes(SLICE(dict.values), SLICE(dict.offsets), width, j, cols,
+                                        SLICE(values));
+    require(valid, "Found a category not in the training data or invalid category index");
     if (!ref) dictionaries.emplace(j, std::move(dict));
   }
   if (ref) dictionaries = *ref;
@@ -155,11 +125,6 @@ void columnar(Matrix& m, char const* data, float missing, Dictionaries const* re
   m.features.clear();
 }
 
-string array_view(void const* ptr, U count, string const& dtype) {
-  return "{\"data\":[" + std::to_string(reinterpret_cast<uintptr_t>(ptr)) + ",true],\"shape\":[" +
-         std::to_string(count) + "],\"typestr\":\"" + dtype + "\",\"version\":3}";
-}
-
 // The opaque category handle owns all buffers described by the exported interfaces.
 template <class T>
 void export_categories(void* h, void** out, char const** arrow) {
@@ -172,24 +137,19 @@ void export_categories(void* h, void** out, char const** arrow) {
   cats->cols = src->cols;
   cats->dictionaries = src->dictionaries;
   if (arrow) {
-    auto& json = cats->interfaces;
-    json = "[";
-    for (U i = 0; i < cats->cols; ++i) {
-      if (i) json += ",";
-      auto it = cats->dictionaries.find(i);
-      if (it == cats->dictionaries.end()) {
-        json += "null";
-        continue;
-      }
-      auto const& d = it->second;
-      if (d.type.empty()) {
-        json += "{\"offsets\":" + array_view(SLICE(d.offsets), "<i4") +
-                ",\"values\":" + array_view(SLICE(d.values), "|u1") + "}";
-      } else {
-        json += array_view(d.values.data(), d.values.size() / (d.type[2] - '0'), d.type);
-      }
+    vector<xgblood_DictionaryView> views(cats->cols);
+    for (auto const& [index, dict] : cats->dictionaries) {
+      auto& view = views.at(index);
+      view.offsets = reinterpret_cast<uintptr_t>(dict.offsets.data());
+      view.count = dict.offsets.size();
+      view.data = reinterpret_cast<uintptr_t>(dict.values.data());
+      view.size = dict.values.size();
+      require(dict.type.size() <= sizeof(view.dtype));
+      std::copy(dict.type.begin(), dict.type.end(), view.dtype);
     }
-    json += "]";
+    cats->interfaces = dictionary_json([&](uint8_t* output, U length) {
+      return xgn_arrow_views(SLICE(views), output, length);
+    });
   }
   store(out, cats);
   if (arrow) *arrow = cats->interfaces.c_str();

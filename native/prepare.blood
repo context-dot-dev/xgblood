@@ -2,6 +2,10 @@ namespace xgblood
 
 @export("xgn_margin")
 pub fn base_margin(mut scores: [f32], link: u32, strict_log: bool) -> i32 {
+    convert_margin(mut scores, link, strict_log)
+}
+
+priv fn convert_margin(mut scores: [f32], link: u32, strict_log: bool) -> i32 {
     if link == 6 {
         let k = scores.len()
         while k > 1 {
@@ -29,6 +33,10 @@ pub fn base_margin(mut scores: [f32], link: u32, strict_log: bool) -> i32 {
 
 @export("xgn_converged")
 pub fn linear_converged(before: [f32], after: [f32], tolerance: f32) -> bool {
+    coefficients_converged(before, after, tolerance)
+}
+
+priv fn coefficients_converged(before: [f32], after: [f32], tolerance: f32) -> bool {
     if !before.is_empty() && before.len() != after.len() { return false }
     for i in 0..after.len() {
         let previous: f32 = if before.is_empty() { 0.0 } else { before[i] }

@@ -974,9 +974,9 @@
     "tree_stat",
     "version"
   ],
-  "library_sha256": "3536b236a02b8b15b84433838ee7cce59dee4975085705c8375819d8f22c2c28",
-  "engine_sha256": "27560f0e9e93d675d28cbda8880b26c47c905dfa6cefcc5a57c69a5eb5d43967",
-  "executable_sha256": "1f6d32057537fdef12768fd86077fa4e5bfd67382c0973e518ed074d3c7a0f63",
+  "library_sha256": "d3db561d94a0a68f3cd6dff164f993e37183aeecd0af4e7778a707bb48be1497",
+  "engine_sha256": "7755fe4bd50fe19408cde3d889e93ae39e87c301bffdbc3d8062b7a0e9a1da78",
+  "executable_sha256": "9bbca32fd56dd70a65f139ad72d06720f46f0f2a8d4a7f1cb8e730466302af73",
   "adapter_sha256": {
     "cpp/adapter.cc": "66e328c65949afaecb2ec22bda214c40046bd1b8aae9e11e1d69bb017203d44e",
     "cpp/bridge.cc": "0bba12001e0846822e3f459fe5c2342345d0a9b76ce166fdd6c4ca8411bda1bf",
@@ -1019,12 +1019,16 @@
     "TransformDeathTest.Exception": [],
     "Adapter.CSRArrayAdapter": [],
     "Adapter.CSCAdapterColsMoreThanRows": [
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_csr"
+      "xgn_csr",
+      "xgn_nnz"
     ],
     "Adapter.IteratorAdapter": [
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_csr"
+      "xgn_csr",
+      "xgn_nnz"
     ],
     "Adapter.EmptyCategories": [],
     "Objective.AFTObjConfiguration": [],
@@ -1071,20 +1075,28 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_labels",
-      "xgn_margin"
+      "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "Objective.QuantileMonotoneConstraint": [
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -1191,19 +1203,23 @@
       "xgn_reduce"
     ],
     "Approx.Partitioner": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts"
     ],
     "Approx.InteractionConstraint": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_shape",
       "xgn_tree_update",
@@ -1220,15 +1236,21 @@
     "BitField.CTZ": [],
     "BroadcastTest.Basic": [],
     "CAPI.XGDMatrixCreateFromMatOmp": [
-      "xgn_csr"
+      "xgn_clean",
+      "xgn_csr",
+      "xgn_nnz"
     ],
     "CAPI.Version": [],
     "CAPI.XGDMatrixCreateFromCSR": [],
     "CAPI.SetParams": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "CAPI.ConfigIO": [
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1237,12 +1259,16 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "CAPI.JsonModelIO": [
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1251,13 +1277,18 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
       "xgn_write"
     ],
     "CAPI.CatchDMLCError": [],
-    "CAPI.DMatrixSetFeatureName": [],
+    "CAPI.DMatrixSetFeatureName": [
+      "xgn_clean",
+      "xgn_nnz"
+    ],
     "CAPI.Exception": [],
     "CAPI.XGBGlobalConfig": [],
     "CAPI.BuildInfo": [],
@@ -1266,6 +1297,8 @@
     "CAPI.XGDMatrixGetQuantileCut": [
       "xgb_train",
       "xgn_append",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1275,22 +1308,38 @@
       "xgn_index",
       "xgn_interleave_page",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr"
     ],
     "CAPI.PredictReuseProxy": [
       "xgb_predict",
       "xgn_append",
+      "xgn_clean",
       "xgn_hist",
       "xgn_index",
-      "xgn_labels"
+      "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "DMatrixCache.Basic": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "DMatrixCache.MultiThread": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "CatContainer.Str": [
       "xgn_category_order"
@@ -1302,8 +1351,10 @@
     "CatContainer.RejectInvalidValues": [],
     "CatContainer.AccessorKeepsMissing": [],
     "CatContainer.RecodeKeepsMissing": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_recode"
     ],
     "Categorical.Decision": [],
@@ -1311,18 +1362,25 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
       "xgn_category_sizes",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
+      "xgn_column_mask_append",
+      "xgn_column_mask_capacity",
+      "xgn_column_mask_read",
+      "xgn_column_mask_write",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
-      "xgn_read",
-      "xgn_rebase_masks"
+      "xgn_read"
     ],
     "Ryu.Subnormal": [],
     "Ryu.Denormal": [],
@@ -1342,39 +1400,54 @@
     "IntegerPrinting.Basic": [],
     "TrackerAPITest.CAPI": [],
     "ColumnMatrix.Basic": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "ColumnMatrix.SparseColumn": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "ColumnMatrix.DenseColumnWithMissing": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "ColumnMatrix.GrowMissing": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
-      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr"
     ],
     "CommTest.Channel": [],
@@ -1383,19 +1456,24 @@
     "Common.Trim": [],
     "Common.Split": [],
     "CommonRowPartitioner.LeafPartition": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "CommonRowPartitioner.LeafPartitionExternalMemory": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -1404,7 +1482,9 @@
       "xgn_allowed_features"
     ],
     "CPUMonoConstraint.Basic": [
+      "xgn_clean",
       "xgn_coordinate_dense",
+      "xgn_nnz",
       "xgn_tree_tuple"
     ],
     "Context.CPU": [],
@@ -1415,23 +1495,30 @@
     ],
     "CpuPredictor.Basic": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_initial",
-      "xgn_leaf_cache"
+      "xgn_leaf_cache",
+      "xgn_nnz"
     ],
     "CpuPredictor.PredictLeafKernel": [
       "xgb_vector_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_initial"
+      "xgn_initial",
+      "xgn_nnz"
     ],
     "CpuPredictor.BatchPredictionWithWeights": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_weight"
     ],
     "CpuPredictor.InplacePredictionWithWeights": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_initial",
       "xgn_weight"
     ],
@@ -1439,6 +1526,8 @@
     "CpuPredictor.IterationRange": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1447,19 +1536,27 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_relocate"
     ],
     "CpuPredictor.ExternalMemory": [
       "xgb_predict",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_initial",
       "xgn_interleave_page",
-      "xgn_leaf_cache"
+      "xgn_leaf_cache",
+      "xgn_nnz"
     ],
     "CpuPredictor.InplacePredict": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_array_index",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1469,6 +1566,8 @@
       "xgn_index",
       "xgn_interleave",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_relocate",
@@ -1476,11 +1575,13 @@
     ],
     "CpuPredictor.TrainingPredictionCache": [
       "xgb_vector_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_forest_groups",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_shape",
       "xgn_tree_update",
@@ -1489,6 +1590,8 @@
     "CpuPredictor.LesserFeatures": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1497,6 +1600,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_pad",
       "xgn_page_bins",
       "xgn_public_cuts"
@@ -1504,7 +1609,9 @@
     "CpuPredictor.Sparse": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1513,12 +1620,16 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read"
     ],
     "CpuPredictor.Multi": [
       "xgb_vector_predict",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1526,14 +1637,23 @@
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_lookup",
-      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr"
     ],
     "CpuPredictor.Access": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1542,6 +1662,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_pad",
       "xgn_page_bins",
       "xgn_public_cuts"
@@ -1549,7 +1671,10 @@
     "CPUPredictor.GHistIndexTraining": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_batch_metadata",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1558,24 +1683,36 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
-      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr",
       "xgn_read"
     ],
     "CPUPredictor.CategoricalPrediction": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_finalize_leaves",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_reverse",
       "xgn_tree_shape"
     ],
     "CPUPredictor.CategoricalPredictLeaf": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_finalize_leaves",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_reverse",
       "xgn_tree_shape"
     ],
@@ -1583,50 +1720,68 @@
       "xgn_page_merge"
     ],
     "SparsePage.PushCSCAfterTranspose": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_page_merge",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "SparsePage.SortIndices": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_sorted"
     ],
     "DMatrix.Uri": [
-      "xgn_libsvm"
+      "xgn_libsvm",
+      "xgn_nnz"
     ],
     "Metric.ExpectileLoadConfig": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "Metric.UnknownMetric": [],
-    "Metric.NormalNLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "Metric.AMS": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "Metric.CoxKernel": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "Metric.AMSWeightedKernel": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "AUC.MultiLabelEmptyWorker": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_metric_state",
       "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "Metric.UnknownMetric": [],
+    "Metric.NormalNLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "Metric.AMS": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "Metric.CoxKernel": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "Metric.AMSWeightedKernel": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "AUC.MultiLabelEmptyWorker": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
       "xgn_reduce"
     ],
     "QuantileHist.DriverEmptyPopSkipsInvalidGroup": [],
@@ -1634,53 +1789,67 @@
     "QuantileHist.DriverMultiTargetChildHessian": [],
     "QuantileHist.DriverRejectsZeroBatchSize": [],
     "QuantileHist.Partitioner": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_bins"
     ],
     "QuantileHist.MultiPartitioner": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_bins"
     ],
     "QuantileHist.HistUpdaterPartitionerOverrun": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_shape",
       "xgn_tree_update",
       "xgn_updater_kind"
     ],
     "QuantileHist.MultiTargetHistBuilderPartitionerOverrun": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_update",
       "xgn_updater_kind"
     ],
     "QuantileHist.MultiTargetRootSum": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_update",
       "xgn_updater_kind"
     ],
     "QuantileHist.DistributedMultiTargetRootSum": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
+      "xgn_nnz",
       "xgn_reduce",
       "xgn_tree_page",
       "xgn_tree_update",
@@ -1727,21 +1896,28 @@
     "TestHistEvaluator/2.PartitionUnregularizedOrder": [],
     "Plugin.ExampleObjective": [],
     "FileIterator.Basic": [
+      "xgn_array_index",
+      "xgn_clean",
+      "xgn_meta_values",
       "xgn_sparse"
     ],
     "InitEstimation.FitStump": [
       "xgn_fit_stump"
     ],
     "GBLinear.JsonIO": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_linear_update",
+      "xgn_nnz",
       "xgn_tree_page"
     ],
     "GBLinear.Dump": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_linear_update",
+      "xgn_nnz",
       "xgn_tree_page"
     ],
     "GBTree.SelectTreeMethod": [
@@ -1749,33 +1925,43 @@
     ],
     "GBTree.PredictionCache": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_forest_groups",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_shape",
       "xgn_tree_update",
       "xgn_updater_kind"
     ],
     "GBTree.PredictionCacheWithBaseMargin": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_updater_kind"
     ],
     "GBTree.WrongUpdater": [
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_labels"
+      "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "GBTree.JsonIO": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_forest_groups",
       "xgn_forest_layout",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_shape",
       "xgn_tree_tuple",
@@ -1783,11 +1969,13 @@
       "xgn_updater_kind"
     ],
     "GBTree.LoadLegacyDartJson": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_forest_groups",
       "xgn_forest_layout",
+      "xgn_nnz",
       "xgn_normalize_trees",
       "xgn_tree_page",
       "xgn_tree_shape",
@@ -1796,11 +1984,13 @@
       "xgn_updater_kind"
     ],
     "GBTree.DropoutJsonIO": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_forest_groups",
       "xgn_forest_layout",
+      "xgn_nnz",
       "xgn_normalize_trees",
       "xgn_tree_page",
       "xgn_tree_shape",
@@ -1809,7 +1999,9 @@
     ],
     "GBTree.Slice": [
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1819,12 +2011,16 @@
       "xgn_index",
       "xgn_interleave",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_relocate"
     ],
     "GBTree.FeatureScore": [
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1834,13 +2030,17 @@
       "xgn_importance",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "GBTree.PredictRange": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
       "xgn_class",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1849,6 +2049,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -1857,6 +2059,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1865,18 +2070,28 @@
       "xgn_index",
       "xgn_interleave_page",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
-      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr",
       "xgn_weight"
     ],
     "Dart.JsonIO": [
       "xgb_predict",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
       "xgn_forest_groups",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_shape",
       "xgn_tree_update",
@@ -1887,7 +2102,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -1895,6 +2112,8 @@
       "xgn_csr",
       "xgn_interleave",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_relocate",
@@ -1904,112 +2123,140 @@
     "GlobalConfiguration.UseRMM": [],
     "GlobalConfiguration.Threads": [],
     "GradientIndex.ExternalMemoryBaseRowID": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts"
     ],
     "GradientIndex.FromCategoricalBasic": [
       "xgn_category_sizes",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "GradientIndex.FromCategoricalLarge": [
       "xgn_category_sizes",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "GradientIndex.PushBatch": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_lookup",
       "xgn_public_cuts"
     ],
     "GHistIndexPageRawFormat.IO": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "GHistIndexPageRawFormat.File": [],
     "GroupData.ParallelGroupBuilder": [],
     "RandomDataGenerator.DMatrix": [
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_csr"
+      "xgn_csr",
+      "xgn_nnz"
     ],
     "RandomDataGenerator.GenerateArrayInterfaceBatch": [],
     "RandomDataGenerator.SparseDMatrix": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
-      "xgn_interleave_page"
+      "xgn_interleave_page",
+      "xgn_nnz"
     ],
     "ParallelGHistBuilder.Reset": [],
     "ParallelGHistBuilder.ReduceHist": [
       "xgn_hist_reduce"
     ],
     "HistUtil.IndexBinBound": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "HistUtil.IndexBinData": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "HistUtil.QuantileWithHessian": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "HistUtil.DenseCutsDMatrixTypes": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_interleave_page",
-      "xgn_merge_cuts"
+      "xgn_merge_cuts",
+      "xgn_nnz"
     ],
     "HistUtil.UnrollGroupWeights": [],
     "HistUtil.GroupWeightsEquivalentToRowWeights": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_group_ptr",
       "xgn_merge_cuts",
       "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "CPUHistogram.MinChildWeight": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2018,10 +2265,12 @@
       "xgn_hist_build",
       "xgn_hist_build_right",
       "xgn_hist_reduce",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "CPUHistogram.DistributedMinChildWeight": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2030,43 +2279,51 @@
       "xgn_hist_build",
       "xgn_hist_build_right",
       "xgn_hist_reduce",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_reduce"
     ],
     "CPUHistogram.CacheGrowth": [],
     "CPUHistogram.AddRows": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "CPUHistogram.SyncHist": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_hist_reduce",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "CPUHistogram.BuildHist": [
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_hist_build",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_tree_shape"
     ],
     "CPUHistogram.Categorical": [
       "xgn_category_sizes",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2074,16 +2331,20 @@
       "xgn_csr",
       "xgn_hist_build",
       "xgn_hist_reduce",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_tree_shape"
     ],
     "CPUHistogram.ExternalMemory": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_interleave_page",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts"
@@ -2094,7 +2355,9 @@
     "IO.FixedSizeStream": [],
     "IO.LoadSequentialFile": [
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2103,6 +2366,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -2111,22 +2376,43 @@
     "TestFileStream.PrivateMmapStream": [],
     "TestFileStream.MemBufFileReadStream": [],
     "IterativeDMatrix.Ref": [
+      "xgn_array_float",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr"
     ],
     "IterativeDMatrix.IsDense": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_bins",
-      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr"
     ],
     "Json.TestParseObject": [],
@@ -2162,7 +2448,9 @@
       "xgn_rank_cached"
     ],
     "LambdaRank.UnbiasedNDCG": [
+      "xgn_clean",
       "xgn_coordinate_dense",
+      "xgn_nnz",
       "xgn_rank_cached"
     ],
     "LambdaRank.MakePair": [
@@ -2171,8 +2459,10 @@
       "xgn_rank_order"
     ],
     "LambdaRank.MAPStat": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_map_prefix",
+      "xgn_nnz",
       "xgn_rank_binary",
       "xgn_rank_layout",
       "xgn_rank_order"
@@ -2183,25 +2473,39 @@
     "LambdaRank.Pairwise": [],
     "LearnerModelState.Initialization": [],
     "Learner.Basic": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Learner.ConfigureArguments": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Learner.ParameterValidation": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Learner.ParameterValidationUsesConsumedParameters": [
-      "xgn_coordinate_dense"
+      "xgn_array_float",
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "Learner.DeprecatedGblinearBooster": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Learner.CheckGroup": [
       "xgb_boost",
       "xgb_predict",
       "xgb_rank",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2211,6 +2515,7 @@
       "xgn_group_weights",
       "xgn_labels",
       "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts"
@@ -2218,19 +2523,30 @@
     "Learner.CheckMultiBatch": [
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_interleave_page",
-      "xgn_labels"
+      "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "Learner.Configuration": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Learner.PoissonMaxDeltaStepIsGeneric": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Learner.ModelInitializedByTrainingData": [
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2238,16 +2554,24 @@
       "xgn_csr",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "Learner.ResetInitializesCachedModel": [
+      "xgn_array_float",
       "xgn_binary_write",
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "Learner.LoadPendingModelInputsFromOldSnapshot": [
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2255,12 +2579,16 @@
       "xgn_csr",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "Learner.JsonModelIO": [
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2269,6 +2597,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read"
@@ -2277,7 +2607,9 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2286,6 +2618,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -2294,6 +2628,8 @@
     "Learner.MultiThreadedPredict": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2303,18 +2639,28 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "Learner.Seed": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Learner.ConstantSeed": [
-      "xgn_coordinate_dense"
+      "xgn_array_float",
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "Learner.FeatureInfo": [
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2323,6 +2669,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read"
@@ -2330,7 +2678,9 @@
     "Learner.MultiTarget": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2339,27 +2689,42 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "Learner.DistributedMultiTargetWithEmptyWorker": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
-      "xgn_reduce"
+      "xgn_meta_values",
+      "xgn_nnz",
+      "xgn_reduce",
+      "xgn_shard_shape"
     ],
     "Learner.DistributedInconsistentTargets": [
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_reduce"
+      "xgn_meta_values",
+      "xgn_nnz",
+      "xgn_reduce",
+      "xgn_shard_shape"
     ],
     "InitBaseScore.TestUpdateConfig": [
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2367,6 +2732,8 @@
       "xgn_csr",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read"
@@ -2374,6 +2741,8 @@
     "InitBaseScore.FromAvgParam": [
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2381,6 +2750,8 @@
       "xgn_csr",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -2388,13 +2759,17 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read"
@@ -2403,6 +2778,8 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2410,6 +2787,8 @@
       "xgn_csr",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -2417,7 +2796,9 @@
       "xgb_train",
       "xgb_update",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact",
@@ -2426,6 +2807,8 @@
       "xgn_csr",
       "xgn_initial",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -2444,15 +2827,19 @@
     "Linalg.CpuDispatch": [],
     "Linalg.ExpandDim": [],
     "Linear.Shotgun": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_linear_update",
+      "xgn_nnz",
       "xgn_tree_page"
     ],
     "Linear.coordinate": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_linear_update",
+      "xgn_nnz",
       "xgn_tree_page"
     ],
     "Shotgun.JsonIO": [],
@@ -2474,7 +2861,9 @@
     ],
     "MetaInfo.LoadQid": [
       "xgn_csr",
-      "xgn_libsvm"
+      "xgn_group_ptr",
+      "xgn_libsvm",
+      "xgn_nnz"
     ],
     "MetaInfo.CPUQid": [
       "xgn_group_ptr"
@@ -2490,27 +2879,37 @@
       "xgn_meta_values"
     ],
     "MetricInvalidInput.RowWeights": [
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_metric_state"
+      "xgn_metric_state",
+      "xgn_nnz"
     ],
     "MetricInvalidInput.QuantileShape": [
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_metric_state"
+      "xgn_metric_state",
+      "xgn_nnz"
     ],
     "MetricInvalidInput.MultiTargetLabels": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Monitor.Logging": [],
     "TestL1MultiTarget.Hist": [
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts"
@@ -2519,13 +2918,19 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_labels"
+      "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "TestL1MultiTarget.Approx": [
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2533,6 +2938,8 @@
       "xgn_csr",
       "xgn_index_hessian",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts",
@@ -2541,12 +2948,16 @@
     "MultiStrategy.Configure": [
       "xgb_vector_step",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -2614,7 +3025,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2623,6 +3036,8 @@
       "xgn_finalize_leaves",
       "xgn_labels",
       "xgn_leaf_cache",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -2634,7 +3049,9 @@
     "TestPredictionCache.Hist": [
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2645,6 +3062,8 @@
       "xgn_index",
       "xgn_labels",
       "xgn_leaf_cache",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -2657,7 +3076,9 @@
       "xgb_vector_predict",
       "xgb_vector_step",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2666,6 +3087,8 @@
       "xgn_finalize_leaves",
       "xgn_labels",
       "xgn_leaf_cache",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -2675,7 +3098,9 @@
       "xgn_updater_kind"
     ],
     "Predictor.PredictionCache": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "Predictor.ShapOutputCasesCPU": [
       "xgb_predict",
@@ -2683,7 +3108,10 @@
       "xgb_vector_predict",
       "xgb_vector_step",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_batch_metadata",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2697,9 +3125,18 @@
       "xgn_interleave_page",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_lookup",
       "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr",
       "xgn_tree_shape"
     ],
@@ -2708,6 +3145,8 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2715,36 +3154,46 @@
       "xgn_csr",
       "xgn_explain",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_weight"
     ],
     "Predictor.ShapHandlesDeepTree": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_explain",
       "xgn_finalize_leaves",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_shape"
     ],
     "Predictor.ShapHandlesZeroCoverChild": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_explain",
       "xgn_finalize_leaves",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_shape"
     ],
     "Predictor.ShapHandlesZeroCoverParent": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_explain",
       "xgn_finalize_leaves",
       "xgn_initial",
+      "xgn_nnz",
       "xgn_tree_shape"
     ],
     "Predictor.ApproxContribsBasic": [
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2755,12 +3204,16 @@
       "xgn_initial",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_tree_shape"
     ],
     "Predictor.ShapIterationRange": [
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2770,6 +3223,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_relocate"
@@ -2778,25 +3233,33 @@
     "ProbabilityDistribution.NormalDist": [],
     "ProbabilityDistribution.LogisticDist": [],
     "ProbabilityDistribution.ExtremeDist": [],
-    "ProxyDMatrix.HostData": [],
+    "ProxyDMatrix.HostData": [
+      "xgn_clean"
+    ],
     "Updater.Prune": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_update",
       "xgn_updater_kind"
     ],
     "Updater.Refresh": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_update",
       "xgn_updater_kind"
     ],
     "Updater.ColMakerExportsFinishedLeafPositions": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_finalize_leaves",
+      "xgn_nnz",
       "xgn_tree_page",
       "xgn_tree_shape",
       "xgn_tree_update",
@@ -2807,17 +3270,23 @@
     "Quantile.SetPruneInPlaceMatchesOutOfPlaceReferenceOnRandomGeometries": [],
     "Quantile.SetPruneInPlaceMatchesOutOfPlaceReferenceOnBoundaryGeometries": [],
     "Quantile.SameOnAllWorkers": [
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "Quantile.LoadBalance": [
+      "xgn_clean",
       "xgn_coordinate_dense",
-      "xgn_csr"
+      "xgn_csr",
+      "xgn_nnz"
     ],
     "Quantile.TrackSketchElements": [],
     "Quantile.TrackSketchElementsSorted": [],
@@ -2841,9 +3310,15 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_labels",
-      "xgn_reduce"
+      "xgn_meta_values",
+      "xgn_nnz",
+      "xgn_reduce",
+      "xgn_shard_shape"
     ],
     "ObjectiveRadixSelect.DistributedQuantile": [
       "xgn_objective",
@@ -2876,17 +3351,23 @@
     "RankingUtils.ParseMetricName": [],
     "RankingUtils.MakeMetricName": [],
     "RankingCache.InitFromCPU": [
+      "xgn_clean",
       "xgn_coordinate_dense",
+      "xgn_nnz",
       "xgn_rank_layout",
       "xgn_rank_order"
     ],
     "NDCGCache.InitFromCPU": [
+      "xgn_clean",
       "xgn_coordinate_dense",
+      "xgn_nnz",
       "xgn_rank_ideal",
       "xgn_rank_layout"
     ],
     "MAPCache.InitFromCPU": [
+      "xgn_clean",
       "xgn_coordinate_dense",
+      "xgn_nnz",
       "xgn_rank_binary",
       "xgn_rank_layout"
     ],
@@ -2897,6 +3378,8 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2904,6 +3387,8 @@
       "xgn_csr",
       "xgn_index_hessian",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts",
@@ -2911,6 +3396,8 @@
     ],
     "RegenTest.Hist": [
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2919,6 +3406,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -2926,6 +3415,8 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2935,6 +3426,8 @@
       "xgn_index",
       "xgn_index_hessian",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts",
@@ -2965,12 +3458,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_dump",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_read",
       "xgn_weight",
       "xgn_write"
@@ -2980,7 +3477,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -2988,6 +3487,8 @@
       "xgn_csr",
       "xgn_dump",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -2999,7 +3500,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3009,6 +3512,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -3016,24 +3521,32 @@
       "xgn_write"
     ],
     "SerializationTest.CPUCoordDescent": [
-      "xgb_linear_step",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_dump_linear",
       "xgn_labels",
       "xgn_linear_read",
+      "xgn_linear_round",
       "xgn_linear_write",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_read"
     ],
     "L1SerializationTest.Exact": [
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_dump",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_read",
       "xgn_write"
     ],
@@ -3041,7 +3554,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3050,6 +3565,8 @@
       "xgn_dump",
       "xgn_index_hessian",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts",
@@ -3061,7 +3578,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3069,6 +3588,8 @@
       "xgn_csr",
       "xgn_dump",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -3079,11 +3600,15 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_dump",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_read",
       "xgn_weight",
       "xgn_write"
@@ -3093,7 +3618,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3102,6 +3629,8 @@
       "xgn_dump",
       "xgn_index_hessian",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts",
@@ -3115,7 +3644,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3125,6 +3656,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -3132,13 +3665,17 @@
       "xgn_write"
     ],
     "LogitSerializationTest.CPUCoordDescent": [
-      "xgb_linear_step",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_dump_linear",
       "xgn_labels",
       "xgn_linear_read",
+      "xgn_linear_round",
       "xgn_linear_write",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_read"
     ],
     "MultiClassesSerializationTest.Exact": [
@@ -3146,12 +3683,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_dump",
       "xgn_interleave",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_read",
       "xgn_weight",
       "xgn_write"
@@ -3161,7 +3702,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3170,6 +3713,8 @@
       "xgn_dump",
       "xgn_index_hessian",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_weights",
       "xgn_public_cuts",
@@ -3183,7 +3728,9 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3194,6 +3741,8 @@
       "xgn_index",
       "xgn_interleave",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_read",
@@ -3201,63 +3750,91 @@
       "xgn_write"
     ],
     "MultiClassesSerializationTest.CPUCoordDescent": [
-      "xgb_linear_step",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_dump_linear",
       "xgn_labels",
       "xgn_linear_read",
+      "xgn_linear_round",
       "xgn_linear_write",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_read"
     ],
     "SimpleDMatrix.MetaInfo": [
-      "xgn_libsvm"
+      "xgn_libsvm",
+      "xgn_nnz"
     ],
     "SimpleDMatrix.RowAccess": [
       "xgn_csr",
-      "xgn_libsvm"
+      "xgn_libsvm",
+      "xgn_nnz"
     ],
     "SimpleDMatrix.ColAccessWithoutBatches": [
       "xgn_csr",
       "xgn_libsvm",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "SimpleDMatrix.Empty": [
-      "xgn_coordinate_dense",
-      "xgn_csr"
-    ],
-    "SimpleDMatrix.MissingData": [
-      "xgn_coordinate_dense"
-    ],
-    "SimpleDMatrix.EmptyRow": [
-      "xgn_coordinate_dense"
-    ],
-    "SimpleDMatrix.FromDense": [
-      "xgn_coordinate_dense",
-      "xgn_csr"
-    ],
-    "SimpleDMatrix.FromCSC": [
-      "xgn_coordinate_dense",
-      "xgn_csr"
-    ],
-    "SimpleDMatrix.FromFile": [
-      "xgn_coordinate_dense",
-      "xgn_csr"
-    ],
-    "SimpleDMatrix.Slice": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz"
+    ],
+    "SimpleDMatrix.MissingData": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
+    ],
+    "SimpleDMatrix.EmptyRow": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
+    ],
+    "SimpleDMatrix.FromDense": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_nnz"
+    ],
+    "SimpleDMatrix.FromCSC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_nnz"
+    ],
+    "SimpleDMatrix.FromFile": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_nnz"
+    ],
+    "SimpleDMatrix.Slice": [
+      "xgn_array_float",
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_slice"
     ],
     "SimpleDMatrix.SaveLoadBinary": [
+      "xgn_array_float",
       "xgn_csr",
       "xgn_data_read",
       "xgn_data_write",
-      "xgn_libsvm"
+      "xgn_libsvm",
+      "xgn_meta_values",
+      "xgn_nnz"
     ],
     "SimpleDMatrix.Threads": [
-      "xgn_coordinate_dense"
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_nnz"
     ],
     "SocketTest.Basic": [],
     "SocketTest.Bind": [],
@@ -3287,21 +3864,30 @@
     "SpanIter.Compare": [],
     "IterSpan.Basic": [],
     "SparsePageDMatrix.Load": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_page_merge",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "SparsePageDMatrix.PageOwnership": [
-      "xgn_interleave_page"
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_interleave_page",
+      "xgn_nnz"
     ],
     "SparsePageDMatrix.GHistIndexSkipSparsePage": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_page_merge",
       "xgn_page_sort",
@@ -3310,40 +3896,64 @@
       "xgn_public_cuts"
     ],
     "SparsePageDMatrix.MetaInfo": [
-      "xgn_interleave_page"
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_interleave_page",
+      "xgn_nnz"
     ],
     "SparsePageDMatrix.RowAccess": [
-      "xgn_interleave_page"
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_interleave_page",
+      "xgn_nnz"
     ],
     "SparsePageDMatrix.ColAccess": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_page_merge",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "SparsePageDMatrix.ThreadSafetyException": [
-      "xgn_interleave_page"
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_interleave_page",
+      "xgn_nnz"
     ],
     "SparsePageDMatrix.ColAccessBatches": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_interleave_page",
+      "xgn_nnz",
       "xgn_page_merge",
       "xgn_page_transpose"
     ],
     "SparsePageDMatrix.Determinism": [
-      "xgn_interleave_page"
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_interleave_page",
+      "xgn_nnz"
     ],
     "SparsePageRawFormat.SparsePage": [
-      "xgn_coordinate_dense",
-      "xgn_csr"
-    ],
-    "SparsePageRawFormat.CSCPage": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz"
+    ],
+    "SparsePageRawFormat.CSCPage": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_nnz",
       "xgn_page_transpose"
     ],
     "SparsePageRawFormat.SortedCSCPage": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
@@ -3388,14 +3998,18 @@
     ],
     "StringView.Basic": [],
     "AFTNegLogLikMetric.Configuration": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_metric_state",
-      "xgn_metric_value"
+      "xgn_metric_value",
+      "xgn_nnz"
     ],
     "AFTNegLogLikMetric.LoadConfig": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_metric_state",
-      "xgn_metric_value"
+      "xgn_metric_value",
+      "xgn_nnz"
     ],
     "AFTLoss.RobustGradientPair": [],
     "AFTLoss.Uncensored": [],
@@ -3484,20 +4098,26 @@
     "TestGrowPolicy.Approx": [
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_tree_shape"
     ],
     "TestGrowPolicy.Hist": [
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -3506,6 +4126,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_tree_shape"
@@ -3513,624 +4135,9 @@
     "TestGrowPolicy.MultiHist": [
       "xgb_vector_step",
       "xgn_append",
+      "xgn_array_float",
       "xgn_binary_write",
-      "xgn_column_fill",
-      "xgn_column_layout",
-      "xgn_compact_cuts",
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_labels",
-      "xgn_page_bins",
-      "xgn_public_cuts",
-      "xgn_tree_shape"
-    ],
-    "UpdaterTreeStatTest.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "UpdaterTreeStatTest.Exact": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "UpdaterTreeStatTest.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMinChildWeight.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMinChildWeight.MultiHist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMinChildWeight.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMinChildWeight.Exact": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestSplitWithEta.MultiHist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestSplitWithEta.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestSplitWithEta.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestSplitWithEta.Exact": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMinSplitLoss.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMinSplitLoss.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMinSplitLoss.MultiHist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestLambda.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestLambda.MultiHist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestLambda.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestAlpha.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestAlpha.MultiHist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestAlpha.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMaxDeltaStep.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMaxDeltaStep.MultiHist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMaxDeltaStep.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMaxDeltaStepGain.Hist": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMaxDeltaStepGain.Approx": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "TestMaxDeltaStepGain.Exact": [
-      "xgn_coordinate_dense",
-      "xgn_csr",
-      "xgn_finalize_leaves",
-      "xgn_tree_page",
-      "xgn_tree_shape",
-      "xgn_tree_update",
-      "xgn_updater_kind"
-    ],
-    "Version.Basic": [],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_BinaryAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_BinaryAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiLabelAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiLabelAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RankingAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RankingAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_PRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_PRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassPRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassPRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiLabelPRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiLabelPRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RankingPRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RankingPRAUC": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RMSE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RMSE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RMSLE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RMSLE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MAE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MAE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MAPE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MAPE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MPHE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MPHE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_LogLoss": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_LogLoss": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Error": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Error": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_PoissonNegLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_PoissonNegLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_GammaDeviance": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_GammaDeviance": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_GammaNLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_GammaNLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_TweedieNLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_TweedieNLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_NormalNLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_NormalNLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiRMSE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiRMSE": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Quantile": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Quantile": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Expectile": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Expectile": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassError": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassError": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassLogLoss": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassLogLoss": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Precision": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Precision": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_NDCG": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_NDCG": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MAP": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MAP": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_NDCGExpGain": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_NDCGExpGain": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_AFTNegLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_AFTNegLogLik": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_IntervalRegressionAccuracy": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value",
-      "xgn_reduce"
-    ],
-    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_IntervalRegressionAccuracy": [
-      "xgn_coordinate_dense",
-      "xgn_metric_state",
-      "xgn_metric_value"
-    ],
-    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/0": [
-      "xgn_column_fill",
-      "xgn_column_layout",
-      "xgn_compact_cuts",
-      "xgn_interleave_page",
-      "xgn_page_bins",
-      "xgn_public_cuts"
-    ],
-    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/1": [
-      "xgn_column_fill",
-      "xgn_column_layout",
-      "xgn_compact_cuts",
-      "xgn_interleave_page",
-      "xgn_page_bins",
-      "xgn_public_cuts"
-    ],
-    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/2": [
-      "xgn_column_fill",
-      "xgn_column_layout",
-      "xgn_compact_cuts",
-      "xgn_interleave_page",
-      "xgn_page_bins",
-      "xgn_public_cuts"
-    ],
-    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/3": [
-      "xgn_column_fill",
-      "xgn_column_layout",
-      "xgn_compact_cuts",
-      "xgn_interleave_page",
-      "xgn_page_bins",
-      "xgn_public_cuts"
-    ],
-    "PredictorTypes/Dart.Prediction/0": [
-      "xgb_dropout",
-      "xgb_predict",
-      "xgb_train",
-      "xgn_append",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4138,11 +4145,851 @@
       "xgn_csr",
       "xgn_labels",
       "xgn_meta_values",
+      "xgn_nnz",
+      "xgn_page_bins",
+      "xgn_public_cuts",
+      "xgn_tree_shape"
+    ],
+    "UpdaterTreeStatTest.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "UpdaterTreeStatTest.Exact": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "UpdaterTreeStatTest.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMinChildWeight.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMinChildWeight.MultiHist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMinChildWeight.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMinChildWeight.Exact": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestSplitWithEta.MultiHist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestSplitWithEta.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestSplitWithEta.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestSplitWithEta.Exact": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMinSplitLoss.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMinSplitLoss.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMinSplitLoss.MultiHist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestLambda.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestLambda.MultiHist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestLambda.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestAlpha.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestAlpha.MultiHist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestAlpha.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMaxDeltaStep.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMaxDeltaStep.MultiHist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMaxDeltaStep.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMaxDeltaStepGain.Hist": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMaxDeltaStepGain.Approx": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "TestMaxDeltaStepGain.Exact": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_finalize_leaves",
+      "xgn_nnz",
+      "xgn_tree_page",
+      "xgn_tree_shape",
+      "xgn_tree_update",
+      "xgn_updater_kind"
+    ],
+    "Version.Basic": [],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_BinaryAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_BinaryAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiLabelAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiLabelAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RankingAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RankingAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_PRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_PRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassPRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassPRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiLabelPRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiLabelPRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RankingPRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RankingPRAUC": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RMSE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RMSE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_RMSLE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_RMSLE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MAE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MAE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MAPE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MAPE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MPHE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MPHE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_LogLoss": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_LogLoss": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Error": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Error": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_PoissonNegLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_PoissonNegLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_GammaDeviance": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_GammaDeviance": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_GammaNLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_GammaNLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_TweedieNLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_TweedieNLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_NormalNLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_NormalNLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiRMSE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiRMSE": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Quantile": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Quantile": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Expectile": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Expectile": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassError": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassError": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MultiClassLogLoss": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MultiClassLogLoss": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_Precision": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_Precision": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_NDCG": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_NDCG": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_MAP": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_MAP": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_NDCGExpGain": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_NDCGExpGain": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_AFTNegLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_AFTNegLogLik": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/Dist_CPU_IntervalRegressionAccuracy": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz",
+      "xgn_reduce"
+    ],
+    "DistributedMetric/TestDistributedMetric.BinaryAUCRowSplit/CPU_IntervalRegressionAccuracy": [
+      "xgn_clean",
+      "xgn_coordinate_dense",
+      "xgn_metric_state",
+      "xgn_metric_value",
+      "xgn_nnz"
+    ],
+    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/0": [
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_column_fill",
+      "xgn_column_layout",
+      "xgn_compact_cuts",
+      "xgn_interleave_page",
+      "xgn_nnz",
+      "xgn_page_bins",
+      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights"
+    ],
+    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/1": [
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_column_fill",
+      "xgn_column_layout",
+      "xgn_compact_cuts",
+      "xgn_interleave_page",
+      "xgn_nnz",
+      "xgn_page_bins",
+      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights"
+    ],
+    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/2": [
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_column_fill",
+      "xgn_column_layout",
+      "xgn_compact_cuts",
+      "xgn_interleave_page",
+      "xgn_nnz",
+      "xgn_page_bins",
+      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights"
+    ],
+    "ExtMemQuantileDMatrix/ExtMemQuantileDMatrixCpu.Basic/3": [
+      "xgn_batch_metadata",
+      "xgn_clean",
+      "xgn_column_fill",
+      "xgn_column_layout",
+      "xgn_compact_cuts",
+      "xgn_interleave_page",
+      "xgn_nnz",
+      "xgn_page_bins",
+      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights"
+    ],
+    "PredictorTypes/Dart.Prediction/0": [
+      "xgb_dropout",
+      "xgb_predict",
+      "xgb_train",
+      "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
+      "xgn_column_fill",
+      "xgn_column_layout",
+      "xgn_compact_cuts",
+      "xgn_coordinate_dense",
+      "xgn_csr",
+      "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts",
       "xgn_weight"
     ],
     "CPUHistogram/OverflowTest.Overflow/0": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4150,11 +4997,20 @@
       "xgn_hist_build",
       "xgn_hist_build_right",
       "xgn_hist_reduce",
+      "xgn_nnz",
       "xgn_page_bins",
-      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr"
     ],
     "CPUHistogram/OverflowTest.Overflow/1": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4162,8 +5018,15 @@
       "xgn_hist_build",
       "xgn_hist_build_right",
       "xgn_hist_reduce",
+      "xgn_nnz",
       "xgn_page_bins",
-      "xgn_public_cuts",
+      "xgn_quantile_advance",
+      "xgn_quantile_batch",
+      "xgn_quantile_capacity",
+      "xgn_quantile_cuts",
+      "xgn_quantile_match",
+      "xgn_quantile_plan",
+      "xgn_quantile_weights",
       "xgn_quantized_csr"
     ],
     "Cpu/TestMetaInfo.Slice/0": [
@@ -4183,12 +5046,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4196,6 +5063,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4204,6 +5073,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4211,6 +5082,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4219,6 +5092,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4227,12 +5102,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4240,6 +5119,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4248,6 +5129,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4255,6 +5138,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4263,6 +5148,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4270,6 +5157,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4278,6 +5167,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4287,12 +5178,16 @@
       "xgb_predict",
       "xgb_rank",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4302,12 +5197,16 @@
       "xgb_predict",
       "xgb_rank",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4317,12 +5216,16 @@
       "xgb_predict",
       "xgb_rank",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4331,12 +5234,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4345,12 +5252,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4359,12 +5270,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4372,6 +5287,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4380,6 +5297,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4387,6 +5306,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4395,6 +5316,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4403,12 +5326,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4417,12 +5344,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4431,12 +5362,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4444,6 +5379,8 @@
       "xgb_metric",
       "xgb_predict",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4452,6 +5389,8 @@
       "xgn_hist",
       "xgn_index",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4460,12 +5399,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4474,12 +5417,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4488,12 +5435,16 @@
       "xgb_predict",
       "xgb_train",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_labels",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4503,6 +5454,8 @@
       "xgb_predict",
       "xgb_survival",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4511,6 +5464,8 @@
       "xgn_intervals",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4520,6 +5475,8 @@
       "xgb_predict",
       "xgb_survival",
       "xgn_append",
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
@@ -4527,6 +5484,8 @@
       "xgn_csr",
       "xgn_labels",
       "xgn_margin",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
@@ -4642,184 +5601,238 @@
     "RandomSamples/QuantileSummaryTest.Invariants/random_98": [],
     "RandomSamples/QuantileSummaryTest.Invariants/random_99": [],
     "Anchors/QuantileContainerTest.Invariants/empty_numeric_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileContainerTest.Invariants/dense_numeric_unweighted_bins2": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileContainerTest.Invariants/dense_numeric_unweighted_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileContainerTest.Invariants/dense_numeric_weighted_bins256": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileContainerTest.Invariants/sparse_numeric_weighted_bins32": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileContainerTest.Invariants/dense_mixed_unweighted_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileContainerTest.Invariants/sparse_mixed_weighted_bins64": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileSketchOnDMatrixTest.Invariants/empty_numeric_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileSketchOnDMatrixTest.Invariants/dense_numeric_unweighted_bins2": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileSketchOnDMatrixTest.Invariants/dense_numeric_unweighted_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileSketchOnDMatrixTest.Invariants/dense_numeric_weighted_bins256": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileSketchOnDMatrixTest.Invariants/sparse_numeric_weighted_bins32": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileSketchOnDMatrixTest.Invariants/dense_mixed_unweighted_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileSketchOnDMatrixTest.Invariants/sparse_mixed_weighted_bins64": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose"
     ],
     "Anchors/QuantileDistributedContainerTest.Invariants/empty_numeric_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "Anchors/QuantileDistributedContainerTest.Invariants/dense_numeric_unweighted_bins2": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "Anchors/QuantileDistributedContainerTest.Invariants/dense_numeric_unweighted_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "Anchors/QuantileDistributedContainerTest.Invariants/dense_numeric_weighted_bins256": [
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "Anchors/QuantileDistributedContainerTest.Invariants/sparse_numeric_weighted_bins32": [
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "Anchors/QuantileDistributedContainerTest.Invariants/dense_mixed_unweighted_bins16": [
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "Anchors/QuantileDistributedContainerTest.Invariants/sparse_mixed_weighted_bins64": [
+      "xgn_array_float",
+      "xgn_clean",
       "xgn_coordinate_dense",
       "xgn_csr",
       "xgn_merge_cuts",
+      "xgn_meta_values",
+      "xgn_nnz",
       "xgn_page_sort",
       "xgn_page_transpose",
       "xgn_reduce",
       "xgn_slice"
     ],
     "SparsePageDMatrix/TestGradientIndexExt.Basic/0": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_interleave_page",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ],
     "SparsePageDMatrix/TestGradientIndexExt.Basic/1": [
+      "xgn_batch_metadata",
+      "xgn_clean",
       "xgn_column_fill",
       "xgn_column_layout",
       "xgn_compact_cuts",
       "xgn_interleave_page",
       "xgn_merge_cuts",
+      "xgn_nnz",
       "xgn_page_bins",
       "xgn_public_cuts"
     ]
   },
-  "tests_entering_blood": 447
+  "tests_entering_blood": 449
 }
