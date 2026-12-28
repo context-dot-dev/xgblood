@@ -7,6 +7,55 @@ A partial Blood port of [XGBoost 3.5.0](https://github.com/dmlc/xgboost/tree/v3.
 
 The [coverage report](evidence/native-coverage-linux.json) separates CPU, CUDA and SYCL builds. The native API, direct API and private C++ bridge share the Blood kernels. The C++ bridge, host utilities, device runtimes and language bindings still contain substantial non-Blood code. No benchmark reached the 1,000× goal.
 
+## Run an existing model
+
+For repeated CPU predictions, run `make inference` after installing the build prerequisites and Python headers. This builds a [Blood scorer](inference/packed.blood) and a small [CPython buffer bridge](inference/arrays.c). The Linux run used `BLOOD_CC=clang-16 make inference`. UBJSON input also requires `py-ubjson`. The original APIs remain available.
+
+```python
+from xgblood.inference import prepare
+
+# booster is a trained xgboost.Booster or xgblood.Booster.
+plan = prepare(booster, threads=4)
+scores = plan.predict(X)
+margins = plan.predict(X, output_margin=True)
+plan.predict(X, out=scores)  # reuse a writable float32 output
+```
+
+For a file, use `from xgblood.inference import load_model` and `plan = load_model("model.ubj", threads=4)`. JSON works too. With scikit-learn, pass `estimator.get_booster()` to `prepare`. This scores every tree. If early stopping selected a shorter prefix, slice the booster before preparing it. Predictions follow the booster objective, so a binary logistic model returns probabilities. The plan owns a snapshot. Prepare it again after changing the model.
+
+Use C-contiguous float32 rows in training column order. Sparse inputs are densified. The plan handles scalar-leaf tree ensembles, including multiclass, parallel trees and dropout weights. It reuses the direct predictor for categorical masks, per-call base margins and empty ensembles. The native API remains the broader choice for vector leaves, linear models, explanations and GPU execution.
+
+The scorer packs shallow trees into arrays once, keeps child links for deep or sparsely populated trees, and preserves the model's floating-point addition order. It traverses eight rows together. A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Concurrent callers can share the plan with separate output buffers.
+
+### Prediction benchmarks
+
+Each entry is the median of four per-model speedups over XGBoost 3.5.0 `inplace_predict` with the same CPU thread budget. Each speedup divides the upstream median latency by the prepared median latency including output allocation. The [summary](evidence/inference-summary.json) also compares the original single-threaded Blood predictor. The four models cover binary classification, depth-ten regression, regression with 25% missing inputs, and multiclass classification.
+
+| Platform and threads | One row | 32 rows | 4,096 rows | 65,536 rows |
+| --- | ---: | ---: | ---: | ---: |
+| [M5 Max, 1](evidence/inference-benchmark.json) | 12.94× | 5.32× | 2.00× | 1.87× |
+| [M5 Max, 4](evidence/inference-benchmark-threads4.json) | 13.25× | 6.19× | 2.07× | 1.85× |
+| [Linux AMD, 1](evidence/inference-benchmark-linux.json) | 28.37× | 10.15× | 1.57× | 1.41× |
+| [Linux AMD, 4](evidence/inference-benchmark-threads4-linux.json) | 34.31× | 10.51× | 1.91× | 1.61× |
+
+For the binary model on the Mac, one thread took 20.46 µs upstream, 7.54 µs with the original Blood API and 1.38 µs with the prepared plan. With four threads and 65,536 rows, time fell from 4.33 ms upstream to 2.46 ms. At one thread, the original Blood API still beat the prepared plan on large binary and multiclass batches on both hosts. With four threads the prepared plan beat both baselines in every measured case. Single-row ratios include Python dispatch and buffer handling.
+
+The [harness](inference/benchmark.py) times warmed calls over rotating input arrays in randomized engine order. It checks outputs and raw margins against new upstream predictions and records the individual samples, p50 and p95. Across the four batch sizes it measured 257, 129, 61 and 41 calls per engine. All timed model comparisons matched exactly. The one-time packing step took 0.047–0.839 ms after loading a direct model, with 32–768 KiB of extra tree storage plus the model snapshot. Converting a live upstream model through JSON also incurs serialization and parsing costs.
+
+The Linux host was an eight-vCPU Context Modal sandbox. Inputs and models match across thread budgets within each platform. Each platform trained its own models, and some model hashes differ across platforms. The workloads informed tuning. Timing used the direct Booster input to `prepare`. The live Booster overload and UBJSON loader were added afterward and verified separately with the same scoring code and binaries.
+
+The [Mac](evidence/inference-verify.json) and [Linux](evidence/inference-verify-linux.json) verification runs checked 16 models at split boundaries, with NaNs, repeated rows, concurrent callers, custom margins, output buffers and changes to the source arrays. The [Mac](evidence/inference-interchange.json) and [Linux](evidence/inference-interchange-linux.json) interchange runs checked 31 live models and their JSON and UBJSON files. Maximum absolute error versus upstream was 1.20e-7 or less.
+
+To reproduce after installing the upstream verification dependencies, run these commands on each host. The benchmark writes the local reports to `evidence/`. The archived Linux reports add `-linux` before `.json`. Run `.venv/bin/python -m inference.report` with both sets present to check hashes, recompute latency percentiles and regenerate the summary.
+
+```sh
+make inference
+.venv/bin/python -m inference.verify
+.venv/bin/python -m inference.interchange
+.venv/bin/python -m inference.benchmark
+.venv/bin/python -m inference.benchmark --threads 4
+```
+
 ## Build and run
 
 Use [Blood 0.0.22](https://github.com/anomalyco/blood/tree/v0.0.22), a system linker, Make and Python 3.12. Run from the repository root. The build generates a shared library and C header in `build/`.

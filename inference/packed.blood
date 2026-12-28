@@ -1,0 +1,210 @@
+namespace xgblood
+
+// The first slot of each tree holds its span and depth. The top feature bit
+// denotes missing-left. Deep or irregular trees use child indices instead.
+@repr(C) @derive(Copy)
+pub struct Slot {
+    key: u32 = 0
+    bits: u32 = 0
+}
+
+@export("xgb_pack")
+pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) -> u64 {
+    if cols == 0 || roots.is_empty() || roots[0] != 0 || nodes.len() > 0x7fffffff { return 0 }
+    let levels: Vec<u32> = []
+    let start: u64 = 0
+    for t in 0..roots.len() {
+        let root = roots[t].to_u64()
+        let end = if t+1 == roots.len() { nodes.len() } else { roots[t+1].to_u64() }
+        if root >= end || end > nodes.len() { return 0 }
+        let size = end - root
+        if levels.len() < size { levels = Vec.filled<u32>(size, 0) }
+        let depth: u32 = 0
+        let flags: u32 = 0
+        for j in 0..size { levels[j] = 0 }
+        levels[0] = 1
+        for j in 0..size {
+            if levels[j] == 0 { continue }
+            let node = nodes[root+j]
+            if node.left == -1 { continue }
+            if node.left < 0 || node.right < 0 || node.feature < 0 || node.feature.to_u64() >= cols { return 0 }
+            let a = node.left.to_u64()
+            let b = node.right.to_u64()
+            if a <= root+j || b <= root+j || a >= end || b >= end { return 0 }
+            levels[a-root] = levels[j] + 1
+            levels[b-root] = levels[j] + 1
+            if levels[j] > depth { depth = levels[j] }
+            if node.default_left != 0 { flags = 256 }
+        }
+        let count = if depth <= 10 { (2u64 << depth.to_u64()) - 1 } else { 0 }
+        if count == 0 || count > 4 * size {
+            count = 2 * size
+            flags = 512
+            depth = 0
+        }
+        if count >= 0xffffffff { return 0 }
+        if !slots.is_empty() {
+            if start + count + 1 > slots.len() { return 0 }
+            slots[start] = Slot { key: (count + 1).to_u32(), bits: flags | depth }
+            let first = start + 1
+            slots[first].key = root.to_u32()
+            if flags == 512 {
+                for j in 0..size {
+                    let node = nodes[root+j]
+                    let at = first + 2*j
+                    slots[at] = Slot { key: 0xffffffff, bits: std.f32.to_bits(node.value) }
+                    if levels[j] == 0 || node.left == -1 { continue }
+                    slots[at].key = node.feature.to_u32() | (if node.default_left != 0 { 0x80000000u32 } else { 0u32 })
+                    slots[at+1] = Slot { key: 2*(node.left.to_u32()-roots[t]), bits: 2*(node.right.to_u32()-roots[t]) }
+                }
+            } else {
+                for j in 0..count {
+                    let id = slots[first+j].key
+                    let node = nodes[id.to_u64()]
+                    let leaf = node.left == -1
+                    let key: u32 = if leaf { 0 } else { node.feature.to_u32() }
+                    if !leaf && node.default_left != 0 { key |= 0x80000000 }
+                    slots[first+j] = Slot { key, bits: std.f32.to_bits(node.value) }
+                    if 2*j+2 < count {
+                        slots[first+2*j+1].key = if leaf { id } else { node.left.to_u32() }
+                        slots[first+2*j+2].key = if leaf { id } else { node.right.to_u32() }
+                    }
+                }
+            }
+        }
+        start += count + 1
+    }
+    start
+}
+
+@inline(always)
+priv fn take_left(v: f32, node: Slot) -> bool {
+    let threshold = std.f32.from_bits(node.bits)
+    let a: u32 = if v < threshold { 1 } else { 0 }
+    let b: u32 = if std.f32.is_nan(v) { node.key >> 31 } else { 0 }
+    (a | b) != 0
+}
+
+@inline(always)
+@overflow(wrap)
+priv fn next_level(x: [f32], row: u64, cols: u64, tree: [Slot], missing: bool, mut pos: [u64; 8]) {
+    for lane in 0..8 {
+        let p = pos[lane]
+        let node = tree[p]
+        let f = if missing { node.key & 0x7fffffff } else { node.key }
+        let v = x[(row+lane)*cols + f.to_u64()]
+        let left = if missing { take_left(v, node) } else { v < std.f32.from_bits(node.bits) }
+        pos[lane] = 2*p + (if left { 1 } else { 2 })
+    }
+}
+
+@inline(always)
+@overflow(wrap)
+priv fn block_rows(x: [f32], rows: u64, cols: u64, tree: [Slot], depth: u64,
+                   group: u64, width: u64, missing: bool, mut out: [f32]) -> u64 {
+    let row: u64 = 0
+    while row + 8 <= rows {
+        let pos: [u64; 8] = [0u64; 8]
+        if depth > 0 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 1 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 2 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 3 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 4 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 5 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 6 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 7 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 8 { next_level(x, row, cols, tree, missing, mut pos) }
+        if depth > 9 { next_level(x, row, cols, tree, missing, mut pos) }
+        for k in 0..8 { out[(row+k)*width+group] += std.f32.from_bits(tree[pos[k]].bits) }
+        row += 8
+    }
+    row
+}
+
+@overflow(wrap)
+priv fn score_rows(slots: [Slot], base: [f32], cols: u64, x: [f32], mut out: [f32]) {
+    let rows = x.len() / cols
+    let width = base.len()
+    for r in 0..rows {
+        for g in 0..width { out[r*width+g] = base[g] }
+    }
+    let start: u64 = 0
+    let group: u64 = 0
+    while start < slots.len() {
+        let header = slots[start]
+        if header.key < 2 { return }
+        let end = start + header.key.to_u64()
+        let tree = slots[start+1..end]
+        let depth = (header.bits & 255).to_u64()
+        let missing = header.bits == (depth.to_u32() | 256)
+        let row: u64 = 0
+        if header.bits != 512 {
+            if missing {
+                row = block_rows(x, rows, cols, tree, depth, group, width, true, mut out)
+            } else {
+                row = block_rows(x, rows, cols, tree, depth, group, width, false, mut out)
+            }
+        }
+        while row < rows {
+            let p: u64 = 0
+            if header.bits == 512 {
+                while tree[p].key != 0xffffffff {
+                    let node = tree[p]
+                    let v = x[row*cols + (node.key & 0x7fffffff).to_u64()]
+                    let jump = tree[p+1]
+                    let child = (if take_left(v,node) { jump.key } else { jump.bits }).to_u64()
+                    if child <= p { return }
+                    p = child
+                }
+            } else {
+                for level in 0..depth {
+                    let node = tree[p]
+                    let v = x[row*cols + (node.key & 0x7fffffff).to_u64()]
+                    p = 2*p + (if take_left(v,node) { 1 } else { 2 })
+                }
+            }
+            out[row*width+group] += std.f32.from_bits(tree[p].bits)
+            row += 1
+        }
+        start = end
+        group += 1
+        if group == width { group = 0 }
+    }
+}
+
+@overflow(wrap)
+priv fn score_tiles(slots: [Slot], base: [f32], cols: u64, x: [f32], mut out: [f32]) {
+    let rows = x.len()/cols
+    let limit = std.num.max(256, 131072 / cols / 8 * 8)
+    let first: u64 = 0
+    while first < rows {
+        let last = std.num.min(rows, first + limit)
+        score_rows(slots, base, cols, x[first*cols..last*cols], mut out[first*base.len()..last*base.len()])
+        first = last
+    }
+}
+
+@export("xgb_score")
+pub fn score_forest(slots: [Slot], base: [f32], cols: u64, threads: u64, objective: u32,
+                    x: [f32], mut out: [f32], margin: bool) -> i32 {
+    if cols == 0 || x.len() % cols != 0 || base.is_empty() || threads == 0 { return 0 }
+    let rows = x.len()/cols
+    if out.len() != rows * base.len() { return 0 }
+    let invalid: u32 = 0
+    for v in x { invalid |= if (std.f32.to_bits(v) & 0x7fffffff) == 0x7f800000 { 1 } else { 0 } }
+    if invalid != 0 { return -1 }
+    if rows == 0 { return 1 }
+    if threads > 1 && rows >= 1024 {
+        let block = ((rows-1)/threads + 8)/8*8
+        provide { std.tasks.Tasks = std.tasks.PoolTasks } {
+            std.tasks.par_for_chunks_mut(mut out, block*base.len(), |part: u64, mut chunk: [f32]| -> () {
+                let offset = part*block*cols
+                score_tiles(slots, base, cols, x[offset..offset + chunk.len()/base.len()*cols], mut chunk)
+            })
+        }
+    } else {
+        score_tiles(slots, base, cols, x, mut out)
+    }
+    if !margin { provide { Math } { transform(mut out, base.len(), objective) } }
+    1
+}

@@ -58,3 +58,21 @@ build/native/libxgboost.$(EXT): build/native/libengine.a native/abi.cpp $(wildca
 
 verify-native: native
 	$(PYTHON) native_verify.py
+
+.PHONY: inference
+inference: all xgblood/inference/_arrays.so
+
+build/libxgblood_inference.$(EXT): $(wildcard src/*.blood) inference/packed.blood Makefile
+	mkdir -p build/inference
+	cp src/*.blood inference/packed.blood build/inference/
+	sed 's/symbols: \[/symbols: ["xgb_pack", "xgb_score", /' src/package.blood > build/inference/package.blood
+	cd build/inference && $(BLOOD) build xgblood --release --opt 3 --emit cdylib --emit-header ../inference.h -o ../../$@
+
+ifeq ($(EXT),dylib)
+ARRAY_LINK := -bundle -undefined dynamic_lookup -Wl,-rpath,@loader_path/../../build
+else
+ARRAY_LINK := -shared -Wl,-rpath,'$$ORIGIN/../../build'
+endif
+
+xgblood/inference/_arrays.so: inference/arrays.c build/libxgblood_inference.$(EXT)
+	$(CC) -std=c11 -O3 -fPIC -Ibuild -I"$$($(PYTHON) -c 'import sysconfig;print(sysconfig.get_path("include"))')" $(ARRAY_LINK) $< -Lbuild -lxgblood_inference -o $@

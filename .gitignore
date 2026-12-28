@@ -6,3 +6,4 @@ build/
 cachedir/
 .pytest_cache/
 .ruff_cache/
+/xgblood/inference/_arrays.so
