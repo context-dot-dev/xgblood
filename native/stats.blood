@@ -1,0 +1,71 @@
+namespace xgblood
+
+@export("xgn_median")
+pub fn column_median(x: [f32], weights: [f32], mut output: [f32]) -> bool {
+    let cols = output.len()
+    if cols == 0 { return x.is_empty() }
+    let rows = x.len() / cols
+    if x.len() % cols != 0 || (!weights.is_empty() && weights.len() != rows) { return false }
+    let points = Vec.with_capacity<Sample>(rows)
+    for col in 0..cols {
+        if rows == 0 {
+            output[col] = std.f32.NAN
+            continue
+        }
+        points.clear()
+        for row in 0..rows {
+            let weight: f32 = if weights.is_empty() { 1.0 } else { weights[row] }
+            points.push(Sample { value: x[row * cols + col], weight })
+        }
+        points.sort_by { a, b => a.value.cmp(b.value) }
+        if weights.is_empty() {
+            let lower = points[(rows - 1) / 2].value
+            let upper = points[rows / 2].value
+            output[col] = lower + (upper - lower) * 0.5
+        } else {
+            let sum: f32 = 0.0
+            for item in points { sum += item.weight }
+            let prefix: f32 = 0.0
+            for item in points {
+                prefix += item.weight
+                output[col] = item.value
+                if prefix >= sum * 0.5 { break }
+            }
+        }
+    }
+    true
+}
+
+@export("xgn_mean")
+pub fn vector_mean(x: [f32], rows: u64, stride: u64) -> f32 {
+    if rows == 0 { return 0.0 }
+    if stride == 0 || x.is_empty() || rows - 1 > (x.len() - 1) / stride { return std.f32.NAN }
+    let sum: f32 = 0.0
+    for i in 0..rows { sum += x[i * stride] / rows.to_f32() }
+    sum
+}
+
+// The final lane holds the total mass so unequal worker partitions and
+// workers with no rows can share the same all-reduce.
+@export("xgn_mean_state")
+pub fn mean_state(x: [f32], weights: [f32], mut state: [f64]) -> bool {
+    if state.len() < 2 { return false }
+    let cols = state.len() - 1
+    if x.len() % cols != 0 || (!weights.is_empty() && weights.len() != x.len() / cols) { return false }
+    for value in mut state { value = 0.0 }
+    for row in 0..x.len() / cols {
+        let w: f64 = if weights.is_empty() { 1.0 } else { weights[row].to_f64() }
+        for col in 0..cols { state[col] += x[row * cols + col].to_f64() * w }
+        state[cols] += w
+    }
+    true
+}
+
+@export("xgn_mean_value")
+pub fn mean_value(state: [f64], mut output: [f32]) -> bool {
+    if state.len() != output.len() + 1 { return false }
+    let total = state[output.len()]
+    if total <= 0.0 { return false }
+    for col in 0..output.len() { output[col] = (state[col] / total).to_f32() }
+    true
+}

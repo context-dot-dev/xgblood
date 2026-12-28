@@ -1,0 +1,254 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "pytest": [
+    "tests/python-gpu/test_gpu_updaters.py",
+    "--timeout=120",
+    "-vv",
+    "--hypothesis-seed=2026"
+  ],
+  "returncode": 0,
+  "counts": {
+    "xpassed": 0,
+    "xfailed": 0,
+    "passed": 32,
+    "skipped": 0,
+    "failed": 0,
+    "error": 0
+  },
+  "cases": {
+    "xpassed": [],
+    "xfailed": [],
+    "passed": [
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_split_gain_extremes[one_output_per_tree]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_split_gain_extremes[multi_output_tree]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[False-approx]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[False-hist]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[True-approx]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[True-hist]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_gpu_hist",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_cache_size[approx]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_cache_size[hist]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_gpu_approx",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_sparse",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_ohe",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_hist",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_approx",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_ames_housing",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_missing",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_max_cat[hist]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_max_cat[approx]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[False-32]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[False-64]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[True-32]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[True-64]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_invalid_category[hist]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_invalid_category[approx]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_gpu_hist_device_dmatrix",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_external_memory",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_empty_dmatrix_prediction",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_specified_gpu_id_gpu_update",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_quantile_loss[True]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_quantile_loss[False]",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_issue8824",
+      "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_get_quantile_cut"
+    ],
+    "skipped": [],
+    "failed": [],
+    "error": []
+  },
+  "launches_prediction_histogram_explanation_reduction": {
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_split_gain_extremes[one_output_per_tree]": [
+      5,
+      12,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_split_gain_extremes[multi_output_tree]": [
+      5,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[False-approx]": [
+      9,
+      19,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[False-hist]": [
+      9,
+      19,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[True-approx]": [
+      9,
+      19,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_base_weights[True-hist]": [
+      9,
+      19,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_gpu_hist": [
+      643,
+      6789,
+      0,
+      708
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_cache_size[approx]": [
+      21,
+      384,
+      0,
+      54
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_cache_size[hist]": [
+      12,
+      384,
+      0,
+      54
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_gpu_approx": [
+      842,
+      5556,
+      0,
+      1307
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_sparse": [
+      80,
+      2519,
+      0,
+      1649
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_ohe": [
+      1338,
+      7406,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_hist": [
+      552,
+      1585,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_approx": [
+      552,
+      1585,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_ames_housing": [
+      310,
+      3032,
+      0,
+      251
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_missing": [
+      1280,
+      11392,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_max_cat[hist]": [
+      19,
+      44,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_max_cat[approx]": [
+      19,
+      44,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[False-32]": [
+      2,
+      42,
+      0,
+      2
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[False-64]": [
+      2,
+      38,
+      0,
+      2
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[True-32]": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_categorical_bitfield_boundaries[True-64]": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_invalid_category[hist]": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_invalid_category[approx]": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_gpu_hist_device_dmatrix": [
+      323,
+      13419,
+      0,
+      980
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_external_memory": [
+      30,
+      1073,
+      0,
+      102
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_empty_dmatrix_prediction": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_specified_gpu_id_gpu_update": [
+      127,
+      2244,
+      0,
+      252
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_quantile_loss[True]": [
+      64,
+      962,
+      0,
+      134
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_quantile_loss[False]": [
+      64,
+      1014,
+      0,
+      140
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_issue8824": [
+      0,
+      1920,
+      0,
+      150
+    ],
+    "python-gpu/test_gpu_updaters.py::TestGPUUpdaters::test_get_quantile_cut": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

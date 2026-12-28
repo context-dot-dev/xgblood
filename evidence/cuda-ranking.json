@@ -1,0 +1,121 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "pytest": [
+    "tests/python-gpu/test_gpu_ranking.py",
+    "--timeout=180",
+    "-vv",
+    "--hypothesis-seed=2026"
+  ],
+  "returncode": 0,
+  "counts": {
+    "xpassed": 0,
+    "xfailed": 0,
+    "passed": 13,
+    "skipped": 0,
+    "failed": 0,
+    "error": 0
+  },
+  "cases": {
+    "xpassed": [],
+    "xfailed": [],
+    "passed": [
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:pairwise-auc]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:pairwise-ndcg]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:pairwise-map]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:ndcg-auc]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:ndcg-ndcg]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:ndcg-map]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:map-auc]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:map-ndcg]",
+      "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:map-map]",
+      "python-gpu/test_gpu_ranking.py::test_normalization",
+      "python-gpu/test_gpu_ranking.py::test_score_normalization[rank:pairwise]",
+      "python-gpu/test_gpu_ranking.py::test_score_normalization[rank:ndcg]",
+      "python-gpu/test_gpu_ranking.py::test_score_normalization[rank:map]"
+    ],
+    "skipped": [],
+    "failed": [],
+    "error": []
+  },
+  "launches_prediction_histogram_explanation_reduction": {
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:pairwise-auc]": [
+      310,
+      3060,
+      0,
+      554
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:pairwise-ndcg]": [
+      598,
+      5820,
+      0,
+      1048
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:pairwise-map]": [
+      538,
+      4606,
+      0,
+      1090
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:ndcg-auc]": [
+      538,
+      4580,
+      0,
+      1024
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:ndcg-ndcg]": [
+      598,
+      5030,
+      0,
+      1128
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:ndcg-map]": [
+      598,
+      4148,
+      0,
+      1222
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:map-auc]": [
+      190,
+      1654,
+      0,
+      386
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:map-ndcg]": [
+      598,
+      4458,
+      0,
+      1194
+    ],
+    "python-gpu/test_gpu_ranking.py::test_with_mq2008[rank:map-map]": [
+      598,
+      4458,
+      0,
+      1194
+    ],
+    "python-gpu/test_gpu_ranking.py::test_normalization": [
+      42,
+      715,
+      0,
+      55
+    ],
+    "python-gpu/test_gpu_ranking.py::test_score_normalization[rank:pairwise]": [
+      14,
+      247,
+      0,
+      31
+    ],
+    "python-gpu/test_gpu_ranking.py::test_score_normalization[rank:ndcg]": [
+      14,
+      239,
+      0,
+      29
+    ],
+    "python-gpu/test_gpu_ranking.py::test_score_normalization[rank:map]": [
+      14,
+      249,
+      0,
+      30
+    ]
+  }
+}

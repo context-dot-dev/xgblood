@@ -1,0 +1,46 @@
+namespace xgblood
+
+@derive(Copy)
+priv struct Limits {
+    lower: f32 = std.f32.NEG_INFINITY
+    upper: f32 = std.f32.INFINITY
+    groups: u64 = 0
+    pinned: i32 = -1
+}
+
+priv fn bounded(s: Pair, p: Params, limits: Limits) -> f32 {
+    std.f32.clamp(leaf_weight(s, p).to_f32(), limits.lower, limits.upper)
+}
+
+priv fn constrained_score(s: Pair, p: Params, w: f32) -> f64 {
+    -(2.0 * s.g * w.to_f64() + (s.h + p.lambda.to_f64()) * (w * w).to_f64()
+      + 2.0 * p.alpha.to_f64() * w.abs().to_f64())
+}
+
+priv fn constrained_gain(left: Pair, right: Pair, p: Params, limits: Limits, direction: i32) -> f64 {
+    let a = bounded(left, p, limits)
+    let b = bounded(right, p, limits)
+    if a == b || (direction > 0 && a > b) || (direction < 0 && a < b) { return std.f64.NEG_INFINITY }
+    constrained_score(left, p, a) + constrained_score(right, p, b)
+}
+
+priv fn child_limits(parent: Limits, split: Split, total: Pair, p: Params, directions: [i32], interactions: [u64]) -> (Limits, Limits) {
+    let shared = parent
+    if interactions.len() != 0 {
+        let groups = interactions[split.feature]
+        if groups == 0 { shared.pinned = split.feature.to_i32() }
+        else if shared.groups == 0 { shared.groups = groups }
+        else { shared.groups = shared.groups & groups }
+    }
+    if directions.len() == 0 || directions[split.feature] == 0 { return (shared, shared) }
+    let a = bounded(split.left, p, parent)
+    let b = bounded(difference(total, split.left), p, parent)
+    return bound_children(shared, a, b, directions[split.feature])
+}
+
+priv fn bound_children(shared: Limits, a: f32, b: f32, direction: i32) -> (Limits, Limits) {
+    let mid = a + 0.5 * (b - a)
+    let smaller = Limits { upper: mid, ..shared }
+    let larger = Limits { lower: mid, ..shared }
+    if direction > 0 { (smaller, larger) } else { (larger, smaller) }
+}

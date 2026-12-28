@@ -1,0 +1,72 @@
+namespace xgblood
+
+@repr(C) @derive(Copy)
+pub struct Node {
+    feature: i32 = 0
+    left: i32 = -1
+    right: i32 = -1
+    default_left: i32 = 0
+    value: f32 = 0.0
+    cover: f32 = 0.0
+    gain: f32 = 0.0
+    weight: f32 = 0.0
+}
+
+@repr(C)
+pub struct Params {
+    objective: u32
+    depth: u32
+    max_bins: u32
+    eta: f32
+    lambda: f32
+    alpha: f32
+    gamma: f32
+    child: f32
+    delta: f32
+    scale: f32
+    slope: f32
+    rho: f32
+    max_leaves: u32
+    parallel: u32
+    seed: u32
+    seed_round: u32
+    first_round: u32
+    subsample: f32
+    by_tree: f32
+    by_level: f32
+    by_node: f32
+    max_cat_to_onehot: u32
+    max_cat_threshold: u32
+    sampling_method: u32
+    lossguide: u32
+}
+
+@repr(C) @derive(Copy)
+priv struct Pair {
+    g: f64 = 0.0
+    h: f64 = 0.0
+}
+
+priv fn difference(a: Pair, b: Pair) -> Pair {
+    Pair { g: a.g - b.g, h: a.h - b.h }
+}
+
+priv fn soft(g: f64, alpha: f64) -> f64 {
+    if g > alpha { g - alpha } else if g < -alpha { g + alpha } else { 0.0 }
+}
+
+priv fn leaf_weight(s: Pair, p: Params) -> f64 {
+    if s.h <= 0.0 { return 0.0 }
+    let w = -soft(s.g, p.alpha.to_f64()) / (s.h + p.lambda.to_f64())
+    let bound = p.delta.to_f64()
+    if bound > 0.0 { std.f64.clamp(w, -bound, bound) } else { w }
+}
+
+priv fn score(s: Pair, p: Params) -> f64 {
+    if s.h <= 0.0 { return 0.0 }
+    let g = soft(s.g, p.alpha.to_f64())
+    let h = s.h + p.lambda.to_f64()
+    if p.delta == 0.0 { return g * g / h }
+    let w = leaf_weight(s, p)
+    -(2.0 * g * w + h * w * w)
+}

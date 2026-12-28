@@ -1,0 +1,11 @@
+namespace xgblood
+
+// Mode 0 is host-owned, 1 is shared for reads, 2 is device-owned.
+// The copy flag means the requested side has no current data.
+@export("xgn_sycl_access")
+pub fn sycl_access(mode: u32, device: bool, write: bool) -> u32 {
+    let target: u32 = if device { 2 } else { 0 }
+    let copy: u32 = if mode + target == 2 && mode != target { 4 } else { 0 }
+    let next = if write { target } else if copy != 0 { 1 } else { mode }
+    next | copy
+}

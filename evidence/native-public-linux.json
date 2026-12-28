@@ -1,0 +1,106 @@
+{
+  "blood": {
+    "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+    "engine": "blood",
+    "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+    "source_sha256": "787fb9945cc27cfa31cb0291d7c9caf414c4a5f273ab70d5fce21f63c778a972",
+    "passed": [
+      "BuildInfo",
+      "CatchDMLCError",
+      "DMatrixSetFeatureName",
+      "Exception",
+      "NullPtr",
+      "PredictReuseProxy",
+      "Version",
+      "XGDMatrixCreateFromCSR"
+    ],
+    "uses_cpp_error_helper": [
+      "Exception",
+      "NullPtr"
+    ],
+    "excluded": [
+      "ConfigIO",
+      "GPUXGDMatrixGetQuantileCut",
+      "JArgs",
+      "JsonModelIO",
+      "SetParams",
+      "XGBGlobalConfig",
+      "XGDMatrixCreateFromMatOmp",
+      "XGDMatrixGetQuantileCut"
+    ],
+    "imports": [
+      "XGBAPISetLastError",
+      "XGBGetLastError",
+      "XGBSetGlobalConfig",
+      "XGBoostVersion",
+      "XGBoosterCreate",
+      "XGBoosterFree",
+      "XGBoosterPredictFromDMatrix",
+      "XGBoosterPredictFromDense",
+      "XGBoosterUpdateOneIter",
+      "XGBuildInfo",
+      "XGDMatrixCreateFromCSR",
+      "XGDMatrixCreateFromDense",
+      "XGDMatrixCreateFromMat_omp",
+      "XGDMatrixCreateFromURI",
+      "XGDMatrixFree",
+      "XGDMatrixGetStrFeatureInfo",
+      "XGDMatrixNumRow",
+      "XGDMatrixSetInfoFromInterface",
+      "XGDMatrixSetStrFeatureInfo",
+      "XGProxyDMatrixCreate"
+    ]
+  },
+  "upstream": {
+    "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+    "engine": "upstream",
+    "library_sha256": "7c76ca63ac4cfba2d95c5e56e2f47a7a7e9763bf8d1009125c6fc345afa889d4",
+    "source_sha256": "787fb9945cc27cfa31cb0291d7c9caf414c4a5f273ab70d5fce21f63c778a972",
+    "passed": [
+      "BuildInfo",
+      "CatchDMLCError",
+      "DMatrixSetFeatureName",
+      "Exception",
+      "NullPtr",
+      "PredictReuseProxy",
+      "Version",
+      "XGDMatrixCreateFromCSR"
+    ],
+    "uses_cpp_error_helper": [
+      "Exception",
+      "NullPtr"
+    ],
+    "excluded": [
+      "ConfigIO",
+      "GPUXGDMatrixGetQuantileCut",
+      "JArgs",
+      "JsonModelIO",
+      "SetParams",
+      "XGBGlobalConfig",
+      "XGDMatrixCreateFromMatOmp",
+      "XGDMatrixGetQuantileCut"
+    ],
+    "imports": [
+      "XGBAPISetLastError",
+      "XGBGetLastError",
+      "XGBSetGlobalConfig",
+      "XGBoostVersion",
+      "XGBoosterCreate",
+      "XGBoosterFree",
+      "XGBoosterPredictFromDMatrix",
+      "XGBoosterPredictFromDense",
+      "XGBoosterUpdateOneIter",
+      "XGBuildInfo",
+      "XGDMatrixCreateFromCSR",
+      "XGDMatrixCreateFromDense",
+      "XGDMatrixCreateFromMat_omp",
+      "XGDMatrixCreateFromURI",
+      "XGDMatrixFree",
+      "XGDMatrixGetStrFeatureInfo",
+      "XGDMatrixNumRow",
+      "XGDMatrixSetInfoFromInterface",
+      "XGDMatrixSetStrFeatureInfo",
+      "XGProxyDMatrixCreate"
+    ]
+  }
+}

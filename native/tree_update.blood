@@ -1,0 +1,196 @@
+namespace xgblood
+
+@export("xgn_updater_kind")
+pub fn updater_kind(name: [u8]) -> u32 {
+    let updater = std.text.from_utf8_slice(name) ?? ""
+    if updater == "grow_quantile_histmaker" { return 1 }
+    if updater == "grow_histmaker" { return 2 }
+    if updater == "grow_colmaker" { return 3 }
+    if updater == "prune" { return 4 }
+    if updater == "refresh" { return 5 }
+    0
+}
+
+@export("xgn_tree_page")
+pub fn tree_page(ptr: [u64], entries: [PageEntry], mut x: [f32]) -> bool {
+    if !page_valid(ptr, entries.len()) || ptr.len() < 2 || x.len() % (ptr.len() - 1) != 0 { return false }
+    let cols = x.len() / (ptr.len() - 1)
+    for item in mut x { item = std.f32.NAN }
+    for i in 0..ptr.len() - 1 {
+        for j in ptr[i]..ptr[i + 1] {
+            let e = entries[j]
+            if e.index.to_u64() >= cols { return false }
+            x[i * cols + e.index.to_u64()] = e.value
+        }
+    }
+    true
+}
+
+@export("xgn_tree_update")
+pub fn tree_update(kind: u32, direction: u32, density: f32, x: [f32], grad: [f32], hess: [f32], weights: [f32], fw: [f32],
+                   options: Params, directions: [i32], interactions: [u64], categories: [u32],
+                   mut masks: [u32], mut nodes: [Node], mut values: [f32], mut positions: [i32],
+                   value_pairs: [f32], mut leaves: [f32], refresh_leaf: bool) -> u64 needs { Math } {
+    let rows = positions.len()
+    if rows == 0 || x.len() % rows != 0 || nodes.is_empty() { return 0 }
+    let cols = x.len() / rows
+    let count = nodes.len()
+    if !value_pairs.is_empty() && kind != 1 { return 0 }
+    if kind == 4 {
+        prune_tree(mut nodes, 0, count, options)
+    } else {
+        if grad.is_empty() || grad.len() != hess.len() || grad.len() % rows != 0 || cols == 0 { return 0 }
+        let width = grad.len() / rows
+        if kind == 5 {
+            if width != 1 { return 0 }
+            let pairs = Vec.with_capacity<Pair>(rows)
+            for i in 0..rows { pairs.push(Pair { g: grad[i].to_f64(), h: hess[i].to_f64() }) }
+            refresh_tree(mut nodes, 0, count, masks, x, pairs, options, refresh_leaf)
+        } else {
+            let p = Params { eta: 1.0, parallel: 1, max_bins: if kind == 3 { 0 }
+                else if kind == 2 { options.max_bins | 2147483648 } else { options.max_bins }, ..options }
+            let rng = Vec.filled<u32>(if width == 1 && value_pairs.is_empty() { 625 } else { 626 }, 0)
+            rng[624] = 625
+            if kind == 3 {
+                if width != 1 || !categories.is_empty() || p.by_node != 1.0 { return 0 }
+                let pairs = Vec.with_capacity<Pair>(rows)
+                for i in 0..rows { pairs.push(Pair { g: grad[i].to_f64(), h: hess[i].to_f64() }) }
+                let data = exact_columns(x, cols)
+                for f in 0..cols {
+                    if direction == 1 { data.offsets[f] = 0 }
+                    else if direction == 2 { data.offsets[f] = 2 }
+                    else if density < 1.0 {
+                        let n: u64 = 0
+                        for r in 0..rows {
+                            if !std.f32.is_nan(x[r * cols + f]) { n += 1 }
+                        }
+                        if n.to_f32() / rows.to_f32() >= density { data.offsets[f] = 0 }
+                    }
+                }
+                begin_round(p, 0, mut rng)
+                let margins = Vec.filled<f32>(rows, 0.0)
+                count = build_sample(borrow_bins(data), pairs, p, mut rng, fw, directions, interactions,
+                                     mut margins, 1, 0, mut nodes, 0, categories, mut masks)
+            } else if !value_pairs.is_empty() {
+                let targets = value_pairs.len() / (2 * rows)
+                if value_pairs.len() != targets * 2 * rows || targets <= width ||
+                    values.len() != count * width || leaves.len() != count * targets ||
+                    !directions.is_empty() || (!weights.is_empty() && weights.len() != rows) ||
+                    (!fw.is_empty() && fw.len() != cols) || (!interactions.is_empty() && interactions.len() != cols) ||
+                    p.max_bins < 2 || p.depth == 0 { return 0 }
+                let pairs = Vec.with_capacity<Pair>(grad.len())
+                for k in 0..width {
+                    for i in 0..rows {
+                        let j = i * width + k
+                        pairs.push(Pair { g: grad[j].to_f64(), h: hess[j].to_f64() })
+                    }
+                }
+                let full = tree_pairs(value_pairs, rows)
+                begin_round(p, 0, mut rng)
+                if p.subsample < 1.0 {
+                    sample_hist_pairs(mut pairs, mut full, rows, p.subsample, p.sampling_method, options.seed)
+                }
+                count = grow_vector_tree(x, weights, p, mut nodes, mut values, mut leaves, mut rng,
+                                         fw, directions, interactions, categories, mut masks, rows, pairs, full)
+            } else if width == 1 {
+                let roots: [u32; 1] = [0u32; 1]
+                count = custom_step(x, grad, hess, 1, weights, p, mut rng, fw, directions, interactions,
+                                    mut nodes, mut roots, categories, mut masks)
+            } else {
+                if kind != 1 || values.len() != count * width { return 0 }
+                let base = Vec.filled<f32>(width, 0.0)
+                let unscaled = Vec.filled<f32>(values.len(), 0.0)
+                count = vector_step(x, [], weights, [], mut base, p, 0, mut nodes, mut values, mut unscaled,
+                                    [], grad, hess, mut rng, fw, 0, directions, interactions, categories, mut masks)
+            }
+        }
+    }
+    if count == 0 || count > nodes.len() { return 0 }
+    for row in 0..rows {
+        let id: u64 = 0
+        while nodes[id].left != -1 {
+            let node = nodes[id]
+            if node.feature < 0 || node.feature.to_u64() >= cols { return 0 }
+            let v = x[row * cols + node.feature.to_u64()]
+            id = (if goes_left(node, v, masks) { node.left } else { node.right }).to_u64()
+            if id >= count { return 0 }
+        }
+        positions[row] = id.to_i32()
+    }
+    count
+}
+
+@export("xgn_allowed_features")
+pub fn allowed_features(groups: [u32], ends: [u64], history: [u32], mut allowed: [u8]) -> bool {
+    for item in mut allowed { item = 0 }
+    for f in history {
+        if f.to_u64() >= allowed.len() { return false }
+        allowed[f.to_u64()] = 1
+    }
+    let start: u64 = 0
+    for end in ends {
+        if end < start || end > groups.len() { return false }
+        let relevant = true
+        for f in history {
+            let matched = false
+            for i in start..end {
+                if groups[i] == f { matched = true; break }
+            }
+            if !matched { relevant = false; break }
+        }
+        if relevant {
+            for i in start..end {
+                let feature = groups[i].to_u64()
+                if feature >= allowed.len() { return false }
+                allowed[feature] = 1
+            }
+        }
+        start = end
+    }
+    start == groups.len()
+}
+
+@export("xgn_colsample")
+pub fn colsample(source: [u32], rate: f32, seed: u32, weights: [f32], mut out: [u32]) -> u64 {
+    if source.is_empty() || rate < 0.0 || rate > 1.0 { return 0 }
+    if !weights.is_empty() {
+        for feature in source {
+            if feature.to_u64() >= weights.len() { return 0 }
+        }
+    }
+    let sample = sample_columns(source.to_vec(), rate, seed, weights)
+    if sample.len() > out.len() { return 0 }
+    for i in 0..sample.len() { out[i] = sample[i] }
+    sample.len()
+}
+
+@export("xgn_leaf_cache")
+pub fn add_leaf_values(ids: [i32], leaves: [f32], width: u64, stride: u64, step: u64,
+                       mut out: [f32]) -> bool {
+    if width == 0 || leaves.len() % width != 0 { return false }
+    for i in 0..ids.len() {
+        let pos = if ids[i] < 0 { -(ids[i] + 1) } else { ids[i] }
+        if pos.to_u64() >= leaves.len() / width || i * stride + (width - 1) * step >= out.len() {
+            return false
+        }
+        for k in 0..width { out[i * stride + k * step] += leaves[pos.to_u64() * width + k] }
+    }
+    true
+}
+
+// A C++ DMatrix retains the last group's gradient index. The cut builder
+// multiplies by observation weights separately, so emit unweighted curvature.
+@export("xgn_index_hessian")
+pub fn index_hessian(labels: [f32], base: [f32], margins: [f32], levels: [f32],
+                     p: Params, mut hess: [f32]) -> bool needs { Math } {
+    let groups = base.len()
+    let rows = hess.len()
+    if groups == 0 || rows == 0 || labels.len() != (if independent_targets(p) { rows * groups } else { rows }) ||
+        (margins.len() != 0 && margins.len() != rows * groups) { return false }
+    let scores = Vec.with_capacity<f32>(rows * groups)
+    for i in 0..rows * groups { scores.push(if margins.is_empty() { base[i % groups] } else { margins[i] }) }
+    let pairs = Vec.filled<Pair>(scores.len(), Pair {})
+    gradients(scores, labels, [], groups, p, levels, mut pairs)
+    for i in 0..rows { hess[i] = pairs[(groups - 1) * rows + i].h.to_f32() }
+    true
+}

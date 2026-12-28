@@ -1,0 +1,64 @@
+namespace xgblood
+
+priv fn tree_pairs(data: [f32], rows: u64) -> Vec<Pair> {
+    let pairs = Vec.with_capacity<Pair>(data.len() / 2)
+    let width = data.len() / (2 * rows)
+    for k in 0..width {
+        for row in 0..rows {
+            let at = 2 * (row * width + k)
+            pairs.push(Pair { g: data[at].to_f64(), h: data[at + 1].to_f64() })
+        }
+    }
+    pairs
+}
+
+@export("xgn_tree_sample")
+pub fn tree_sample(split: [f32], mut values: [f32], rows: u64, rate: f32, method: u32, seed: u32) -> bool {
+    if rows == 0 || split.is_empty() || split.len() % (rows * 2) != 0 ||
+        values.len() % (rows * 2) != 0 || rate < 0.0 || rate > 1.0 { return false }
+    let pairs = tree_pairs(split, rows)
+    let full = tree_pairs(values, rows)
+    sample_hist_pairs(mut pairs, mut full, rows, rate, method, seed)
+    let width = full.len() / rows
+    for row in 0..rows {
+        for k in 0..width {
+            let pair = full[k * rows + row]
+            values[2 * (row * width + k)] = pair.g.to_f32()
+            values[2 * (row * width + k) + 1] = pair.h.to_f32()
+        }
+    }
+    true
+}
+
+@export("xgn_tree_magnitudes")
+pub fn tree_magnitudes(split: [f32], mut result: [f32], mut ordered: [f32]) -> bool {
+    let rows = result.len()
+    if rows == 0 || split.len() % (2 * rows) != 0 || ordered.len() != rows + 1 { return false }
+    let values = sampling_magnitudes(tree_pairs(split, rows), rows)
+    for i in 0..rows { result[i] = values[i] }
+    values.sort()
+    for i in 0..rows { ordered[i] = values[i] }
+    ordered[rows] = 3.4028234663852886e38f32
+    true
+}
+
+@export("xgn_tree_threshold")
+pub fn tree_threshold(ordered: [f32], prefix: [f32], budget: u64) -> f32 {
+    if budget == 0 { return 3.4028234663852886e38f32 }
+    if ordered.len() != prefix.len() + 1 || prefix.is_empty() { return std.f32.NAN }
+    for i in 0..prefix.len() {
+        let above = prefix.len() - 1 - i
+        if above >= budget { continue }
+        let u = prefix[i] / (budget - above).to_f32()
+        if u > ordered[i] && u <= ordered[i + 1] { return u }
+    }
+    prefix[prefix.len() - 1] / budget.to_f32()
+}
+
+@export("xgn_tree_sum")
+pub fn tree_sum(pairs: [f32], mut totals: [f64]) -> bool {
+    if totals.is_empty() || pairs.len() % totals.len() != 0 { return false }
+    for v in mut totals { v = 0.0 }
+    for i in 0..pairs.len() { totals[i % totals.len()] += pairs[i].to_f64() }
+    true
+}

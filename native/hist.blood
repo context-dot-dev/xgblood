@@ -1,0 +1,91 @@
+namespace xgblood
+
+// The Python training loop calls the ABI once per round. Keep numeric cuts
+// and the row-major bin index across calls with the same matrix and max_bin.
+@export("xgn_index")
+pub fn hist_index(x: [f32], cols: u64, limit: u64, weights: [f32],
+                  mut bins: [u32], mut offsets: [u64], mut cuts: [f32], mut bytes: [u8]) -> u64 {
+    if cols == 0 || limit < 2 || x.len() % cols != 0 || bins.len() != x.len() ||
+        offsets.len() != cols + 1 || bytes.len() != x.len() ||
+        (weights.len() != 0 && weights.len() != x.len() / cols) { return 0 }
+    let data = quantize(x, cols, limit, weights)
+    if data.cuts.len() > cuts.len() { return 0 }
+    for i in 0..bins.len() { bins[i] = data.bins[i] }
+    for i in 0..offsets.len() { offsets[i] = data.offsets[i] }
+    for i in 0..data.cuts.len() { cuts[i] = data.cuts[i] }
+    for i in 0..data.bytes.len() { bytes[i] = data.bytes[i] }
+    2 * data.cuts.len() + if data.bytes.is_empty() { 0 } else { 1 }
+}
+
+@export("xgn_hist")
+pub fn hist_step(bins: [u32], offsets: [u64], cuts: [f32], bytes: [u8],
+                 y: [f32], weights: [f32], mut base: [f32], automatic: u32,
+                 p: Params, mut rng: [u32], fw: [f32], directions: [i32], interactions: [u64],
+                 initial: [f32], mut nodes: [Node], mut roots: [u32], mut scores: [f32]) -> u64 needs { Math } {
+    let groups = base.len()
+    if groups == 0 || p.objective > 2 || offsets.len() < 2 || rng.len() != 625 ||
+        roots.len() != groups * p.parallel.to_u64() || p.parallel == 0 { return 0 }
+    let cols = offsets.len() - 1
+    let rows = if p.objective == 2 { y.len() } else { y.len() / groups }
+    if bins.len() != rows * cols || rows == 0 || offsets[cols] != cuts.len() ||
+        (bytes.len() != 0 && bytes.len() != bins.len()) ||
+        (p.objective != 2 && y.len() != rows * groups) || (p.objective == 2 && groups < 2) ||
+        scores.len() != rows * groups || (initial.len() != 0 && initial.len() != scores.len()) ||
+        (weights.len() != 0 && weights.len() != rows) || (fw.len() != 0 && fw.len() != cols) ||
+        (directions.len() != 0 && directions.len() != cols) ||
+        (interactions.len() != 0 && interactions.len() != cols) { return 0 }
+    if automatic != 0 && !auto_base(y, weights, p, [], mut base) { return 0 }
+    let data = BinView { bins: bins, offsets: offsets, cuts: cuts, bytes: bytes }
+    let margins = Vec.filled<f32>(scores.len(), 0.0)
+    for i in 0..scores.len() {
+        margins[i] = if initial.len() == 0 { base[i % groups] } else { initial[i] }
+    }
+    let pairs = Vec.filled<Pair>(scores.len(), Pair {})
+    begin_round(p, 0, mut rng)
+    gradients(margins, y, weights, groups, p, [], mut pairs)
+    let count: u64 = 0
+    let masks: Vec<u32> = []
+    for tree in 0..roots.len() {
+        let k = tree / p.parallel.to_u64()
+        roots[tree] = count.to_u32()
+        count = build_sample(data, pairs[k * rows..(k + 1) * rows], p, mut rng, fw,
+                             directions, interactions, mut margins, groups, k, mut nodes, count, [], mut masks)
+        if count == 0 { return 0 }
+    }
+    for i in 0..scores.len() { scores[i] = margins[i] }
+    count
+}
+
+// Custom derivatives are row-major. Build scalar trees in output-group order,
+// reusing each group's cuts across its parallel trees.
+@export("xgn_custom")
+pub fn custom_step(x: [f32], grad: [f32], hess: [f32], width: u64, weights: [f32],
+                   p: Params, mut rng: [u32], fw: [f32], directions: [i32], interactions: [u64],
+                   mut nodes: [Node], mut roots: [u32], categories: [u32], mut masks: [u32]) -> u64 needs { Math } {
+    if width == 0 || grad.len() == 0 || grad.len() != hess.len() || grad.len() % width != 0 ||
+        p.parallel == 0 || roots.len() != width * p.parallel.to_u64() || rng.len() != 625 { return 0 }
+    let rows = grad.len() / width
+    let cols = x.len() / rows
+    if cols == 0 || x.len() % rows != 0 || (weights.len() != 0 && weights.len() != rows) ||
+        (fw.len() != 0 && fw.len() != cols) || (categories.len() != 0 && categories.len() != cols) { return 0 }
+    let pairs = Vec.with_capacity<Pair>(rows)
+    let margins = Vec.filled(rows, 0.0f32)
+    let count: u64 = 0
+    begin_round(p, 0, mut rng)
+    for k in 0..width {
+        pairs.clear()
+        for row in 0..rows {
+            let i = row * width + k
+            pairs.push(Pair { g: grad[i].to_f64(), h: hess[i].to_f64() })
+        }
+        let data = training_data(x, cols, p, weights, pairs, categories)
+        for j in 0..p.parallel.to_u64() {
+            roots[k * p.parallel.to_u64() + j] = count.to_u32()
+            let end = build_sample(borrow_bins(data), pairs, p, mut rng, fw, directions, interactions,
+                                   mut margins, 1, 0, mut nodes, count, categories, mut masks)
+            if end <= count || end > nodes.len() { return 0 }
+            count = end
+        }
+    }
+    count
+}

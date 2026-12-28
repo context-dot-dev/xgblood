@@ -1,0 +1,50 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "platform": "linux-cpu",
+  "command": "python cpp_verify.py --worker-probe",
+  "received": {
+    "0": [
+      0,
+      1,
+      2
+    ],
+    "1": [
+      0,
+      1,
+      2
+    ],
+    "2": [
+      0,
+      1,
+      2
+    ]
+  },
+  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+  "support": [
+    "src/common/host_device_vector.cc",
+    "src/data/array_interface.cc",
+    "src/common/json.cc",
+    "src/common/charconv.cc",
+    "src/common/common.cc",
+    "src/common/io.cc",
+    "src/common/error_msg.cc",
+    "src/common/threading_utils.cc",
+    "src/context.cc",
+    "src/logging.cc",
+    "src/global_config.cc",
+    "src/common/cuda_rt_utils.cc",
+    "src/collective/result.cc",
+    "src/common/timer.cc",
+    "src/common/threadpool.cc",
+    "src/common/cache_manager.cc",
+    "src/collective/loop.cc",
+    "src/collective/socket.cc"
+  ],
+  "source_sha256": {
+    "cpp_verify.py": "2bbe7768c0240b9d749df7014927df87aa1f4af85c6d5c03b4569e2a530cd9eb",
+    "cpp/worker_probe.cxx": "7122a99decc0940111ed263f0fa075553e36e348ec1b4b7b84fa02235da7583f",
+    "cpp/collective.cc": "b67ed419f4b03b79afd51364e88b67db4c8c4d93b9c3dc24e7e9d6f28df737aa",
+    "private_api/peer.cc": "26e159ec712860a3ac6bca0d8ff8cb1c5cac4f3aeb93aa21e6f959f79266bba6",
+    "private_api/comm.cc": "97f20e774132a32b165517143862949dcb42d450b9c95a09adde8bdbedd8a42f"
+  }
+}

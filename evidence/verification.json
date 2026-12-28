@@ -1,0 +1,649 @@
+{
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "python": "3.12.14",
+  "numpy": "2.5.5",
+  "xgboost": "3.5.0",
+  "threads": 1,
+  "cases": {
+    "diabetes": {
+      "train_shape": [
+        353,
+        10
+      ],
+      "test_shape": [
+        89,
+        10
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 3335750,
+        "fit_blood": 1138375,
+        "predict_ref": 107375,
+        "predict_blood": 38125
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 742458,
+        "save_blood": 2184000,
+        "import_blood": 1799625,
+        "import_ref": 806750
+      },
+      "nodes": 630,
+      "splits": 303,
+      "max_leaf_error": 0.0,
+      "checked_rows": 1301,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "breast_cancer": {
+      "train_shape": [
+        455,
+        30
+      ],
+      "test_shape": [
+        114,
+        30
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 10149083,
+        "fit_blood": 3040917,
+        "predict_ref": 115209,
+        "predict_blood": 27041
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 357417,
+        "save_blood": 1611916,
+        "import_blood": 1657375,
+        "import_ref": 581917
+      },
+      "nodes": 388,
+      "splits": 182,
+      "max_leaf_error": 0.0,
+      "checked_rows": 842,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "iris": {
+      "train_shape": [
+        120,
+        4
+      ],
+      "test_shape": [
+        30,
+        4
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "multi:softprob",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0,
+        "num_class": 3
+      },
+      "first_ns": {
+        "fit_ref": 1448917,
+        "fit_blood": 253625,
+        "predict_ref": 44083,
+        "predict_blood": 19667
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 516542,
+        "save_blood": 4000666,
+        "import_blood": 4380667,
+        "import_ref": 815500
+      },
+      "nodes": 398,
+      "splits": 163,
+      "max_leaf_error": 0.0,
+      "checked_rows": 682,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "digits": {
+      "train_shape": [
+        1437,
+        64
+      ],
+      "test_shape": [
+        360,
+        64
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "multi:softprob",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0,
+        "num_class": 10
+      },
+      "first_ns": {
+        "fit_ref": 42287167,
+        "fit_blood": 17182709,
+        "predict_ref": 449291,
+        "predict_blood": 267458
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 2022625,
+        "save_blood": 13556666,
+        "import_blood": 15496416,
+        "import_ref": 3438583
+      },
+      "nodes": 4272,
+      "splits": 2016,
+      "max_leaf_error": 0.0,
+      "checked_rows": 8424,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "discrete": {
+      "train_shape": [
+        8192,
+        16
+      ],
+      "test_shape": [
+        2048,
+        16
+      ],
+      "rounds": 40,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 5,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 18335375,
+        "fit_blood": 8259084,
+        "predict_ref": 453000,
+        "predict_blood": 277125
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 980166,
+        "save_blood": 4149375,
+        "import_blood": 3542625,
+        "import_ref": 1518500
+      },
+      "nodes": 2484,
+      "splits": 1222,
+      "max_leaf_error": 0.0,
+      "checked_rows": 6936,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "missing": {
+      "train_shape": [
+        16384,
+        24
+      ],
+      "test_shape": [
+        4096,
+        24
+      ],
+      "rounds": 40,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 6,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 82423208,
+        "fit_blood": 36485333,
+        "predict_ref": 2269500,
+        "predict_blood": 808208
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 1810042,
+        "save_blood": 6002959,
+        "import_blood": 4658625,
+        "import_ref": 2564542
+      },
+      "nodes": 4466,
+      "splits": 2213,
+      "max_leaf_error": 0.0,
+      "checked_rows": 12948,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "weighted": {
+      "train_shape": [
+        3276,
+        8
+      ],
+      "test_shape": [
+        820,
+        8
+      ],
+      "rounds": 20,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.7,
+        "min_child_weight": 2,
+        "reg_alpha": 0.3,
+        "gamma": 0.01,
+        "max_delta_step": 0.8
+      },
+      "first_ns": {
+        "fit_ref": 3442667,
+        "fit_blood": 1507875,
+        "predict_ref": 97250,
+        "predict_blood": 53875
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 759417,
+        "save_blood": 1455958,
+        "import_blood": 1519500,
+        "import_ref": 520792
+      },
+      "nodes": 602,
+      "splits": 291,
+      "max_leaf_error": 0.0,
+      "checked_rows": 1984,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "continuous": {
+      "train_shape": [
+        6553,
+        12
+      ],
+      "test_shape": [
+        1639,
+        12
+      ],
+      "rounds": 25,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 5,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 16652542,
+        "fit_blood": 7514375,
+        "predict_ref": 261000,
+        "predict_blood": 143042
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 628750,
+        "save_blood": 2687500,
+        "import_blood": 2200333,
+        "import_ref": 994917
+      },
+      "nodes": 1455,
+      "splits": 715,
+      "max_leaf_error": 0.0,
+      "checked_rows": 4499,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "wide": {
+      "train_shape": [
+        52428,
+        32
+      ],
+      "test_shape": [
+        13108,
+        32
+      ],
+      "rounds": 32,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 6,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 149008833,
+        "fit_blood": 74035708,
+        "predict_ref": 2418750,
+        "predict_blood": 1575417
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 1316166,
+        "save_blood": 5424167,
+        "import_blood": 4025250,
+        "import_ref": 2286208
+      },
+      "nodes": 3816,
+      "splits": 1892,
+      "max_leaf_error": 0.0,
+      "checked_rows": 20676,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "large_continuous": {
+      "train_shape": [
+        100000,
+        48
+      ],
+      "test_shape": [
+        25000,
+        48
+      ],
+      "rounds": 50,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 6,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 735072250,
+        "fit_blood": 422348833,
+        "predict_ref": 6784125,
+        "predict_blood": 4615208
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 1691667,
+        "save_blood": 7237333,
+        "import_blood": 6058166,
+        "import_ref": 3289875
+      },
+      "nodes": 5884,
+      "splits": 2917,
+      "max_leaf_error": 0.0,
+      "checked_rows": 36668,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "ties": {
+      "train_shape": [
+        51,
+        3
+      ],
+      "test_shape": [
+        13,
+        3
+      ],
+      "rounds": 5,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 523875,
+        "fit_blood": 90250,
+        "predict_ref": 37792,
+        "predict_blood": 8083
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 171166,
+        "save_blood": 419041,
+        "import_blood": 373417,
+        "import_ref": 163584
+      },
+      "nodes": 15,
+      "splits": 5,
+      "max_leaf_error": 0.0,
+      "checked_rows": 33,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "constant": {
+      "train_shape": [
+        51,
+        3
+      ],
+      "test_shape": [
+        13,
+        3
+      ],
+      "rounds": 3,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 334459,
+        "fit_blood": 60083,
+        "predict_ref": 30917,
+        "predict_blood": 8166
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 104333,
+        "save_blood": 276125,
+        "import_blood": 245625,
+        "import_ref": 124625
+      },
+      "nodes": 3,
+      "splits": 0,
+      "max_leaf_error": 0.0,
+      "checked_rows": 13,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    },
+    "missing_only": {
+      "train_shape": [
+        51,
+        1
+      ],
+      "test_shape": [
+        13,
+        1
+      ],
+      "rounds": 5,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 3,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 370750,
+        "fit_blood": 69750,
+        "predict_ref": 36084,
+        "predict_blood": 7833
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 111833,
+        "save_blood": 381042,
+        "import_blood": 374083,
+        "import_ref": 130750
+      },
+      "nodes": 15,
+      "splits": 5,
+      "max_leaf_error": 0.0,
+      "checked_rows": 33,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0
+    }
+  },
+  "cpu": "Apple M5 Max"
+}

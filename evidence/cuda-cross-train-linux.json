@@ -1,0 +1,34 @@
+{
+  "artifact_sha256": {
+    "interop-gpu.pkl": "54c6a27888b426b7518025ea385640ed26193b45cf83ff07d22d7284931d334a",
+    "interop-gpu.ubj": "dd7986624fa224274a712a02c3adefb289b9025ebaacd9ea7ace120c6ef084ff"
+  },
+  "commit": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "cuda_enabled": true,
+  "cuda_launches_pid_device_kind": [
+    [
+      16023,
+      0,
+      1
+    ],
+    [
+      16023,
+      0,
+      3
+    ],
+    [
+      16023,
+      0,
+      0
+    ]
+  ],
+  "engine": "Blood native",
+  "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "machine": "x86_64",
+  "phase": "train",
+  "platform": "linux",
+  "python": "3.12.1",
+  "returncode": 0,
+  "source_sha256": "176bc9f82a8a13c799d74f3275100f3865b8e2c5bea9199ed9f2009d5fcbe7a4",
+  "test": "tests/cross-platform/test_cross_platform_model.py"
+}

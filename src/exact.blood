@@ -1,0 +1,102 @@
+namespace xgblood
+
+// Sorted scans use midpoint thresholds and f32 gains, unlike the histogram updater.
+priv fn exact_columns(x: [f32], cols: u64) -> Bins {
+    let values = Vec.with_capacity<f32>(x.len())
+    let sparse = Vec.filled<u64>(cols + 1, 0)
+    for i in 0..x.len() {
+        values.push(x[i])
+        if std.f32.is_nan(x[i]) { sparse[i % cols] = 1 }
+    }
+    Bins { bins: [], offsets: sparse, cuts: values }
+}
+
+priv fn exact_split(data: BinView, branch: Branch, p: Params, features: [u32], directions: [i32], interactions: [u64],
+                    order: [u32], pairs: [Pair]) -> Split {
+    let best = Split {}
+    let limits = branch.limits
+    let total = branch.sum
+    let parent = constrained_score(total, p, bounded(total, p, limits)).to_f32()
+    let cols = data.offsets.len() - 1
+    let minimum = p.child.to_f64()
+    if total.h < 2.0 * minimum { return best }
+    let entries = Vec.with_capacity<u64>(branch.to_row - branch.from_row)
+    let count = if features.len() == 0 { cols } else { features.len() }
+    for j_feature in 0..count {
+        let f = if features.len() == 0 { j_feature } else { features[j_feature].to_u64() }
+        if limits.pinned >= 0 && f != limits.pinned.to_u64() { continue }
+        if limits.groups != 0 && (interactions[f] & limits.groups) == 0 { continue }
+        entries.clear()
+        for i in branch.from_row..branch.to_row {
+            let row = order[i]
+            let value = data.cuts[row.to_u64() * cols + f]
+            if pairs[row.to_u64()].h >= 0.0 && !std.f32.is_nan(value) {
+                let bits = std.f32.to_bits(value)
+                let mask: u32 = if bits >> 31 == 0 { 2147483648 } else { 4294967295 }
+                entries.push(((bits ^ mask).to_u64() << 32) | row.to_u64())
+            }
+        }
+        let n = entries.len()
+        if n == 0 { continue }
+        entries.sort_u64()
+        for pass in 0..2 {
+            let reverse = pass == 1
+            // 0 scans backwards, 1 tries both directions, 2 forces default-right.
+            if (reverse && data.offsets[f] == 2) || (!reverse && data.offsets[f] == 0) { continue }
+            let acc = Pair {}
+            for j in 0..n {
+                let i = if reverse { n - 1 - j } else { j }
+                let row = entries[i] & 4294967295
+                let pair = pairs[row]
+                acc.g += pair.g
+                acc.h += pair.h
+                let rest = difference(total, acc)
+                if acc.h < minimum || rest.h < minimum || acc.h <= 0.0 || rest.h <= 0.0 { continue }
+                let value = data.cuts[row * cols + f]
+                let threshold: f32 = 0.0
+                if j + 1 == n {
+                    if !reverse && data.offsets[f] != 2 && entries[0] >> 32 == entries[n - 1] >> 32 {
+                        let variable = false
+                        let k = f
+                        while k < data.cuts.len() {
+                            let v = data.cuts[k]
+                            if !std.f32.is_nan(v) && v != value { variable = true }
+                            k += cols
+                        }
+                        if !variable { continue }
+                    }
+                    let gap = value.abs() + 0.000001
+                    threshold = if reverse { value - gap } else { value + gap }
+                } else {
+                    let neighbor = if reverse { entries[i - 1] } else { entries[i + 1] }
+                    let next = data.cuts[(neighbor & 4294967295) * cols + f]
+                    if value == next { continue }
+                    threshold = (next + value) * 0.5
+                    if threshold == next { threshold = value }
+                }
+                let left = if reverse { rest } else { acc }
+                let right = if reverse { acc } else { rest }
+                let a = bounded(left, p, limits)
+                let b = bounded(right, p, limits)
+                if a == b { continue }
+                if directions.len() != 0 && ((directions[f] > 0 && a > b) || (directions[f] < 0 && a < b)) { continue }
+                let gain = constrained_score(left, p, a).to_f32() + constrained_score(right, p, b).to_f32() - parent
+                if gain > best.gain {
+                    best = Split { feature: f, gain, missing_left: reverse, threshold, left }
+                }
+            }
+        }
+    }
+    best
+}
+
+priv fn training_data(x: [f32], cols: u64, p: Params, weights: [f32], pairs: [Pair], categories: [u32]) -> Bins {
+    if p.max_bins == 0 { return exact_columns(x, cols) }
+    if p.max_bins >= 2147483648 {
+        if pairs.len() == 0 { return Bins { bins: [], cuts: [], offsets: [] } }
+        let hess = Vec.with_capacity<f32>(pairs.len())
+        for pair in pairs { hess.push(pair.h.to_f32()) }
+        return typed_quantize(x, cols, p.max_bins.to_u64() - 2147483648, hess, categories)
+    }
+    typed_quantize(x, cols, p.max_bins.to_u64(), weights, categories)
+}

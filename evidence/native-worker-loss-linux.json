@@ -1,0 +1,17 @@
+{
+  "commit": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+  "note": "Supplemental run. Removed unconditional skip markers at collection only.",
+  "cases": {
+    "xpassed": [],
+    "xfailed": [],
+    "passed": [
+      "test_distributed/test_with_dask/test_with_dask.py::test_worker_left",
+      "test_distributed/test_with_dask/test_with_dask.py::test_worker_restarted"
+    ],
+    "skipped": [],
+    "failed": [],
+    "error": []
+  },
+  "returncode": 0
+}

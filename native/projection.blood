@@ -1,0 +1,33 @@
+namespace xgblood
+
+@export("xgn_projection_basis")
+pub fn projection_matrix(width: u64, dim: u64, seed: u32, mut out: [f64]) -> bool {
+    if width == 0 || dim == 0 || dim > width || out.len() != width * dim { return false }
+    let q = projection_basis(width, dim, seed)
+    for t in 0..width {
+        for k in 0..dim { out[t * dim + k] = q[k * width + t] }
+    }
+    true
+}
+
+@export("xgn_project")
+pub fn projection_apply(pairs: [f32], matrix: [f64], width: u64, dim: u64, mut out: [f32]) -> bool {
+    if width == 0 || dim == 0 || dim > width || matrix.len() != width * dim ||
+        pairs.len() % (2 * width) != 0 { return false }
+    let rows = pairs.len() / (2 * width)
+    if out.len() != 2 * rows * dim { return false }
+    if rows == 0 { return true }
+    let q = Vec.with_capacity<f64>(matrix.len())
+    for k in 0..dim {
+        for t in 0..width { q.push(matrix[t * dim + k]) }
+    }
+    let projected = project_pairs(tree_pairs(pairs, rows), width, dim, q)
+    for i in 0..rows {
+        for k in 0..dim {
+            let pair = projected[k * rows + i]
+            out[(i * dim + k) * 2] = pair.g.to_f32()
+            out[(i * dim + k) * 2 + 1] = pair.h.to_f32()
+        }
+    }
+    true
+}

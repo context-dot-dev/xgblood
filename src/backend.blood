@@ -1,0 +1,11 @@
+namespace xgblood
+
+extern service Math {
+    fn exp(x: f32) -> f32 = "expf";
+}
+
+@inline(always)
+priv fn device_histogram(bins: [u32], stride: u64, bytes: [u8], cols: u64, pairs: [Pair],
+                         order: [u32], mut output: [Pair]) -> bool needs { Math } {
+    false
+}

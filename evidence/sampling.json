@@ -1,0 +1,53 @@
+{
+  "xgboost": "3.5.0",
+  "cases": {
+    "weighted": {
+      "trees": 12,
+      "max_error": 0.0
+    },
+    "gradient": {
+      "trees": 4,
+      "max_error": 0.0
+    },
+    "gradient_empty": {
+      "trees": 4,
+      "max_error": 0.0
+    },
+    "weighted_gradient": {
+      "trees": 12,
+      "max_error": 0.0
+    },
+    "gradient_multi": {
+      "trees": 36,
+      "max_error": 2.9802322387695312e-08
+    },
+    "rows": {
+      "trees": 4,
+      "max_error": 0.0
+    },
+    "tree": {
+      "trees": 4,
+      "max_error": 0.0
+    },
+    "level": {
+      "trees": 4,
+      "max_error": 0.0
+    },
+    "node": {
+      "trees": 4,
+      "max_error": 0.0
+    },
+    "forest": {
+      "trees": 12,
+      "max_error": 0.0
+    },
+    "round_seed": {
+      "trees": 12,
+      "max_error": 0.0
+    },
+    "multiclass": {
+      "trees": 36,
+      "max_error": 0.0
+    }
+  }
+}

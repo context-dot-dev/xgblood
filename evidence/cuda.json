@@ -1,0 +1,44 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "gpu": "NVIDIA L4",
+  "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "workloads": [
+    {
+      "objective": "reg:squarederror",
+      "rows": 8191,
+      "features": 8,
+      "rounds": 8,
+      "blood_cpu_train_s": 0.012893214999962765,
+      "blood_cuda_train_s": 0.020452056000010543,
+      "reduction_launches": 43,
+      "explanation_launches": 2,
+      "histogram_launches": 64,
+      "prediction_launches": 5
+    },
+    {
+      "objective": "binary:logistic",
+      "rows": 8191,
+      "features": 8,
+      "rounds": 8,
+      "blood_cpu_train_s": 0.01100044899999375,
+      "blood_cuda_train_s": 0.020481124000014006,
+      "reduction_launches": 45,
+      "explanation_launches": 2,
+      "histogram_launches": 64,
+      "prediction_launches": 5
+    },
+    {
+      "objective": "multi:softprob",
+      "rows": 8191,
+      "features": 8,
+      "rounds": 8,
+      "blood_cpu_train_s": 0.018440897999994377,
+      "blood_cuda_train_s": 0.03695697499995276,
+      "reduction_launches": 101,
+      "explanation_launches": 2,
+      "histogram_launches": 152,
+      "prediction_launches": 5
+    }
+  ],
+  "vector_prediction_launches": 1
+}

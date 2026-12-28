@@ -1,0 +1,258 @@
+{
+  "reg:squarederror_auto": {
+    "nodes": 338,
+    "splits": 163,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:squarederror_explicit": {
+    "nodes": 342,
+    "splits": 165,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "binary:logistic_auto": {
+    "nodes": 302,
+    "splits": 145,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "binary:logistic_explicit": {
+    "nodes": 314,
+    "splits": 151,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:logistic_auto": {
+    "nodes": 316,
+    "splits": 152,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:logistic_explicit": {
+    "nodes": 314,
+    "splits": 151,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "binary:logitraw_auto": {
+    "nodes": 320,
+    "splits": 154,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "binary:logitraw_explicit": {
+    "nodes": 300,
+    "splits": 144,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "multi:softmax_auto": {
+    "nodes": 890,
+    "splits": 427,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "multi:softmax_explicit": {
+    "nodes": 966,
+    "splits": 465,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "multi:softprob_auto": {
+    "nodes": 928,
+    "splits": 446,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "multi:softprob_explicit": {
+    "nodes": 966,
+    "splits": 465,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "count:poisson_auto": {
+    "nodes": 342,
+    "splits": 165,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "count:poisson_explicit": {
+    "nodes": 326,
+    "splits": 157,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "binary:hinge_auto": {
+    "nodes": 302,
+    "splits": 145,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "binary:hinge_explicit": {
+    "nodes": 364,
+    "splits": 176,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:gamma_auto": {
+    "nodes": 340,
+    "splits": 164,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:gamma_explicit": {
+    "nodes": 318,
+    "splits": 153,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:pseudohubererror_auto": {
+    "nodes": 328,
+    "splits": 158,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:pseudohubererror_explicit": {
+    "nodes": 334,
+    "splits": 161,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:tweedie_auto": {
+    "nodes": 330,
+    "splits": 159,
+    "max_leaf_error": 1.4901161193847656e-08,
+    "margin": 1.4901161193847656e-08,
+    "prediction": 1.1920928955078125e-07,
+    "leaf": 0.0
+  },
+  "reg:tweedie_explicit": {
+    "nodes": 320,
+    "splits": 154,
+    "max_leaf_error": 1.4901161193847656e-08,
+    "margin": 2.9802322387695312e-08,
+    "prediction": 5.960464477539063e-08,
+    "leaf": 0.0
+  },
+  "reg:squaredlogerror_auto": {
+    "nodes": 316,
+    "splits": 152,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:squaredlogerror_explicit": {
+    "nodes": 310,
+    "splits": 149,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:squaredlog1perror_auto": {
+    "nodes": 342,
+    "splits": 165,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 1.1920928955078125e-07,
+    "leaf": 0.0
+  },
+  "reg:squaredlog1perror_explicit": {
+    "nodes": 332,
+    "splits": 160,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 1.1920928955078125e-07,
+    "leaf": 0.0
+  },
+  "reg:absoluteerror_auto": {
+    "nodes": 332,
+    "splits": 160,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:absoluteerror_explicit": {
+    "nodes": 334,
+    "splits": 161,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:quantileerror_auto": {
+    "nodes": 324,
+    "splits": 156,
+    "max_leaf_error": 9.313225746154785e-10,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:quantileerror_explicit": {
+    "nodes": 328,
+    "splits": 158,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:expectileerror_auto": {
+    "nodes": 298,
+    "splits": 143,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  },
+  "reg:expectileerror_explicit": {
+    "nodes": 322,
+    "splits": 155,
+    "max_leaf_error": 0.0,
+    "margin": 0.0,
+    "prediction": 0.0,
+    "leaf": 0.0
+  }
+}

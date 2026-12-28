@@ -1,0 +1,26 @@
+{
+  "monotone": {
+    "nodes": 632,
+    "splits": 310,
+    "max_leaf_error": 0.0,
+    "max_error": 0.0
+  },
+  "interactions": {
+    "nodes": 694,
+    "splits": 341,
+    "max_leaf_error": 0.0,
+    "max_error": 0.0
+  },
+  "cap": {
+    "nodes": 156,
+    "splits": 72,
+    "max_leaf_error": 0.0,
+    "max_error": 0.0
+  },
+  "all": {
+    "nodes": 300,
+    "splits": 144,
+    "max_leaf_error": 0.0,
+    "max_error": 0.0
+  }
+}

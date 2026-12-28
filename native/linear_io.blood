@@ -1,0 +1,178 @@
+namespace xgblood
+
+@derive(std.Json)
+priv struct LinearModel {
+    boosted_rounds: u64
+    weights: Vec<f32>
+}
+
+@derive(std.Json)
+priv struct LinearBooster {
+    model: LinearModel
+    name: str
+}
+
+@derive(std.Json)
+priv struct LinearLearner {
+    attributes: std.Map<str, str>
+    feature_names: Vec<str>
+    feature_types: Vec<str>
+    gradient_booster: LinearBooster
+    learner_model_param: WireLearnerParam
+    objective: WireObjective
+}
+
+@derive(std.Json)
+priv struct LinearDocument {
+    learner: LinearLearner
+    version: Vec<u64>
+}
+
+priv fn linear_features(info: WireMetadata, cols: u64) -> bool {
+    for kind in info.feature_types { if kind == "c" { return false } }
+    wire_features(info.feature_names, info.feature_types, cols)
+}
+
+priv fn linear_shape(cols: u64, width: u64, loss: u32, rounds: u64, weights: [f32]) -> bool {
+    if cols == 0 || cols > 2147483647 || width == 0 || width > 2147483647 ||
+        rounds > 2147483647 || loss > 20 || wire_loss_name(loss).is_empty() ||
+        ((loss == 2 || loss == 3) && width < 2) { return false }
+    // Weights are feature-major, with one extra row for the bias. A model
+    // saved before its first update can still have lazy, empty weights.
+    if rounds == 0 && weights.len() == 0 { return true }
+    if weights.len() != (cols + 1) * width { return false }
+    for v in weights { if !std.f32.is_finite(v) { return false } }
+    true
+}
+
+priv fn linear_unpack(doc: LinearDocument, mut meta: [u64], mut weights: [f32],
+                      mut base: [f32], mut metadata: [u8]) -> i32 fails { std.json.Bad } {
+    let l = doc.learner
+    let p = l.learner_model_param
+    let model = l.gradient_booster.model
+    if doc.version.len() != 3 || doc.version[0] != 3 || l.gradient_booster.name != "gblinear" ||
+        (p.boost_from_average != "0" && p.boost_from_average != "1") { return 0 }
+    let cols = std.json.decode<u64>(p.num_feature)?
+    let scores = std.json.decode<Vec<f32>>(p.base_score)?
+    let width = scores.len()
+    let info = WireMetadata {
+        attributes: l.attributes.clone(), feature_names: l.feature_names.clone(), feature_types: l.feature_types.clone()
+    }
+    let loss = wire_loss(l.objective, width, mut info)?
+    let multi = loss == 2 || loss == 3
+    if !linear_shape(cols, width, loss, model.boosted_rounds, model.weights) ||
+        !linear_features(info, cols) ||
+        p.num_class != (if multi { std.json.encode(width) } else { "0" }) ||
+        p.num_target != (if multi { "1" } else { std.json.encode(width) }) { return 0 }
+    for i in 0..width {
+        if wire_margin(loss, scores[i]) is .Some(margin) { scores[i] = margin } else { return 0 }
+    }
+    let size: u64 = 0
+    std.Json.to_json(info, mut metadata, mut size)
+    if weights.len() != 0 || base.len() != 0 || metadata.len() != 0 {
+        if weights.len() != model.weights.len() || base.len() != width || metadata.len() != size { return 0 }
+        for i in 0..width { base[i] = scores[i] }
+        for i in 0..weights.len() { weights[i] = model.weights[i] }
+    }
+    meta[0] = cols
+    meta[1] = loss.to_u64()
+    meta[2] = width
+    meta[3] = model.weights.len()
+    meta[4] = model.boosted_rounds
+    meta[5] = size
+    meta[6] = if p.boost_from_average == "1" { 1 } else { 0 }
+    1
+}
+
+@export("xgn_linear_read")
+pub fn linear_read(input: [u8], mut meta: [u64], mut weights: [f32], mut base: [f32], mut metadata: [u8]) -> i32 {
+    if meta.len() != 7 { return 0 }
+    try {
+        let doc = if input.len() >= 2 && input[0] == '{' && input[1] == 'L' {
+            let bytes = std.bytes.Bytes.with_capacity(input.len())
+            let at: u64 = 0
+            if !ub_value(input, mut at, mut bytes, 0) || at != input.len() { return 0 }
+            std.json.decode_bytes<LinearDocument>(bytes.view_of())?
+        } else {
+            std.json.decode_bytes<LinearDocument>(input)?
+        }
+        linear_unpack(doc, mut meta, mut weights, mut base, mut metadata)?
+    } catch {
+        std.json.Bad { .. } => 0
+    }
+}
+
+priv fn linear_binary(doc: LinearDocument, mut out: [u8]) -> u64 {
+    let l = doc.learner
+    let m = l.gradient_booster.model
+    let p = l.learner_model_param
+    let dst = std.bytes.Bytes.with_capacity(out.len())
+    dst.push_byte('{')
+    ub_object(mut dst, "learner")
+    ub_object(mut dst, "attributes")
+    l.attributes.for_each { key, value => ub_field(mut dst, key, value) }
+    dst.push_byte('}')
+    ub_strings(mut dst, "feature_names", l.feature_names)
+    ub_strings(mut dst, "feature_types", l.feature_types)
+    ub_object(mut dst, "gradient_booster")
+    ub_object(mut dst, "model")
+    ub_key(mut dst, "boosted_rounds")
+    ub_int(mut dst, m.boosted_rounds)
+    ub_f32(mut dst, "weights", m.weights)
+    dst.push_byte('}')
+    ub_field(mut dst, "name", l.gradient_booster.name)
+    dst.push_byte('}')
+    ub_object(mut dst, "learner_model_param")
+    ub_field(mut dst, "base_score", p.base_score)
+    ub_field(mut dst, "boost_from_average", p.boost_from_average)
+    ub_field(mut dst, "num_class", p.num_class)
+    ub_field(mut dst, "num_feature", p.num_feature)
+    ub_field(mut dst, "num_target", p.num_target)
+    dst.push_byte('}')
+    ub_objective(mut dst, l.objective)
+    dst.push_byte('}')
+    ub_integers(mut dst, "version", doc.version)
+    dst.push_byte('}')
+    let data = dst.view_of()
+    if out.len() == 0 { return data.len() }
+    if out.len() < data.len() { return 0 }
+    for i in 0..data.len() { out[i] = data[i] }
+    data.len()
+}
+
+@export("xgn_linear_write")
+pub fn linear_write(weights: [f32], base: [f32], cols: u64, rounds: u64, loss: u32,
+                    automatic: u32, binary: u32, metadata: [u8], mut out: [u8]) -> u64 {
+    let width = base.len()
+    if !linear_shape(cols, width, loss, rounds, weights) || automatic > 1 || binary > 1 { return 0 }
+    let info = try { std.json.decode_bytes<WireMetadata>(metadata)? } catch { std.json.Bad { .. } => return 0 }
+    if !linear_features(info, cols) { return 0 }
+    if info.parallel is .Some(n) { if n != 1 { return 0 } }
+    let objective = if wire_objective(loss, width, info) is .Some(obj) { obj } else { return 0 }
+    let scores = Vec.with_capacity<f32>(width)
+    for v in base {
+        if wire_score(loss, v) is .Some(score) { scores.push(score) } else { return 0 }
+    }
+    let multi = loss == 2 || loss == 3
+    let params = WireLearnerParam {
+        base_score: std.json.encode(scores), boost_from_average: std.json.encode(automatic),
+        num_feature: std.json.encode(cols), num_class: if multi { std.json.encode(width) } else { "0" },
+        num_target: if multi { "1" } else { std.json.encode(width) }
+    }
+    let coef = Vec.with_capacity<f32>(weights.len())
+    for v in weights { coef.push(v) }
+    let model = LinearModel { weights: coef, boosted_rounds: rounds }
+    let doc = LinearDocument {
+        learner: LinearLearner {
+            attributes: info.attributes, feature_names: info.feature_names, feature_types: info.feature_types,
+            gradient_booster: LinearBooster { name: "gblinear", model: model },
+            learner_model_param: params, objective: objective
+        },
+        version: [3, 5, 0]
+    }
+    if binary == 1 { return linear_binary(doc, mut out) }
+    let size: u64 = 0
+    std.Json.to_json(doc, mut out, mut size)
+    if out.len() != 0 && out.len() < size { return 0 }
+    size
+}

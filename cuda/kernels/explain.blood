@@ -1,0 +1,74 @@
+namespace xgkern
+
+@repr(C) @derive(Copy)
+pub struct Rule {
+    feature: u32 = 0
+    missing: u32 = 1
+    lower: f32 = 0.0
+    upper: f32 = 0.0
+    unknown: f64 = 1.0
+}
+
+@repr(C) @derive(Copy)
+pub struct Leaf {
+    begin: u32 = 0
+    end: u32 = 0
+    group: u32 = 0
+    value: f32 = 0.0
+}
+
+// The polynomial for a leaf is a product of (unknown + t * (known - unknown)).
+// Six-point Gauss-Legendre quadrature integrates its first and mixed derivatives
+// exactly for up to twelve distinct features. Repeated splits share one rule.
+@overflow(wrap)
+pub fn explain_row(row: u64, x: [f32], cols: u64, rules: [Rule], leaves: [Leaf],
+                   bias: [f64], base: [f32], initial: [f32], quadrature: [f64],
+                   side: u64, mut out: [f64]) {
+    if row >= x.len() / cols { return }
+    let size = cols + 1
+    let start = row * base.len() * size * side
+    let delta: [f64; 12] = [0.0; 12]
+    let terms: [f64; 12] = [0.0; 12]
+    for l in 0..leaves.len() {
+        let leaf = leaves[l]
+        let pos = start + leaf.group.to_u64() * size * side
+        let first = leaf.begin.to_u64()
+        let n = leaf.end.to_u64() - first
+        for k in 0..n {
+            let r = rules[first + k]
+            let value = x[row * cols + r.feature.to_u64()]
+            let known = if value != value { r.missing != 0 } else { value >= r.lower && value < r.upper }
+            delta[k] = (if known { 1.0 } else { 0.0 }) - r.unknown
+        }
+        for q in 0..6 {
+            let t = quadrature[q]
+            let product = leaf.value.to_f64() * quadrature[6 + q]
+            for k in 0..n {
+                let factor = rules[first + k].unknown + t * delta[k]
+                product *= factor
+                terms[k] = delta[k] / factor
+            }
+            for k in 0..n {
+                let f = rules[first + k].feature.to_u64()
+                let phi = product * terms[k]
+                if side == 1 {
+                    out[pos + f] += phi
+                } else {
+                    out[pos + f * side + f] += phi
+                    for j in 0..k {
+                        let g = rules[first + j].feature.to_u64()
+                        let pair = 0.5 * phi * terms[j]
+                        out[pos + f * side + g] += pair
+                        out[pos + g * side + f] += pair
+                        out[pos + f * side + f] -= pair
+                        out[pos + g * side + g] -= pair
+                    }
+                }
+            }
+        }
+    }
+    for g in 0..base.len() {
+        let intercept = if initial.len() > 0 { initial[row * base.len() + g] } else { base[g] }
+        out[start + (g + 1) * size * side - 1] = intercept.to_f64() + bias[g]
+    }
+}

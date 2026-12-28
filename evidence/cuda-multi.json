@@ -1,0 +1,466 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "pytest": [
+    "tests/python-gpu/test_gpu_multi_target.py",
+    "tests/python-gpu/test_gpu_linear.py",
+    "tests/python-gpu/test_monotonic_constraints.py",
+    "--timeout=180",
+    "-vv",
+    "--hypothesis-seed=2026"
+  ],
+  "returncode": 0,
+  "counts": {
+    "xpassed": 0,
+    "xfailed": 0,
+    "passed": 62,
+    "skipped": 0,
+    "failed": 0,
+    "error": 0
+  },
+  "cases": {
+    "xpassed": [],
+    "xfailed": [],
+    "passed": [
+      "python-gpu/test_gpu_multi_target.py::test_categorical_mixed",
+      "python-gpu/test_gpu_multi_target.py::test_multiclass[1.0]",
+      "python-gpu/test_gpu_multi_target.py::test_multiclass[None]",
+      "python-gpu/test_gpu_multi_target.py::test_multilabel[1.0]",
+      "python-gpu/test_gpu_multi_target.py::test_multilabel[None]",
+      "python-gpu/test_gpu_multi_target.py::test_quantile_loss[True]",
+      "python-gpu/test_gpu_multi_target.py::test_quantile_loss[False]",
+      "python-gpu/test_gpu_multi_target.py::test_expectile_loss",
+      "python-gpu/test_gpu_multi_target.py::test_quantile_loss_rf[multi_output_tree]",
+      "python-gpu/test_gpu_multi_target.py::test_quantile_loss_rf[one_output_per_tree]",
+      "python-gpu/test_gpu_multi_target.py::test_shap_multi_output_tree",
+      "python-gpu/test_gpu_multi_target.py::test_absolute_error",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[0.16666666666666666-False]",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[0.5-False]",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[0.5-True]",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[ratio3-False]",
+      "python-gpu/test_gpu_multi_target.py::test_deterministic[raw-uniform]",
+      "python-gpu/test_gpu_multi_target.py::test_deterministic[raw-gradient_based]",
+      "python-gpu/test_gpu_multi_target.py::test_deterministic[booster-uniform]",
+      "python-gpu/test_gpu_multi_target.py::test_deterministic[booster-gradient_based]",
+      "python-gpu/test_gpu_multi_target.py::test_deterministic[pickle-uniform]",
+      "python-gpu/test_gpu_multi_target.py::test_deterministic[pickle-gradient_based]",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[1.0-depthwise]",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[0.2-depthwise]",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[0.5-lossguide]",
+      "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[1.0-lossguide]",
+      "python-gpu/test_gpu_multi_target.py::test_with_iter",
+      "python-gpu/test_gpu_multi_target.py::test_eta",
+      "python-gpu/test_gpu_multi_target.py::test_column_sampling",
+      "python-gpu/test_gpu_multi_target.py::test_grow_policy[depthwise]",
+      "python-gpu/test_gpu_multi_target.py::test_grow_policy[lossguide]",
+      "python-gpu/test_gpu_multi_target.py::test_mixed_strategy[gbtree]",
+      "python-gpu/test_gpu_multi_target.py::test_mixed_strategy[dart]",
+      "python-gpu/test_gpu_multi_target.py::test_feature_importance_strategy_compare",
+      "python-gpu/test_gpu_multi_target.py::test_hist",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_squarederror]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_logistic]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_gamma]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_squaredlogerror]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_pseudohubererror]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_binary_logitraw]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_binary_hinge]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_count_poisson]",
+      "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_tweedie]",
+      "python-gpu/test_gpu_multi_target.py::test_subsample[uniform]",
+      "python-gpu/test_gpu_multi_target.py::test_subsample[gradient_based]",
+      "python-gpu/test_gpu_multi_target.py::test_gradient_based_sampling_accuracy",
+      "python-gpu/test_gpu_linear.py::TestGPULinear::test_gpu_coordinate",
+      "python-gpu/test_gpu_linear.py::TestGPULinear::test_gpu_coordinate_regularised",
+      "python-gpu/test_gpu_linear.py::TestGPULinear::test_gpu_coordinate_from_cupy",
+      "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[hist-depthwise]",
+      "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[approx-depthwise]",
+      "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[hist-lossguide]",
+      "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[approx-lossguide]",
+      "python-gpu/test_monotonic_constraints.py::test_parent_gain[one_output_per_tree]",
+      "python-gpu/test_monotonic_constraints.py::test_parent_gain[multi_output_tree]",
+      "python-gpu/test_monotonic_constraints.py::test_vector_leaf_monotone[depthwise]",
+      "python-gpu/test_monotonic_constraints.py::test_vector_leaf_monotone[lossguide]",
+      "python-gpu/test_monotonic_constraints.py::test_deep_monotone[depthwise-one_output_per_tree]",
+      "python-gpu/test_monotonic_constraints.py::test_deep_monotone[depthwise-multi_output_tree]",
+      "python-gpu/test_monotonic_constraints.py::test_deep_monotone[lossguide-one_output_per_tree]",
+      "python-gpu/test_monotonic_constraints.py::test_deep_monotone[lossguide-multi_output_tree]"
+    ],
+    "skipped": [],
+    "failed": [],
+    "error": []
+  },
+  "launches_prediction_histogram_explanation_reduction": {
+    "python-gpu/test_gpu_multi_target.py::test_categorical_mixed": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multiclass[1.0]": [
+      20,
+      244,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multiclass[None]": [
+      20,
+      243,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multilabel[1.0]": [
+      20,
+      309,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multilabel[None]": [
+      20,
+      306,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_quantile_loss[True]": [
+      21,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_quantile_loss[False]": [
+      21,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_expectile_loss": [
+      20,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_quantile_loss_rf[multi_output_tree]": [
+      60,
+      762,
+      0,
+      54
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_quantile_loss_rf[one_output_per_tree]": [
+      120,
+      5925,
+      0,
+      429
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_shap_multi_output_tree": [
+      3,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_absolute_error": [
+      31,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[0.16666666666666666-False]": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[0.5-False]": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[0.5-True]": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_leaves[ratio3-False]": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_deterministic[raw-uniform]": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_deterministic[raw-gradient_based]": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_deterministic[booster-uniform]": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_deterministic[booster-gradient_based]": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_deterministic[pickle-uniform]": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_deterministic[pickle-gradient_based]": [
+      12,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[1.0-depthwise]": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[0.2-depthwise]": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[0.5-lossguide]": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_multi_projection_ratio_gamma[1.0-lossguide]": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_with_iter": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_eta": [
+      27,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_column_sampling": [
+      114,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_grow_policy[depthwise]": [
+      19,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_grow_policy[lossguide]": [
+      19,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_mixed_strategy[gbtree]": [
+      32,
+      1588,
+      0,
+      84
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_mixed_strategy[dart]": [
+      32,
+      2224,
+      0,
+      84
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_feature_importance_strategy_compare": [
+      62,
+      2439,
+      0,
+      344
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_hist": [
+      779,
+      19195,
+      0,
+      3766
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_squarederror]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_logistic]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_gamma]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_squaredlogerror]": [
+      64,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_pseudohubererror]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_binary_logitraw]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_binary_hinge]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_count_poisson]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_reg_objective[run_reg_tweedie]": [
+      32,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_subsample[uniform]": [
+      62,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_subsample[gradient_based]": [
+      62,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_multi_target.py::test_gradient_based_sampling_accuracy": [
+      254,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_linear.py::TestGPULinear::test_gpu_coordinate": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_linear.py::TestGPULinear::test_gpu_coordinate_regularised": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_linear.py::TestGPULinear::test_gpu_coordinate_from_cupy": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[hist-depthwise]": [
+      200,
+      270,
+      0,
+      16
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[approx-depthwise]": [
+      215,
+      270,
+      0,
+      16
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[hist-lossguide]": [
+      200,
+      270,
+      0,
+      16
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_gpu_monotone_constraints[approx-lossguide]": [
+      215,
+      270,
+      0,
+      16
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_parent_gain[one_output_per_tree]": [
+      1,
+      3,
+      0,
+      0
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_parent_gain[multi_output_tree]": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_vector_leaf_monotone[depthwise]": [
+      215,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_vector_leaf_monotone[lossguide]": [
+      215,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_deep_monotone[depthwise-one_output_per_tree]": [
+      64,
+      3164,
+      0,
+      223
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_deep_monotone[depthwise-multi_output_tree]": [
+      103,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_deep_monotone[lossguide-one_output_per_tree]": [
+      64,
+      3164,
+      0,
+      223
+    ],
+    "python-gpu/test_monotonic_constraints.py::test_deep_monotone[lossguide-multi_output_tree]": [
+      103,
+      0,
+      0,
+      0
+    ]
+  }
+}

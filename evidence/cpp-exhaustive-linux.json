@@ -1,0 +1,37 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "passed": 1,
+  "disabled": [],
+  "cases": {
+    "Json.DISABLED_RoundTripExhaustive": "common/test_json.cc"
+  },
+  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+  "executable_sha256": "ee2eb4b4ddf9954688dc792b16c64fda7169f97fda255149802665d5df0a8470",
+  "host_support": [
+    "tests/cpp/helpers.cc",
+    "src/common/host_device_vector.cc",
+    "src/data/array_interface.cc",
+    "src/common/json.cc",
+    "src/common/charconv.cc",
+    "src/common/common.cc",
+    "src/common/io.cc",
+    "src/common/error_msg.cc",
+    "src/common/threading_utils.cc",
+    "src/context.cc",
+    "src/logging.cc",
+    "tests/cpp/filesystem.cc",
+    "src/global_config.cc",
+    "src/common/cuda_rt_utils.cc",
+    "src/collective/result.cc",
+    "tests/cpp/objective_helpers.cc",
+    "src/common/param_array.cc",
+    "src/common/quantile_loss_utils.cc",
+    "src/common/numa_topo.cc",
+    "src/common/timer.cc",
+    "src/common/threadpool.cc",
+    "src/common/version.cc",
+    "src/common/cache_manager.cc",
+    "src/collective/loop.cc",
+    "src/collective/socket.cc"
+  ]
+}

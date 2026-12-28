@@ -1,0 +1,85 @@
+{
+  "xgboost": "3.5.0",
+  "cases": {
+    "absolute_plain": {
+      "base": -0.5,
+      "max_error": 0.0
+    },
+    "absolute_weighted": {
+      "base": 0.0,
+      "max_error": 0.0
+    },
+    "absolute_continuous": {
+      "base": -0.009940922260284424,
+      "max_error": 0.0
+    },
+    "absolute_constant": {
+      "base": 1.0,
+      "max_error": 0.0
+    },
+    "q0.0_plain": {
+      "base": -24.0,
+      "max_error": 0.0
+    },
+    "q0.0_weighted": {
+      "base": -24.0,
+      "max_error": 0.0
+    },
+    "q0.0_continuous": {
+      "base": -3.8803000450134277,
+      "max_error": 0.0
+    },
+    "q0.25_plain": {
+      "base": -5.0,
+      "max_error": 0.0
+    },
+    "q0.25_weighted": {
+      "base": -5.5,
+      "max_error": 0.0
+    },
+    "q0.25_continuous": {
+      "base": -0.7742775678634644,
+      "max_error": 0.0
+    },
+    "q0.5_plain": {
+      "base": -0.5,
+      "max_error": 0.0
+    },
+    "q0.5_weighted": {
+      "base": 0.0,
+      "max_error": 0.0
+    },
+    "q0.5_continuous": {
+      "base": -0.009940922260284424,
+      "max_error": 0.0
+    },
+    "q0.5_constant": {
+      "base": 1.0,
+      "max_error": 0.0
+    },
+    "q0.9_plain": {
+      "base": 10.0,
+      "max_error": 0.0
+    },
+    "q0.9_weighted": {
+      "base": 10.0,
+      "max_error": 0.0
+    },
+    "q0.9_continuous": {
+      "base": 1.4305275678634644,
+      "max_error": 0.0
+    },
+    "q1.0_plain": {
+      "base": 22.0,
+      "max_error": 0.0
+    },
+    "q1.0_weighted": {
+      "base": 22.0,
+      "max_error": 0.0
+    },
+    "q1.0_continuous": {
+      "base": 4.287971496582031,
+      "max_error": 0.0
+    }
+  }
+}

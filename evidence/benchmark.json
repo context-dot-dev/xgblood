@@ -1,0 +1,2351 @@
+{
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "python": "3.12.14",
+  "numpy": "2.5.5",
+  "xgboost": "3.5.0",
+  "threads": 1,
+  "cases": {
+    "diabetes": {
+      "train_shape": [
+        353,
+        10
+      ],
+      "test_shape": [
+        89,
+        10
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 3207167,
+        "fit_blood": 2863792,
+        "predict_ref": 171125,
+        "predict_blood": 43916
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 613250,
+        "save_blood": 1763542,
+        "import_blood": 1736209,
+        "import_ref": 780916
+      },
+      "nodes": 630,
+      "splits": 303,
+      "max_leaf_error": 0.0,
+      "checked_rows": 1301,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            2341750.0,
+            2289625.0,
+            2166458.0,
+            2227708.0,
+            2258333.0,
+            2352083.0,
+            2219791.0,
+            2353083.0,
+            2367125.0
+          ],
+          "blood": [
+            735666.0,
+            694708.0,
+            707917.0,
+            685708.0,
+            802750.0,
+            700917.0,
+            730875.0,
+            693792.0,
+            796417.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 2289625.0,
+          "blood": 707917.0
+        },
+        "ratios": {
+          "upstream": 3.234312779605519
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            17049.58,
+            18312.91,
+            17185.0,
+            17138.75,
+            17458.75,
+            16854.58,
+            16712.92,
+            16773.33,
+            17922.5
+          ],
+          "dmatrix": [
+            14721.25,
+            9589.16,
+            10136.67,
+            9580.0,
+            9519.17,
+            9609.17,
+            9852.08,
+            9632.5,
+            10220.42
+          ],
+          "blood": [
+            4819.58,
+            4543.33,
+            4741.25,
+            4668.75,
+            4578.34,
+            4545.84,
+            4572.5,
+            4721.66,
+            5000.83
+          ]
+        },
+        "median_ns": {
+          "inplace": 17138.75,
+          "dmatrix": 9632.5,
+          "blood": 4668.75
+        },
+        "ratios": {
+          "inplace": 3.67095046854083,
+          "dmatrix": 2.063186077643909
+        },
+        "dmatrix_setup_ns": 54417
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            28716.8,
+            27966.6,
+            27316.6,
+            27383.2,
+            29408.4,
+            28641.6,
+            27416.6,
+            27525.0,
+            27275.0
+          ],
+          "dmatrix": [
+            20541.6,
+            20125.0,
+            20033.2,
+            19816.6,
+            19550.0,
+            20258.4,
+            20383.4,
+            19800.0,
+            20025.0
+          ],
+          "blood": [
+            13316.8,
+            12850.0,
+            13025.0,
+            13033.4,
+            13400.0,
+            13316.8,
+            13216.6,
+            12958.2,
+            12841.8
+          ]
+        },
+        "median_ns": {
+          "inplace": 27525.0,
+          "dmatrix": 20033.2,
+          "blood": 13033.4
+        },
+        "ratios": {
+          "inplace": 2.1118817806558536,
+          "dmatrix": 1.537066306566207
+        },
+        "dmatrix_setup_ns": 71292
+      }
+    },
+    "breast_cancer": {
+      "train_shape": [
+        455,
+        30
+      ],
+      "test_shape": [
+        114,
+        30
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 9646750,
+        "fit_blood": 3427041,
+        "predict_ref": 92125,
+        "predict_blood": 25125
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 670167,
+        "save_blood": 1547958,
+        "import_blood": 1588708,
+        "import_ref": 500500
+      },
+      "nodes": 388,
+      "splits": 182,
+      "max_leaf_error": 0.0,
+      "checked_rows": 842,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            9263541.0,
+            9692708.0,
+            9500958.0,
+            9198250.0,
+            9115916.0,
+            9187084.0,
+            9149125.0,
+            9351750.0,
+            9179334.0
+          ],
+          "blood": [
+            2937458.0,
+            2875959.0,
+            3072416.0,
+            2898125.0,
+            2986416.0,
+            2891750.0,
+            2951292.0,
+            2862792.0,
+            2971500.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 9198250.0,
+          "blood": 2937458.0
+        },
+        "ratios": {
+          "upstream": 3.131363920777761
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            16639.17,
+            16883.75,
+            16728.33,
+            16627.5,
+            18443.75,
+            16872.5,
+            16834.17,
+            17233.75,
+            17202.91
+          ],
+          "dmatrix": [
+            10160.0,
+            9607.08,
+            9810.83,
+            9704.17,
+            9381.67,
+            9990.42,
+            9904.17,
+            9462.09,
+            9526.67
+          ],
+          "blood": [
+            4530.41,
+            4590.41,
+            4518.34,
+            4562.09,
+            4490.83,
+            4669.17,
+            4507.92,
+            4480.83,
+            4680.0
+          ]
+        },
+        "median_ns": {
+          "inplace": 16872.5,
+          "dmatrix": 9704.17,
+          "blood": 4530.41
+        },
+        "ratios": {
+          "inplace": 3.7242766107261818,
+          "dmatrix": 2.1420070148176436
+        },
+        "dmatrix_setup_ns": 65667
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            30550.0,
+            29991.6,
+            30416.8,
+            29150.0,
+            30000.0,
+            29416.6,
+            29075.0,
+            29733.2,
+            30008.4
+          ],
+          "dmatrix": [
+            22308.4,
+            22466.6,
+            21358.4,
+            21216.6,
+            21666.6,
+            21333.4,
+            21091.8,
+            21383.4,
+            21466.8
+          ],
+          "blood": [
+            15341.6,
+            14975.0,
+            14241.6,
+            14708.2,
+            14258.4,
+            14291.6,
+            14400.0,
+            14291.8,
+            14408.2
+          ]
+        },
+        "median_ns": {
+          "inplace": 29991.6,
+          "dmatrix": 21383.4,
+          "blood": 14400.0
+        },
+        "ratios": {
+          "inplace": 2.08275,
+          "dmatrix": 1.4849583333333334
+        },
+        "dmatrix_setup_ns": 88792
+      }
+    },
+    "iris": {
+      "train_shape": [
+        120,
+        4
+      ],
+      "test_shape": [
+        30,
+        4
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "multi:softprob",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0,
+        "num_class": 3
+      },
+      "first_ns": {
+        "fit_ref": 1372500,
+        "fit_blood": 2790792,
+        "predict_ref": 87084,
+        "predict_blood": 25792
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 499167,
+        "save_blood": 3438083,
+        "import_blood": 4211959,
+        "import_ref": 698417
+      },
+      "nodes": 398,
+      "splits": 163,
+      "max_leaf_error": 0.0,
+      "checked_rows": 682,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            1222542.0,
+            1163458.0,
+            1145250.0,
+            1106500.0,
+            1212875.0,
+            1197500.0,
+            1145417.0,
+            1111042.0,
+            1097000.0
+          ],
+          "blood": [
+            199625.0,
+            166708.0,
+            177125.0,
+            158209.0,
+            229666.0,
+            186333.0,
+            188417.0,
+            161916.0,
+            172000.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 1145417.0,
+          "blood": 177125.0
+        },
+        "ratios": {
+          "upstream": 6.466715596330276
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            17183.75,
+            17816.25,
+            17137.08,
+            17490.42,
+            17327.5,
+            17467.5,
+            17827.91,
+            17580.84,
+            17277.09
+          ],
+          "dmatrix": [
+            10055.83,
+            10196.25,
+            10120.0,
+            10588.75,
+            10984.59,
+            10642.5,
+            10323.33,
+            10747.08,
+            10084.17
+          ],
+          "blood": [
+            4622.92,
+            4512.5,
+            4495.0,
+            4557.08,
+            4812.08,
+            4746.25,
+            4808.75,
+            4755.84,
+            4700.0
+          ]
+        },
+        "median_ns": {
+          "inplace": 17467.5,
+          "dmatrix": 10323.33,
+          "blood": 4700.0
+        },
+        "ratios": {
+          "inplace": 3.7164893617021275,
+          "dmatrix": 2.1964531914893617
+        },
+        "dmatrix_setup_ns": 38292
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            21883.2,
+            22216.6,
+            21558.2,
+            21066.8,
+            21083.4,
+            20850.0,
+            20875.0,
+            21241.8,
+            20958.2
+          ],
+          "dmatrix": [
+            14391.8,
+            14258.4,
+            14175.0,
+            14050.0,
+            14025.0,
+            14050.0,
+            21150.0,
+            13950.0,
+            13883.4
+          ],
+          "blood": [
+            12158.2,
+            12000.0,
+            11683.4,
+            11541.8,
+            11483.4,
+            11450.0,
+            11583.2,
+            11366.6,
+            11433.4
+          ]
+        },
+        "median_ns": {
+          "inplace": 21083.4,
+          "dmatrix": 14050.0,
+          "blood": 11541.8
+        },
+        "ratios": {
+          "inplace": 1.826699474951914,
+          "dmatrix": 1.217314457017103
+        },
+        "dmatrix_setup_ns": 71792
+      }
+    },
+    "digits": {
+      "train_shape": [
+        1437,
+        64
+      ],
+      "test_shape": [
+        360,
+        64
+      ],
+      "rounds": 24,
+      "params": {
+        "objective": "multi:softprob",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0,
+        "num_class": 10
+      },
+      "first_ns": {
+        "fit_ref": 39810125,
+        "fit_blood": 16746500,
+        "predict_ref": 424792,
+        "predict_blood": 263041
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 1835458,
+        "save_blood": 13100250,
+        "import_blood": 15229375,
+        "import_ref": 3372500
+      },
+      "nodes": 4272,
+      "splits": 2016,
+      "max_leaf_error": 0.0,
+      "checked_rows": 8424,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            40108500.0,
+            39681542.0,
+            39759667.0,
+            39680750.0,
+            39497958.0,
+            39716750.0,
+            39424917.0,
+            40649875.0,
+            41182542.0
+          ],
+          "blood": [
+            16938542.0,
+            16716125.0,
+            16864958.0,
+            16778791.0,
+            16713167.0,
+            16653375.0,
+            16920042.0,
+            16572875.0,
+            17168208.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 39716750.0,
+          "blood": 16778791.0
+        },
+        "ratios": {
+          "upstream": 2.3670805602143803
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            22517.92,
+            21667.09,
+            20452.5,
+            20126.25,
+            20193.75,
+            20623.33,
+            20421.25,
+            20095.0,
+            20051.66
+          ],
+          "dmatrix": [
+            14202.09,
+            14129.58,
+            12957.08,
+            13262.92,
+            12596.67,
+            13451.67,
+            12738.75,
+            13231.67,
+            12906.67
+          ],
+          "blood": [
+            6225.83,
+            6140.84,
+            5861.67,
+            5755.84,
+            5692.5,
+            6251.66,
+            5846.66,
+            5605.83,
+            5710.41
+          ]
+        },
+        "median_ns": {
+          "inplace": 20421.25,
+          "dmatrix": 13231.67,
+          "blood": 5846.66
+        },
+        "ratios": {
+          "inplace": 3.4928061491518236,
+          "dmatrix": 2.263116035480086
+        },
+        "dmatrix_setup_ns": 115334
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            331383.2,
+            372600.0,
+            331458.2,
+            328816.8,
+            328675.0,
+            325108.4,
+            322941.8,
+            336858.4,
+            335416.8
+          ],
+          "dmatrix": [
+            335233.4,
+            343625.0,
+            314158.2,
+            307216.6,
+            308966.8,
+            308191.6,
+            318875.0,
+            331708.4,
+            311941.8
+          ],
+          "blood": [
+            261241.6,
+            256566.6,
+            251000.0,
+            249333.4,
+            247741.8,
+            249858.4,
+            248391.8,
+            255658.2,
+            247958.2
+          ]
+        },
+        "median_ns": {
+          "inplace": 331383.2,
+          "dmatrix": 314158.2,
+          "blood": 249858.4
+        },
+        "ratios": {
+          "inplace": 1.326284007261713,
+          "dmatrix": 1.2573449601854492
+        },
+        "dmatrix_setup_ns": 175375
+      }
+    },
+    "discrete": {
+      "train_shape": [
+        8192,
+        16
+      ],
+      "test_shape": [
+        2048,
+        16
+      ],
+      "rounds": 40,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 5,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 17780917,
+        "fit_blood": 8053250,
+        "predict_ref": 452083,
+        "predict_blood": 272667
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 897250,
+        "save_blood": 3709083,
+        "import_blood": 3571167,
+        "import_ref": 1511084
+      },
+      "nodes": 2484,
+      "splits": 1222,
+      "max_leaf_error": 0.0,
+      "checked_rows": 6936,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            17640250.0,
+            17564125.0,
+            17325458.0,
+            17388167.0,
+            17450542.0,
+            17569875.0,
+            17435042.0,
+            17477000.0,
+            17427375.0
+          ],
+          "blood": [
+            8021042.0,
+            7976959.0,
+            7963250.0,
+            7977000.0,
+            7934250.0,
+            7894291.0,
+            8010708.0,
+            7929333.0,
+            7896625.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 17450542.0,
+          "blood": 7963250.0
+        },
+        "ratios": {
+          "upstream": 2.1913844221894325
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            16887.91,
+            17531.25,
+            16756.66,
+            17277.08,
+            16862.5,
+            17387.91,
+            16697.5,
+            16727.09,
+            18968.33
+          ],
+          "dmatrix": [
+            9883.75,
+            9590.84,
+            9745.42,
+            9580.41,
+            9718.33,
+            9892.5,
+            9647.5,
+            10737.92,
+            10540.42
+          ],
+          "blood": [
+            4852.91,
+            4675.42,
+            4776.25,
+            4857.5,
+            4778.33,
+            4839.17,
+            4746.67,
+            4727.92,
+            4662.91
+          ]
+        },
+        "median_ns": {
+          "inplace": 16887.91,
+          "dmatrix": 9745.42,
+          "blood": 4776.25
+        },
+        "ratios": {
+          "inplace": 3.5358094739596964,
+          "dmatrix": 2.04039152054436
+        },
+        "dmatrix_setup_ns": 98667
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            400116.8,
+            427866.6,
+            408725.0,
+            356925.0,
+            359050.0,
+            367958.4,
+            341958.4,
+            345766.6,
+            342333.2
+          ],
+          "dmatrix": [
+            449275.0,
+            411150.0,
+            368258.2,
+            368175.0,
+            351766.8,
+            330666.8,
+            325650.0,
+            366458.4,
+            347391.6
+          ],
+          "blood": [
+            290216.6,
+            324783.2,
+            316616.6,
+            279900.0,
+            256975.0,
+            259108.4,
+            266266.6,
+            260183.2,
+            257016.8
+          ]
+        },
+        "median_ns": {
+          "inplace": 359050.0,
+          "dmatrix": 366458.4,
+          "blood": 266266.6
+        },
+        "ratios": {
+          "inplace": 1.3484605279069926,
+          "dmatrix": 1.376283769725531
+        },
+        "dmatrix_setup_ns": 280541
+      }
+    },
+    "missing": {
+      "train_shape": [
+        16384,
+        24
+      ],
+      "test_shape": [
+        4096,
+        24
+      ],
+      "rounds": 40,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 6,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 81823416,
+        "fit_blood": 35755500,
+        "predict_ref": 2226166,
+        "predict_blood": 824584
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 1421000,
+        "save_blood": 6053750,
+        "import_blood": 4906042,
+        "import_ref": 2711416
+      },
+      "nodes": 4466,
+      "splits": 2213,
+      "max_leaf_error": 0.0,
+      "checked_rows": 12948,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            80776667.0,
+            80788959.0,
+            80418334.0,
+            81008042.0,
+            81240334.0,
+            81338292.0,
+            80863458.0,
+            79930542.0,
+            79706833.0
+          ],
+          "blood": [
+            35208083.0,
+            35261500.0,
+            35444334.0,
+            35233458.0,
+            35723583.0,
+            36537542.0,
+            35892167.0,
+            35842208.0,
+            35268125.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 80788959.0,
+          "blood": 35444334.0
+        },
+        "ratios": {
+          "upstream": 2.279319425214761
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            17225.83,
+            18144.58,
+            17232.08,
+            17523.34,
+            17245.42,
+            17365.42,
+            16859.17,
+            17764.17,
+            17306.66
+          ],
+          "dmatrix": [
+            9934.16,
+            11697.08,
+            10008.33,
+            9806.25,
+            11016.66,
+            9786.66,
+            9750.0,
+            124154.58,
+            10756.25
+          ],
+          "blood": [
+            4861.25,
+            5065.0,
+            5108.34,
+            6064.17,
+            5050.83,
+            4903.34,
+            4953.75,
+            5111.67,
+            5025.42
+          ]
+        },
+        "median_ns": {
+          "inplace": 17306.66,
+          "dmatrix": 10008.33,
+          "blood": 5050.83
+        },
+        "ratios": {
+          "inplace": 3.426498219104583,
+          "dmatrix": 1.9815218488842428
+        },
+        "dmatrix_setup_ns": 119167
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            1970383.2,
+            1942225.0,
+            1933650.0,
+            1971516.6,
+            2067591.6,
+            2106000.0,
+            1951633.2,
+            1839875.0,
+            1966750.0
+          ],
+          "dmatrix": [
+            1832975.0,
+            1743050.0,
+            1698558.2,
+            1996658.2,
+            1948516.6,
+            1749933.4,
+            1740158.2,
+            1762783.4,
+            1700400.0
+          ],
+          "blood": [
+            791925.0,
+            803766.8,
+            781833.4,
+            816900.0,
+            804633.4,
+            793791.6,
+            797708.4,
+            781233.4,
+            797766.8
+          ]
+        },
+        "median_ns": {
+          "inplace": 1966750.0,
+          "dmatrix": 1749933.4,
+          "blood": 797708.4
+        },
+        "ratios": {
+          "inplace": 2.465499924533827,
+          "dmatrix": 2.1937006053841226
+        },
+        "dmatrix_setup_ns": 690708
+      }
+    },
+    "weighted": {
+      "train_shape": [
+        3276,
+        8
+      ],
+      "test_shape": [
+        820,
+        8
+      ],
+      "rounds": 20,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.7,
+        "min_child_weight": 2,
+        "reg_alpha": 0.3,
+        "gamma": 0.01,
+        "max_delta_step": 0.8
+      },
+      "first_ns": {
+        "fit_ref": 3424958,
+        "fit_blood": 1541209,
+        "predict_ref": 113041,
+        "predict_blood": 55000
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 381625,
+        "save_blood": 1479791,
+        "import_blood": 1474875,
+        "import_ref": 601209
+      },
+      "nodes": 602,
+      "splits": 291,
+      "max_leaf_error": 0.0,
+      "checked_rows": 1984,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            3196542.0,
+            4177458.0,
+            4531958.0,
+            4828375.0,
+            4601750.0,
+            5181166.0,
+            4704542.0,
+            4830666.0,
+            5183166.0
+          ],
+          "blood": [
+            1483291.0,
+            1424125.0,
+            1825250.0,
+            1980500.0,
+            2234875.0,
+            2357834.0,
+            2139625.0,
+            2018958.0,
+            1927458.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 4704542.0,
+          "blood": 1980500.0
+        },
+        "ratios": {
+          "upstream": 2.3754314567028527
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            30447.5,
+            16993.75,
+            23622.92,
+            26864.17,
+            19064.59,
+            16581.66,
+            16322.5,
+            18319.58,
+            17082.5
+          ],
+          "dmatrix": [
+            17375.42,
+            9672.92,
+            14866.67,
+            20877.5,
+            13778.34,
+            9571.67,
+            9762.91,
+            9210.42,
+            10130.42
+          ],
+          "blood": [
+            4991.67,
+            4730.0,
+            4698.75,
+            7918.33,
+            5340.0,
+            4725.0,
+            4639.17,
+            4563.33,
+            4856.66
+          ]
+        },
+        "median_ns": {
+          "inplace": 18319.58,
+          "dmatrix": 10130.42,
+          "blood": 4730.0
+        },
+        "ratios": {
+          "inplace": 3.8730613107822416,
+          "dmatrix": 2.141737843551797
+        },
+        "dmatrix_setup_ns": 127416
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            76683.4,
+            77300.0,
+            75400.0,
+            75825.0,
+            76416.8,
+            75050.0,
+            75408.4,
+            75575.0,
+            75075.0
+          ],
+          "dmatrix": [
+            66966.6,
+            66583.2,
+            66933.4,
+            66241.6,
+            66333.2,
+            65725.0,
+            65666.6,
+            65900.0,
+            66075.0
+          ],
+          "blood": [
+            48983.2,
+            49216.6,
+            48300.0,
+            49158.2,
+            48475.0,
+            48391.6,
+            48508.2,
+            47808.4,
+            48466.6
+          ]
+        },
+        "median_ns": {
+          "inplace": 75575.0,
+          "dmatrix": 66241.6,
+          "blood": 48475.0
+        },
+        "ratios": {
+          "inplace": 1.559051057246003,
+          "dmatrix": 1.366510572460031
+        },
+        "dmatrix_setup_ns": 121083
+      }
+    },
+    "continuous": {
+      "train_shape": [
+        6553,
+        12
+      ],
+      "test_shape": [
+        1639,
+        12
+      ],
+      "rounds": 25,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 5,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 16864041,
+        "fit_blood": 7740958,
+        "predict_ref": 323208,
+        "predict_blood": 159125
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 662666,
+        "save_blood": 2859958,
+        "import_blood": 2423167,
+        "import_ref": 1152166
+      },
+      "nodes": 1455,
+      "splits": 715,
+      "max_leaf_error": 0.0,
+      "checked_rows": 4499,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            17388375.0,
+            17346834.0,
+            19123542.0,
+            16556083.0,
+            16262208.0,
+            16665375.0,
+            16886792.0,
+            16879167.0,
+            17433250.0
+          ],
+          "blood": [
+            7529416.0,
+            7449209.0,
+            7813083.0,
+            7422291.0,
+            8244000.0,
+            7474000.0,
+            7643167.0,
+            7277958.0,
+            7584125.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 16886792.0,
+          "blood": 7529416.0
+        },
+        "ratios": {
+          "upstream": 2.242775800938612
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            17726.67,
+            17281.66,
+            17231.25,
+            16863.33,
+            17417.91,
+            16859.17,
+            16719.58,
+            18402.5,
+            29155.0
+          ],
+          "dmatrix": [
+            10952.08,
+            9846.67,
+            10390.0,
+            9979.16,
+            9995.83,
+            9733.34,
+            9950.42,
+            9635.0,
+            18139.58
+          ],
+          "blood": [
+            4905.0,
+            4824.17,
+            4780.42,
+            5098.75,
+            4872.08,
+            4715.0,
+            4862.5,
+            4751.67,
+            4973.75
+          ]
+        },
+        "median_ns": {
+          "inplace": 17281.66,
+          "dmatrix": 9979.16,
+          "blood": 4862.5
+        },
+        "ratios": {
+          "inplace": 3.554068894601542,
+          "dmatrix": 2.0522694087403597
+        },
+        "dmatrix_setup_ns": 99250
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            194716.6,
+            197800.0,
+            210958.2,
+            200866.8,
+            207666.6,
+            226058.4,
+            188791.6,
+            235250.0,
+            222650.0
+          ],
+          "dmatrix": [
+            180241.6,
+            196633.2,
+            180583.2,
+            177808.4,
+            193966.6,
+            183975.0,
+            176500.0,
+            179800.0,
+            188891.6
+          ],
+          "blood": [
+            138016.6,
+            148375.0,
+            145291.8,
+            158491.8,
+            138733.4,
+            146675.0,
+            134233.4,
+            151166.8,
+            138000.0
+          ]
+        },
+        "median_ns": {
+          "inplace": 207666.6,
+          "dmatrix": 180583.2,
+          "blood": 145291.8
+        },
+        "ratios": {
+          "inplace": 1.4293070909714107,
+          "dmatrix": 1.2429001499052255
+        },
+        "dmatrix_setup_ns": 210167
+      }
+    },
+    "wide": {
+      "train_shape": [
+        52428,
+        32
+      ],
+      "test_shape": [
+        13108,
+        32
+      ],
+      "rounds": 32,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 6,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 154733917,
+        "fit_blood": 76480250,
+        "predict_ref": 2836542,
+        "predict_blood": 1737792
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 1274208,
+        "save_blood": 5456458,
+        "import_blood": 6212000,
+        "import_ref": 2719959
+      },
+      "nodes": 3816,
+      "splits": 1892,
+      "max_leaf_error": 0.0,
+      "checked_rows": 20676,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            154703125.0,
+            155601917.0,
+            152190834.0,
+            152000333.0,
+            160653500.0,
+            158311458.0,
+            158202959.0,
+            156875542.0,
+            151361417.0
+          ],
+          "blood": [
+            75318625.0,
+            79606000.0,
+            75478917.0,
+            74521791.0,
+            81195916.0,
+            84322791.0,
+            79723000.0,
+            80052042.0,
+            75294500.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 155601917.0,
+          "blood": 79606000.0
+        },
+        "ratios": {
+          "upstream": 1.9546506167876794
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            18468.75,
+            18423.33,
+            17469.58,
+            17343.33,
+            17305.0,
+            17229.59,
+            18725.83,
+            17233.33,
+            17315.84
+          ],
+          "dmatrix": [
+            10632.92,
+            10571.25,
+            10157.08,
+            10361.67,
+            10125.0,
+            10242.5,
+            10205.42,
+            10437.08,
+            9903.33
+          ],
+          "blood": [
+            5200.83,
+            5121.25,
+            4936.66,
+            4905.0,
+            5051.66,
+            4910.83,
+            5210.0,
+            4873.33,
+            4932.91
+          ]
+        },
+        "median_ns": {
+          "inplace": 17343.33,
+          "dmatrix": 10242.5,
+          "blood": 4936.66
+        },
+        "ratios": {
+          "inplace": 3.5131708483063453,
+          "dmatrix": 2.074783355548083
+        },
+        "dmatrix_setup_ns": 118625
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            2262416.6,
+            2344950.0,
+            2327016.8,
+            2329866.8,
+            2381850.0,
+            2346366.8,
+            2585691.6,
+            2421566.8,
+            2340258.4
+          ],
+          "dmatrix": [
+            2124475.0,
+            2208416.6,
+            2216075.0,
+            2145675.0,
+            2271350.0,
+            2182800.0,
+            2200766.6,
+            2213733.2,
+            2199608.4
+          ],
+          "blood": [
+            1640591.8,
+            1633108.4,
+            1591641.8,
+            1573625.0,
+            1614075.0,
+            1583300.0,
+            1662516.6,
+            1597291.8,
+            1640433.4
+          ]
+        },
+        "median_ns": {
+          "inplace": 2344950.0,
+          "dmatrix": 2200766.6,
+          "blood": 1614075.0
+        },
+        "ratios": {
+          "inplace": 1.4528135309697505,
+          "dmatrix": 1.3634847203506653
+        },
+        "dmatrix_setup_ns": 3092917
+      }
+    },
+    "large_continuous": {
+      "train_shape": [
+        100000,
+        48
+      ],
+      "test_shape": [
+        25000,
+        48
+      ],
+      "rounds": 50,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 6,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 751540042,
+        "fit_blood": 430634292,
+        "predict_ref": 7098167,
+        "predict_blood": 5072792
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 1730625,
+        "save_blood": 8441542,
+        "import_blood": 9596333,
+        "import_ref": 4933959
+      },
+      "nodes": 5884,
+      "splits": 2917,
+      "max_leaf_error": 0.0,
+      "checked_rows": 36668,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            742381500.0,
+            755654917.0,
+            727924083.0,
+            735003584.0,
+            720378417.0,
+            723385500.0,
+            727338417.0,
+            722536125.0,
+            719070333.0
+          ],
+          "blood": [
+            428585625.0,
+            460382875.0,
+            430105833.0,
+            434561375.0,
+            428989458.0,
+            428180084.0,
+            428349792.0,
+            445760875.0,
+            429487125.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 727338417.0,
+          "blood": 429487125.0
+        },
+        "ratios": {
+          "upstream": 1.6935045887580449
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            17120.83,
+            17679.16,
+            17095.42,
+            17135.0,
+            22183.33,
+            17066.66,
+            17566.25,
+            19069.59,
+            18076.25
+          ],
+          "dmatrix": [
+            10142.92,
+            9950.41,
+            10098.75,
+            10491.25,
+            9990.0,
+            10537.09,
+            10068.33,
+            10513.75,
+            10691.25
+          ],
+          "blood": [
+            4977.5,
+            4848.33,
+            4902.08,
+            5057.08,
+            4874.16,
+            5047.92,
+            4995.0,
+            4907.92,
+            5275.42
+          ]
+        },
+        "median_ns": {
+          "inplace": 17566.25,
+          "dmatrix": 10142.92,
+          "blood": 4977.5
+        },
+        "ratios": {
+          "inplace": 3.5291310899045705,
+          "dmatrix": 2.0377538925163234
+        },
+        "dmatrix_setup_ns": 121000
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            6631891.8,
+            7073050.0,
+            7139308.4,
+            7383150.0,
+            7683775.0,
+            7553991.8,
+            7512958.2,
+            7232158.2,
+            7212316.6
+          ],
+          "dmatrix": [
+            6672200.0,
+            6443708.4,
+            7323150.0,
+            6895233.4,
+            7288383.4,
+            7075425.0,
+            7423975.0,
+            6858583.4,
+            6709658.4
+          ],
+          "blood": [
+            4589791.6,
+            4982233.4,
+            5399191.8,
+            5150466.8,
+            5475450.0,
+            5284075.0,
+            5310575.0,
+            4747416.6,
+            5381700.0
+          ]
+        },
+        "median_ns": {
+          "inplace": 7232158.2,
+          "dmatrix": 6895233.4,
+          "blood": 5284075.0
+        },
+        "ratios": {
+          "inplace": 1.368670618793261,
+          "dmatrix": 1.3049083141325588
+        },
+        "dmatrix_setup_ns": 4859834
+      }
+    },
+    "ties": {
+      "train_shape": [
+        51,
+        3
+      ],
+      "test_shape": [
+        13,
+        3
+      ],
+      "rounds": 5,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 551625,
+        "fit_blood": 107208,
+        "predict_ref": 51208,
+        "predict_blood": 11125
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 173625,
+        "save_blood": 475750,
+        "import_blood": 409750,
+        "import_ref": 168333
+      },
+      "nodes": 15,
+      "splits": 5,
+      "max_leaf_error": 0.0,
+      "checked_rows": 33,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            312166.0,
+            271125.0,
+            249791.0,
+            257000.0,
+            246834.0,
+            254458.0,
+            245125.0,
+            251250.0,
+            245542.0
+          ],
+          "blood": [
+            50042.0,
+            37541.0,
+            44791.0,
+            35709.0,
+            42958.0,
+            36750.0,
+            41916.0,
+            35958.0,
+            43792.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 251250.0,
+          "blood": 41916.0
+        },
+        "ratios": {
+          "upstream": 5.9941311193816205
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            16742.5,
+            17932.92,
+            17936.25,
+            16740.42,
+            16628.75,
+            16930.42,
+            16528.75,
+            16267.91,
+            19511.25
+          ],
+          "dmatrix": [
+            9252.5,
+            9209.59,
+            9473.33,
+            9572.91,
+            9247.92,
+            9457.92,
+            9531.67,
+            9914.59,
+            9412.5
+          ],
+          "blood": [
+            4480.0,
+            4404.58,
+            4522.08,
+            4469.58,
+            4424.16,
+            4655.83,
+            4671.67,
+            4435.83,
+            4495.0
+          ]
+        },
+        "median_ns": {
+          "inplace": 16742.5,
+          "dmatrix": 9457.92,
+          "blood": 4480.0
+        },
+        "ratios": {
+          "inplace": 3.7371651785714284,
+          "dmatrix": 2.111142857142857
+        },
+        "dmatrix_setup_ns": 29041
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            18008.4,
+            19100.0,
+            16991.6,
+            17283.4,
+            26883.2,
+            17083.4,
+            17066.6,
+            16941.8,
+            16808.4
+          ],
+          "dmatrix": [
+            10308.4,
+            10158.4,
+            10250.0,
+            10025.0,
+            10025.0,
+            10891.8,
+            9891.8,
+            9900.0,
+            9891.6
+          ],
+          "blood": [
+            5316.6,
+            4950.0,
+            4875.0,
+            4925.0,
+            4991.6,
+            4983.4,
+            4983.2,
+            4741.6,
+            4850.0
+          ]
+        },
+        "median_ns": {
+          "inplace": 17083.4,
+          "dmatrix": 10025.0,
+          "blood": 4950.0
+        },
+        "ratios": {
+          "inplace": 3.4511919191919196,
+          "dmatrix": 2.025252525252525
+        },
+        "dmatrix_setup_ns": 68209
+      }
+    },
+    "constant": {
+      "train_shape": [
+        51,
+        3
+      ],
+      "test_shape": [
+        13,
+        3
+      ],
+      "rounds": 3,
+      "params": {
+        "objective": "reg:squarederror",
+        "max_depth": 4,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 393000,
+        "fit_blood": 73541,
+        "predict_ref": 40292,
+        "predict_blood": 7375
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 151917,
+        "save_blood": 335291,
+        "import_blood": 265333,
+        "import_ref": 152541
+      },
+      "nodes": 3,
+      "splits": 0,
+      "max_leaf_error": 0.0,
+      "checked_rows": 13,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            271875.0,
+            242792.0,
+            222750.0,
+            226917.0,
+            218583.0,
+            222750.0,
+            211958.0,
+            215250.0,
+            209417.0
+          ],
+          "blood": [
+            45167.0,
+            31917.0,
+            41583.0,
+            31500.0,
+            38834.0,
+            29709.0,
+            37958.0,
+            28750.0,
+            37916.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 222750.0,
+          "blood": 37916.0
+        },
+        "ratios": {
+          "upstream": 5.874828568414389
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            16435.0,
+            17204.17,
+            16969.17,
+            16461.67,
+            16091.25,
+            17649.16,
+            16447.08,
+            16341.25,
+            15997.08
+          ],
+          "dmatrix": [
+            9410.41,
+            9225.0,
+            9145.42,
+            9094.16,
+            8962.5,
+            9168.33,
+            9225.42,
+            9429.58,
+            9186.67
+          ],
+          "blood": [
+            4551.67,
+            4435.83,
+            4717.92,
+            4353.34,
+            4249.59,
+            4335.0,
+            4483.75,
+            4275.0,
+            4325.41
+          ]
+        },
+        "median_ns": {
+          "inplace": 16447.08,
+          "dmatrix": 9186.67,
+          "blood": 4353.34
+        },
+        "ratios": {
+          "inplace": 3.7780370933582033,
+          "dmatrix": 2.1102578709680384
+        },
+        "dmatrix_setup_ns": 29209
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            17950.0,
+            17500.0,
+            17166.6,
+            16958.4,
+            17200.0,
+            16575.0,
+            16575.0,
+            16758.4,
+            16550.0
+          ],
+          "dmatrix": [
+            10141.6,
+            9958.4,
+            9908.2,
+            16866.6,
+            9866.6,
+            9725.0,
+            9625.0,
+            9783.2,
+            9658.4
+          ],
+          "blood": [
+            5108.4,
+            4875.0,
+            4833.4,
+            4825.0,
+            4716.6,
+            4800.0,
+            4791.8,
+            4666.6,
+            4708.4
+          ]
+        },
+        "median_ns": {
+          "inplace": 16958.4,
+          "dmatrix": 9866.6,
+          "blood": 4800.0
+        },
+        "ratios": {
+          "inplace": 3.5330000000000004,
+          "dmatrix": 2.0555416666666666
+        },
+        "dmatrix_setup_ns": 74208
+      }
+    },
+    "missing_only": {
+      "train_shape": [
+        51,
+        1
+      ],
+      "test_shape": [
+        13,
+        1
+      ],
+      "rounds": 5,
+      "params": {
+        "objective": "binary:logistic",
+        "max_depth": 3,
+        "learning_rate": 0.2,
+        "base_score": 0.5,
+        "max_bin": 256,
+        "reg_lambda": 1.0,
+        "min_child_weight": 1.0,
+        "reg_alpha": 0.0,
+        "gamma": 0.0,
+        "max_delta_step": 0.0
+      },
+      "first_ns": {
+        "fit_ref": 461458,
+        "fit_blood": 89792,
+        "predict_ref": 35500,
+        "predict_blood": 8000
+      },
+      "prediction_max_error": 0.0,
+      "json_ns": {
+        "save_ref": 157333,
+        "save_blood": 419958,
+        "import_blood": 387875,
+        "import_ref": 148000
+      },
+      "nodes": 15,
+      "splits": 5,
+      "max_leaf_error": 0.0,
+      "checked_rows": 33,
+      "trained_margin_error": 0.0,
+      "imported_margin_error": 0.0,
+      "exported_margin_error": 0.0,
+      "trained_prediction_error": 0.0,
+      "imported_prediction_error": 0.0,
+      "exported_prediction_error": 0.0,
+      "trained_leaf_error": 0.0,
+      "imported_leaf_error": 0.0,
+      "exported_leaf_error": 0.0,
+      "fit": {
+        "inner": 1,
+        "samples_ns": {
+          "upstream": [
+            256667.0,
+            246666.0,
+            237541.0,
+            243917.0,
+            238208.0,
+            246167.0,
+            239917.0,
+            244542.0,
+            238500.0
+          ],
+          "blood": [
+            46416.0,
+            33542.0,
+            40667.0,
+            32708.0,
+            40125.0,
+            34083.0,
+            39208.0,
+            32708.0,
+            39750.0
+          ]
+        },
+        "median_ns": {
+          "upstream": 243917.0,
+          "blood": 39208.0
+        },
+        "ratios": {
+          "upstream": 6.221102836155887
+        }
+      },
+      "one": {
+        "inner": 100,
+        "samples_ns": {
+          "inplace": [
+            16447.09,
+            16409.59,
+            16455.41,
+            16710.0,
+            16202.5,
+            16755.0,
+            16084.58,
+            15990.0,
+            15995.0
+          ],
+          "dmatrix": [
+            9312.92,
+            9616.25,
+            9212.5,
+            9220.0,
+            9090.0,
+            9156.66,
+            8977.5,
+            9511.67,
+            9292.08
+          ],
+          "blood": [
+            4420.84,
+            4355.83,
+            4542.92,
+            4488.33,
+            4335.0,
+            4400.0,
+            4410.0,
+            4348.75,
+            4316.67
+          ]
+        },
+        "median_ns": {
+          "inplace": 16409.59,
+          "dmatrix": 9220.0,
+          "blood": 4400.0
+        },
+        "ratios": {
+          "inplace": 3.729452272727273,
+          "dmatrix": 2.0954545454545452
+        },
+        "dmatrix_setup_ns": 27125
+      },
+      "batch": {
+        "inner": 5,
+        "samples_ns": {
+          "inplace": [
+            17266.8,
+            17025.0,
+            16650.0,
+            19358.2,
+            16758.4,
+            16433.4,
+            16541.8,
+            16716.6,
+            16500.0
+          ],
+          "dmatrix": [
+            9875.0,
+            10275.0,
+            17825.0,
+            9533.4,
+            9625.0,
+            9708.2,
+            9683.4,
+            9566.6,
+            9716.6
+          ],
+          "blood": [
+            5158.2,
+            4900.0,
+            4866.8,
+            4925.0,
+            4725.0,
+            4850.0,
+            5033.4,
+            4825.0,
+            4875.0
+          ]
+        },
+        "median_ns": {
+          "inplace": 16716.6,
+          "dmatrix": 9708.2,
+          "blood": 4875.0
+        },
+        "ratios": {
+          "inplace": 3.4290461538461536,
+          "dmatrix": 1.9914256410256412
+        },
+        "dmatrix_setup_ns": 78667
+      }
+    }
+  },
+  "cpu": "Apple M5 Max",
+  "process_import_ns": {
+    "xgboost": [
+      47333583,
+      49489792,
+      49665750
+    ],
+    "xgblood": [
+      44262083,
+      42349584,
+      42125833
+    ]
+  }
+}

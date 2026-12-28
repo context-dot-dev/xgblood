@@ -1,0 +1,83 @@
+{
+  "xgboost": "3.5.0",
+  "cases": {
+    "diabetes": {
+      "input_sha256": "061ac37e3022e0471442ba571776c455bcd75a12693ba778899229bae857b609",
+      "output_sha256": "0b9b5d1f47e38adee2147506b8f8d5ce4b8e0743ec2360bc38424b25186211e9",
+      "fit_ns": 10550037,
+      "first_predict_ns": 261830
+    },
+    "breast_cancer": {
+      "input_sha256": "3168f48602255fb7f9df51cf9254e075d696c5ca0dac03052a98f907d18482ea",
+      "output_sha256": "bd30a2111c79d415806dd5f87b83d4c28b525c2cf3f9c0e2e961fcd741c46ba8",
+      "fit_ns": 15807903,
+      "first_predict_ns": 301346
+    },
+    "iris": {
+      "input_sha256": "9396ead817a0739c467a503b7a1887a4be9c36181a0fdb9c9d735275cfe03f73",
+      "output_sha256": "c9d513e4d6cc067b9558411a1d25ac0f150bfc1d55e02a69d76d4e367cdf77f0",
+      "fit_ns": 2734935,
+      "first_predict_ns": 195354
+    },
+    "digits": {
+      "input_sha256": "9276ff9facd0a4c49e9548b49f6fe26c3d85a7ddda636bc5d722fe6db19d8ecf",
+      "output_sha256": "7c60f116e72051824c1343177a1149a85c8dc46aacc3e0933c2136d6be249dc6",
+      "fit_ns": 57919694,
+      "first_predict_ns": 791182
+    },
+    "discrete": {
+      "input_sha256": "c51ead11faa85637e3c1284551dca7e94b2e150da96bc0c246dd6dcc924be0bf",
+      "output_sha256": "534454a77cab85cb8e0eb6e17098890d891cdd515e8887b09fc18911fb21424b",
+      "fit_ns": 28456831,
+      "first_predict_ns": 703454
+    },
+    "missing": {
+      "input_sha256": "b7fccb9d41a41dcbadf801ea7d6212e32c6b49c2fed576d91ec3874d3190e98a",
+      "output_sha256": "ec360f4139b8e20cdf9d46d7afd16197f3106a6668e399dbafba890f551c7300",
+      "fit_ns": 135787652,
+      "first_predict_ns": 4080076
+    },
+    "weighted": {
+      "input_sha256": "d636e650000f4499dccb2c6784a836566aa57dd8c010373eb82ccf17b242d137",
+      "output_sha256": "9d3c0add7c287200c00689688eabb1e30881655c917a0b60567eaebe5df297ee",
+      "fit_ns": 6074747,
+      "first_predict_ns": 333146
+    },
+    "continuous": {
+      "input_sha256": "f18deea54148acc034ef9ea6a4715a01304a61484ce721a879224e411b4e6006",
+      "output_sha256": "30564370a1847f1843cf966d64755320a3364057afa5fd04c6329da4d903d235",
+      "fit_ns": 29510344,
+      "first_predict_ns": 678457
+    },
+    "wide": {
+      "input_sha256": "f566bf57db40d41e9fb87095dd9aaf5d2e1d3dd57cd1ea2f734d518e7f506700",
+      "output_sha256": "c293912bec31120cc898691e650cce383311ec3140e3a329a9d8a148c995d0ac",
+      "fit_ns": 262596773,
+      "first_predict_ns": 3161932
+    },
+    "large_continuous": {
+      "input_sha256": "736184ce512c9185d6b1479726a8049d0fc29918525384c3a77f0d478adcc12a",
+      "output_sha256": "fcdb5138f6c1ca0b27b5cb2c783dd6fd12ddb2c135fe84bf1c8e3f62a9e29239",
+      "fit_ns": 1102380009,
+      "first_predict_ns": 7632203
+    },
+    "ties": {
+      "input_sha256": "2ca46b33bfea46ea54db4a29e597ac163dd3668687d8bb138b84335b48febad3",
+      "output_sha256": "97ceec38ae2e575b33ae1722a35346b57baaa1d28a7d61031833477ddd894d95",
+      "fit_ns": 1294404,
+      "first_predict_ns": 203198
+    },
+    "constant": {
+      "input_sha256": "8a628c88b7f69827d6f44a359c045558ab1b86c8ec1c1dd881aac79e81a756c5",
+      "output_sha256": "b28937c1f962c01773fee476bc585a14e2196d663f29506bcac7aaa2f757e6f4",
+      "fit_ns": 594966,
+      "first_predict_ns": 110351
+    },
+    "missing_only": {
+      "input_sha256": "837e48b8c9c875b06fcb7af3097335984d6775003b24ca50cae2b52007606294",
+      "output_sha256": "97ceec38ae2e575b33ae1722a35346b57baaa1d28a7d61031833477ddd894d95",
+      "fit_ns": 650513,
+      "first_predict_ns": 108588
+    }
+  }
+}

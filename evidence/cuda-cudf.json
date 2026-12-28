@@ -1,0 +1,248 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "library": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+  "pytest": [
+    "tests/python-gpu/test_from_cudf.py",
+    "tests/python-gpu/test_gpu_ordinal.py",
+    "--timeout=150",
+    "-vv",
+    "--hypothesis-seed=2026"
+  ],
+  "returncode": 0,
+  "counts": {
+    "xpassed": 0,
+    "xfailed": 0,
+    "passed": 31,
+    "skipped": 0,
+    "failed": 0,
+    "error": 0
+  },
+  "cases": {
+    "xpassed": [],
+    "xfailed": [],
+    "passed": [
+      "python-gpu/test_from_cudf.py::test_type_check",
+      "python-gpu/test_from_cudf.py::TestFromColumnar::test_simple_dmatrix_from_cudf",
+      "python-gpu/test_from_cudf.py::TestFromColumnar::test_device_dmatrix_from_cudf",
+      "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_training_simple_dmatrix",
+      "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_training_device_dmatrix",
+      "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_metainfo_simple_dmatrix",
+      "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_metainfo_device_dmatrix",
+      "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_categorical",
+      "python-gpu/test_from_cudf.py::test_cudf_training_with_sklearn",
+      "python-gpu/test_from_cudf.py::test_from_cudf_iter[True]",
+      "python-gpu/test_from_cudf.py::test_from_cudf_iter[False]",
+      "python-gpu/test_from_cudf.py::test_invalid_meta",
+      "python-gpu/test_gpu_ordinal.py::test_cat_container",
+      "python-gpu/test_gpu_ordinal.py::test_cat_container_mixed",
+      "python-gpu/test_gpu_ordinal.py::test_cat_container_iter",
+      "python-gpu/test_gpu_ordinal.py::test_cat_predict",
+      "python-gpu/test_gpu_ordinal.py::test_cat_invalid",
+      "python-gpu/test_gpu_ordinal.py::test_cat_oov_in_range",
+      "python-gpu/test_gpu_ordinal.py::test_cat_thread_safety",
+      "python-gpu/test_gpu_ordinal.py::test_cat_shap",
+      "python-gpu/test_gpu_ordinal.py::test_cat_leaf",
+      "python-gpu/test_gpu_ordinal.py::test_mixed_devices",
+      "python-gpu/test_gpu_ordinal.py::test_mixed_devices_types[DMatrix]",
+      "python-gpu/test_gpu_ordinal.py::test_mixed_devices_types[QuantileDMatrix]",
+      "python-gpu/test_gpu_ordinal.py::test_specified_cat",
+      "python-gpu/test_gpu_ordinal.py::test_validation",
+      "python-gpu/test_gpu_ordinal.py::test_recode_dmatrix",
+      "python-gpu/test_gpu_ordinal.py::test_training_continuation",
+      "python-gpu/test_gpu_ordinal.py::test_update",
+      "python-gpu/test_gpu_ordinal.py::test_recode_dmatrix_predict[16]",
+      "python-gpu/test_gpu_ordinal.py::test_recode_dmatrix_predict[4096]"
+    ],
+    "skipped": [],
+    "failed": [],
+    "error": []
+  },
+  "launches_prediction_histogram_explanation_reduction": {
+    "python-gpu/test_from_cudf.py::test_type_check": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::TestFromColumnar::test_simple_dmatrix_from_cudf": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::TestFromColumnar::test_device_dmatrix_from_cudf": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_training_simple_dmatrix": [
+      20,
+      330,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_training_device_dmatrix": [
+      20,
+      330,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_metainfo_simple_dmatrix": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_metainfo_device_dmatrix": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::TestFromColumnar::test_cudf_categorical": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::test_cudf_training_with_sklearn": [
+      202,
+      724,
+      0,
+      0
+    ],
+    "python-gpu/test_from_cudf.py::test_from_cudf_iter[True]": [
+      200,
+      5136,
+      0,
+      376
+    ],
+    "python-gpu/test_from_cudf.py::test_from_cudf_iter[False]": [
+      2,
+      3290,
+      0,
+      266
+    ],
+    "python-gpu/test_from_cudf.py::test_invalid_meta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_container": [
+      0,
+      24,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_container_mixed": [
+      0,
+      736,
+      0,
+      24
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_container_iter": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_predict": [
+      24,
+      48,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_invalid": [
+      9,
+      36,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_oov_in_range": [
+      0,
+      20,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_thread_safety": [
+      137,
+      320,
+      0,
+      25
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_shap": [
+      12,
+      48,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_cat_leaf": [
+      5,
+      12,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_mixed_devices": [
+      22,
+      480,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_mixed_devices_types[DMatrix]": [
+      6,
+      12,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_mixed_devices_types[QuantileDMatrix]": [
+      6,
+      12,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_specified_cat": [
+      37,
+      361,
+      0,
+      10
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_validation": [
+      29,
+      215,
+      0,
+      10
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_recode_dmatrix": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_training_continuation": [
+      88,
+      760,
+      0,
+      32
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_update": [
+      6,
+      95,
+      0,
+      4
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_recode_dmatrix_predict[16]": [
+      11,
+      95,
+      0,
+      4
+    ],
+    "python-gpu/test_gpu_ordinal.py::test_recode_dmatrix_predict[4096]": [
+      11,
+      104,
+      0,
+      0
+    ]
+  }
+}

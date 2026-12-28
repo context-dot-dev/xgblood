@@ -1,0 +1,66 @@
+namespace xgblood
+
+// Each SYCL work item owns a fixed-capacity slice of the cut buffer. After
+// compaction the row kernels only read the packed cuts and column offsets.
+@export("xgn_sycl_cuts")
+pub fn sycl_cuts(x: [f32], cols: u64, col: u64, limit: u64, weights: [f32], mut out: [f32]) -> u64 {
+    if col >= cols || limit < 2 || x.len() % cols != 0 ||
+        (weights.len() != 0 && weights.len() != x.len() / cols) { return 0 }
+    let ranks = sketch(x, col, cols, weights, limit)
+    let cuts: Vec<f32> = []
+    append_cuts(mut cuts, ranks, limit)
+    if cuts.len() > out.len() { return 0 }
+    for i in 0..cuts.len() { out[i] = cuts[i] }
+    cuts.len()
+}
+
+@export("xgn_sycl_pack")
+pub fn sycl_pack(mut cuts: [f32], mut offsets: [u64]) -> u64 {
+    if offsets.len() < 2 { return 0 }
+    let cols = offsets.len() - 1
+    let stride = cuts.len() / cols
+    let end: u64 = 0
+    offsets[0] = 0
+    for col in 0..cols {
+        let n = offsets[col + 1]
+        if n == 0 || n > stride { return 0 }
+        for i in 0..n { cuts[end + i] = cuts[col * stride + i] }
+        end += n
+        offsets[col + 1] = end
+    }
+    end
+}
+
+@export("xgn_sycl_bins")
+pub fn sycl_bins(x: [f32], cuts: [f32], offsets: [u64], mut bins: [u32], mut bytes: [u8]) -> u32 {
+    if offsets.len() < 2 || bins.len() != x.len() || bytes.len() != x.len() { return 0 }
+    let cols = offsets.len() - 1
+    if x.len() % cols != 0 || offsets[cols] != cuts.len() { return 0 }
+    let stride = offsets[1]
+    let dense = stride <= 256
+    let row: u64 = 0
+    while row < x.len() {
+        for col in 0..cols {
+            let i = row + col
+            let value = x[i]
+            if std.f32.is_nan(value) {
+                dense = false
+                bins[i] = cuts.len().to_u32()
+                continue
+            }
+            let lo = offsets[col]
+            let hi = offsets[col + 1]
+            if lo >= hi || hi > cuts.len() { return 0 }
+            if hi - lo != stride { dense = false }
+            hi -= 1
+            while lo < hi {
+                let mid = (lo + hi) / 2
+                if value < cuts[mid] { hi = mid } else { lo = mid + 1 }
+            }
+            bins[i] = lo.to_u32()
+            if dense { bytes[i] = (lo - offsets[col]).to_u8() }
+        }
+        row += cols
+    }
+    if dense { 2 } else { 1 }
+}

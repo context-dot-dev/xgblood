@@ -1,0 +1,66 @@
+{
+  "xgboost": "3.5.0",
+  "cases": {
+    "constant": {
+      "approx_error": 0.0,
+      "interaction_error": 0.0,
+      "shape": [
+        65,
+        6
+      ],
+      "max_error": 0.0,
+      "max_margin_error": 0.0
+    },
+    "repeated_feature": {
+      "approx_error": 1.1920928955078125e-07,
+      "interaction_error": 2.384185791015625e-07,
+      "shape": [
+        89,
+        2
+      ],
+      "max_error": 1.1920928955078125e-07,
+      "max_margin_error": 5.960464477539063e-08
+    },
+    "weighted_missing": {
+      "approx_error": 4.76837158203125e-07,
+      "interaction_error": 8.419156074523926e-07,
+      "shape": [
+        89,
+        6
+      ],
+      "max_error": 7.152557373046875e-07,
+      "max_margin_error": 7.152557373046875e-07
+    },
+    "multiclass": {
+      "approx_error": 1.1920928955078125e-07,
+      "interaction_error": 4.153698682785034e-07,
+      "shape": [
+        89,
+        3,
+        6
+      ],
+      "max_error": 2.384185791015625e-07,
+      "max_margin_error": 2.384185791015625e-07
+    },
+    "categorical": {
+      "approx_error": 2.9802322387695312e-08,
+      "interaction_error": 8.940696716308594e-08,
+      "shape": [
+        82,
+        6
+      ],
+      "max_error": 8.940696716308594e-08,
+      "max_margin_error": 5.960464477539063e-08
+    },
+    "blood_trained": {
+      "approx_error": 5.960464477539063e-08,
+      "interaction_error": 2.980232238769531e-07,
+      "shape": [
+        89,
+        6
+      ],
+      "max_error": 1.1920928955078125e-07,
+      "max_margin_error": 2.384185791015625e-07
+    }
+  }
+}

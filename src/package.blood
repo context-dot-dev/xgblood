@@ -1,0 +1,5 @@
+Package {
+    name: "xgblood"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["expf", "xgb_logit", "xgb_base", "xgb_train", "xgb_predict", "xgb_shap", "xgb_explain", "xgb_boost", "xgb_cuts", "xgb_metric", "xgb_linear_step", "xgb_linear_predict", "xgb_survival", "xgb_rank", "xgb_dropout", "xgb_vector_step", "xgb_vector_predict", "xgb_update"] }
+}

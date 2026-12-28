@@ -1,0 +1,135 @@
+namespace xgblood
+
+priv fn linear_scores(x: [f32], base: [f32], initial: [f32], coef: [f32], contrib: bool, mut out: [f32]) -> bool {
+    let groups = base.len()
+    if groups == 0 || coef.len() % groups != 0 || coef.len() <= groups { return false }
+    let cols = coef.len() / groups - 1
+    let rows = x.len() / cols
+    let stride: u64 = if contrib { cols + 1 } else { 1 }
+    if x.len() != rows * cols || out.len() != rows * groups * stride { return false }
+    if initial.len() != 0 && initial.len() != rows * groups { return false }
+    for r in 0..rows {
+        for k in 0..groups {
+            let pos = r * groups + k
+            // GBLinear uses one intercept across groups unless explicit margins are supplied.
+            let total = coef[cols * groups + k] + (if initial.len() == 0 { base[0] } else { initial[pos] })
+            if contrib { out[pos * stride + cols] = total }
+            for f in 0..cols {
+                let value = x[r * cols + f]
+                let term: f32 = if std.f32.is_nan(value) { 0.0 } else { value * coef[f * groups + k] }
+                if contrib { out[pos * stride + f] = term }
+                else { total += term }
+            }
+            if !contrib { out[pos] = total }
+        }
+    }
+    true
+}
+
+@export("xgb_linear_predict")
+pub fn linear_predict(x: [f32], base: [f32], initial: [f32], coef: [f32], link: u32, mode: u32, mut out: [f32]) -> i32 needs { Math } {
+    if mode > 2 || link > 6 || !linear_scores(x, base, initial, coef, mode == 2, mut out) { return 0 }
+    if mode == 0 { transform(mut out, base.len(), link) }
+    1
+}
+
+priv fn coordinate_delta(x: [f32], cols: u64, f: u64, stats: [Pair], w: f32, l1: f64, l2: f64) -> f64 {
+    let g: f64 = 0.0
+    let h: f64 = 0.0
+    for r in 0..stats.len() {
+        let v = x[r * cols + f]
+        if std.f32.is_nan(v) || stats[r].h < 0.0 { continue }
+        g += (stats[r].g.to_f32() * v).to_f64()
+        h += (stats[r].h.to_f32() * v * v).to_f64()
+    }
+    if h < 1.0e-5 { return 0.0 }
+    soft(h * w.to_f64() - g, l1) / (h + l2) - w.to_f64()
+}
+
+@derive(Copy)
+priv struct Coordinate {
+    feature: u64
+    change: f32
+}
+
+@export("xgb_linear_step")
+pub fn linear_step(x: [f32], y: [f32], weights: [f32], initial: [f32], mut base: [f32], mut coef: [f32],
+                   p: Params, automatic: u32, order: [u32], selector: u32, top: u64) -> i32 needs { Math } {
+    let groups = base.len()
+    let cols = order.len()
+    if cols == 0 || groups == 0 || coef.len() != (cols + 1) * groups || p.objective > 10 { return 0 }
+    let rows = x.len() / cols
+    if weights.len() != 0 && weights.len() != rows { return 0 }
+    if p.objective == 2 && groups < 2 { return 0 }
+    if y.len() != (if independent_targets(p) { rows * groups } else { rows }) { return 0 }
+    if rows == 0 { return 1 }
+    if automatic != 0 && !auto_base(y, weights, p, y[0..0], mut base) { return 0 }
+    let margins = Vec.filled<f32>(rows * groups, 0.0)
+    if !linear_scores(x, base, initial, coef, false, mut margins) { return 0 }
+    let pairs = Vec.filled<Pair>(rows * groups, Pair {})
+    gradients(margins, y, weights, groups, p, y[0..0], mut pairs)
+    let total: f64 = if weights.len() == 0 { rows.to_f64() } else { 0.0 }
+    for v in weights { total += v.to_f64() }
+    linear_update(x, mut coef, p, order, selector, top, mut pairs, total)
+}
+
+priv fn linear_update(x: [f32], mut coef: [f32], p: Params, order: [u32], selector: u32, top: u64,
+                      mut pairs: [Pair], total: f64) -> i32 {
+    let cols = order.len()
+    let rows = x.len() / cols
+    let groups = coef.len() / (cols + 1)
+    let l1 = (p.alpha.to_f64() * total).to_f32().to_f64()
+    let l2 = (p.lambda.to_f64() * total).to_f32().to_f64()
+    for k in 0..groups {
+        let start = k * rows
+        let g: f64 = 0.0
+        let h: f64 = 0.0
+        for i in start..start + rows {
+            g += pairs[i].g
+            h += pairs[i].h
+        }
+        if h <= 0.0 { continue }
+        let bias = (-p.eta.to_f64() * g / h).to_f32()
+        coef[cols * groups + k] += bias
+        for i in start..start + rows {
+            pairs[i].g = (pairs[i].g.to_f32() + pairs[i].h.to_f32() * bias).to_f64()
+        }
+        let ranked = Vec.with_capacity<Coordinate>(cols)
+        if selector == 2 {
+            for f in 0..cols {
+                let delta = coordinate_delta(x, cols, f, pairs[start..start + rows], coef[f * groups + k], l1, l2)
+                ranked.push(Coordinate { feature: f, change: delta.abs().to_f32() })
+            }
+            ranked.sort_unstable_by { a, b => b.change.cmp(a.change) }
+        }
+        let limit = if selector > 0 && top > 0 { std.num.min(top, cols) } else { cols }
+        for j in 0..limit {
+            let f = order[j].to_u64()
+            if selector == 1 {
+                if j + 1 == cols { break }
+                let best: f32 = 0.0
+                f = 0
+                for candidate in 0..cols {
+                    let change = coordinate_delta(x, cols, candidate, pairs[start..start + rows],
+                                                  coef[candidate * groups + k], l1, l2).abs().to_f32()
+                    if change > best {
+                        best = change
+                        f = candidate
+                    }
+                }
+            } else if selector == 2 { f = ranked[j].feature }
+            if f >= cols { return 0 }
+            let index = f * groups + k
+            let dw = (p.eta.to_f64() * coordinate_delta(x, cols, f, pairs[start..start + rows], coef[index], l1, l2)).to_f32()
+            if dw == 0.0 { continue }
+            coef[index] += dw
+            for r in 0..rows {
+                let v = x[r * cols + f]
+                if std.f32.is_nan(v) { continue }
+                let i = start + r
+                pairs[i].g = (pairs[i].g.to_f32() + pairs[i].h.to_f32() * v * dw).to_f64()
+            }
+        }
+    }
+    1
+}

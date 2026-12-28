@@ -1,0 +1,50 @@
+XGBoost CPU hist algorithm split gain missing values reference implementation site:github.com/dmlc/xgboost
+XGBoost scalable tree boosting sparsity weighted quantile sketch Chen Guestrin
+LightGBM histogram subtraction memory bandwidth training speed optimization blog
+FastBDT cache friendly training boosting performance paper
+QuickScorer efficient tree ensemble inference bitvector paper
+RapidScorer tree ensemble bitvector SIMD ranking
+Treelite branch annotation prediction optimization benchmarks blog
+lleaves LLVM gradient boosted decision trees blog performance cache
+Yggdrasil decision forests fast inference engines quickscorer blog
+CatBoost oblivious tree SIMD inference CPU optimization engineering blog
+XGBoost histogram cut quantile sketch max_bin duplicate values source
+gradient boosting histogram cache line conflict optimizing CPU AVX512 blog
+XGBoost sparsity missing default direction split ties evaluate_splits
+XGBoost multiclass softprob hessian upper bound implementation
+XGBoost base_score intercept estimation logistic regression boost_from_average
+XGBoost reg_alpha reg_lambda gamma min_child_weight max_delta_step implementation
+XGBoost categorical partition onehot optimal splitting source code
+XGBoost external memory hist training cache design developer blog
+XGBoost distributed histogram allreduce federated training paper
+GPU XGBoost ELLPACK gradient histogram optimization blog
+ThunderGBM GPU acceleration boosted trees paper
+FPGA GBDT training acceleration histogram architecture
+gradient boosted decision tree quantization inference integer CPU paper
+SIMD vectorization decision trees gather traversal packet inference blog
+Apple silicon ARM NEON decision tree ensemble inference cache performance
+XGBoost JSON model schema tree arrays default_left version base_score
+XGBoost Python inplace_predict DMatrix prediction cache performance overhead
+XGBoost prediction single row latency C API performance issue blog
+TreeSHAP exact algorithm path dependent repeated features paper
+fast TreeSHAP v2 precomputation tree explanation paper
+XGBoost DART dropout normalization skip_drop paper
+XGBoost gblinear coordinate descent feature selector documentation
+XGBoost learning to rank LambdaMART NDCG pair construction
+XGBoost AFT survival loss gradients numerical stability implementation
+XGBoost quantile regression leaf update pinball loss implementation
+XGBoost monotonic constraints bounds tree split implementation
+XGBoost feature interaction constraints training implementation
+XGBoost random seed column subsampling deterministic CPU training issue
+XGBoost multi output vector leaf reduced gradient histogram training
+GBDT training histogram CPU speedups SIMD feature grouping memory prefetch white paper
+tree ensemble compact memory layout forest packing cache paper
+decision tree inference optimization branchless C++ benchmarks blog
+tree ensemble conversion matrix multiplication Hummingbird inference benchmark
+sparse features exclusive feature bundling LightGBM GOSS training paper
+histogram gradient boosting training scikit learn implementation blog
+XGBoost CPU histogram performance Intel optimizations oneDAL blog
+XGBoost approximate sketch pruning weighted quantiles implementation
+XGBoost logistic gradient hessian scale_pos_weight objective code
+XGBoost model equivalence benchmarking reproducible performance pitfalls blog
+fast gradient boosting decision trees inference compiled code old blog latency optimization

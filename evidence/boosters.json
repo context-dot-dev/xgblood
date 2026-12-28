@@ -1,0 +1,180 @@
+{
+  "absolute_max_error": {
+    "blood_loads_both": {
+      "linear-absoluteerror": {
+        "contribution": 1.4901161193847656e-08,
+        "margin": 2.384185791015625e-07,
+        "prediction": 2.384185791015625e-07
+      },
+      "linear-logistic": {
+        "contribution": 2.384185791015625e-07,
+        "margin": 4.76837158203125e-07,
+        "prediction": 1.7881393432617188e-07
+      },
+      "linear-softprob": {
+        "contribution": 2.9802322387695312e-08,
+        "margin": 2.384185791015625e-07,
+        "prediction": 5.960464477539063e-08
+      },
+      "linear-squarederror": {
+        "contribution": 1.4901161193847656e-08,
+        "margin": 2.384185791015625e-07,
+        "prediction": 2.384185791015625e-07
+      },
+      "vector-absolute": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-expectile": {
+        "leaf": 0.0,
+        "margin": 2.384185791015625e-07,
+        "prediction": 2.384185791015625e-07
+      },
+      "vector-forest": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-lossguide": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-mixed": {
+        "leaf": 0.0,
+        "margin": 1.7881393432617188e-07,
+        "prediction": 1.1920928955078125e-07
+      },
+      "vector-normal": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-projection": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-quantile": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-softprob": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-squared": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      }
+    },
+    "upstream_loads_blood": {
+      "linear-absoluteerror": {
+        "contribution": 1.4901161193847656e-08,
+        "margin": 1.1920928955078125e-07,
+        "prediction": 1.1920928955078125e-07
+      },
+      "linear-logistic": {
+        "contribution": 2.384185791015625e-07,
+        "margin": 3.5762786865234375e-07,
+        "prediction": 1.1920928955078125e-07
+      },
+      "linear-softprob": {
+        "contribution": 2.9802322387695312e-08,
+        "margin": 1.1920928955078125e-07,
+        "prediction": 5.960464477539063e-08
+      },
+      "linear-squarederror": {
+        "contribution": 1.4901161193847656e-08,
+        "margin": 1.1920928955078125e-07,
+        "prediction": 1.1920928955078125e-07
+      },
+      "vector-absolute": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-expectile": {
+        "leaf": 0.0,
+        "margin": 2.384185791015625e-07,
+        "prediction": 2.384185791015625e-07
+      },
+      "vector-forest": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-lossguide": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-mixed": {
+        "leaf": 0.0,
+        "margin": 1.7881393432617188e-07,
+        "prediction": 1.1920928955078125e-07
+      },
+      "vector-normal": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-projection": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-quantile": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-softprob": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      },
+      "vector-squared": {
+        "leaf": 0.0,
+        "margin": 0.0,
+        "prediction": 0.0
+      }
+    }
+  },
+  "formats": [
+    "json",
+    "ubj"
+  ],
+  "reference": "XGBoost 3.5.0 CPU, 1 thread",
+  "rejected_without_changing_predictions": {
+    "linear-squarederror": [
+      "nested base",
+      "dictionary overflow",
+      "target count",
+      "feature count",
+      "class count",
+      "nested coefficients",
+      "negative rounds"
+    ],
+    "vector-squared": [
+      "nested base",
+      "dictionary overflow",
+      "target count",
+      "feature count",
+      "class count",
+      "fractional index",
+      "excess components",
+      "tree count",
+      "invalid groups",
+      "dropout width"
+    ]
+  },
+  "workloads": {
+    "linear": "500 x 12, 16 rounds, 12% missing, weighted",
+    "vector": "143 x 8, 6 rounds, 13% missing, weighted"
+  }
+}

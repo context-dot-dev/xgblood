@@ -1,0 +1,74 @@
+{
+  "rank:pairwise_uniform": {
+    "nodes": 97,
+    "splits": 45,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "rank:pairwise_weighted": {
+    "nodes": 97,
+    "splits": 45,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "rank:ndcg_uniform": {
+    "nodes": 101,
+    "splits": 47,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "rank:ndcg_weighted": {
+    "nodes": 95,
+    "splits": 44,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "rank:map_uniform": {
+    "nodes": 93,
+    "splits": 43,
+    "max_leaf_error": 1.1641532182693481e-10,
+    "error": 9.313225746154785e-10
+  },
+  "rank:map_weighted": {
+    "nodes": 93,
+    "splits": 43,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "survival:cox_uniform": {
+    "nodes": 93,
+    "splits": 43,
+    "max_leaf_error": 1.862645149230957e-09,
+    "error": 0.0
+  },
+  "survival:cox_weighted": {
+    "nodes": 97,
+    "splits": 45,
+    "max_leaf_error": 7.450580596923828e-09,
+    "error": 0.0
+  },
+  "survival:aft_uniform": {
+    "nodes": 83,
+    "splits": 38,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "survival:aft_weighted": {
+    "nodes": 99,
+    "splits": 46,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "reg:normal_uniform": {
+    "nodes": 194,
+    "splits": 90,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  },
+  "reg:normal_weighted": {
+    "nodes": 186,
+    "splits": 86,
+    "max_leaf_error": 0.0,
+    "error": 0.0
+  }
+}

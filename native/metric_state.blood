@@ -1,0 +1,148 @@
+namespace xgblood
+
+// AUC needs the accessible area per output on each worker. Normalizing
+// before reduction would give an empty worker the weight of a full partition.
+priv fn curve_state(pred: [f32], labels: [f32], weights: [f32], rows: u64,
+                    width: u64, pr: bool, mut state: [f64]) -> bool {
+    if state.len() != 3 * width || pred.len() != rows * width ||
+        (labels.len() != rows && labels.len() != pred.len()) { return false }
+    let multiclass = width > 1 && labels.len() == rows
+    let points = Vec.with_capacity<Scored>(rows)
+    for k in 0..width {
+        points.clear()
+        let positives: f64 = 0.0
+        let negatives: f64 = 0.0
+        for row in 0..rows {
+            let i = row * width + k
+            let label: f32 = if multiclass { if labels[row] == k.to_f32() { 1.0 } else { 0.0 } } else { labels[i] }
+            let weight: f64 = if weights.is_empty() { 1.0 } else { weights[row].to_f64() }
+            positives += weight * label.to_f64()
+            negatives += weight * (1.0 - label.to_f64())
+            points.push(Scored { score: pred[i], label, weight })
+        }
+        points.sort_by { a, b => b.score.cmp(a.score) }
+        let area = if pr { 1.0 } else { positives * negatives }
+        let value = curve(points, pr).0
+        state[3 * k] = if area == 0.0 { 0.0 } else { value * area }
+        state[3 * k + 1] = area
+        state[3 * k + 2] = if multiclass && !pr { positives } else { 1.0 }
+    }
+    true
+}
+
+@export("xgn_metric_state")
+pub fn metric_state(pred: [f32], labels: [f32], weights: [f32], groups: [u32], args: [f32],
+                    rows: u64, targets: u64, kind: u32, mut state: [f64]) -> bool {
+    if state.len() < 2 || args.is_empty() || kind > 24 { return false }
+    for v in mut state { v = 0.0 }
+    if rows == 0 {
+        return labels.is_empty() && weights.is_empty() && (pred.is_empty() || kind == 16 || kind == 17)
+    }
+    if pred.is_empty() || pred.len() % rows != 0 || labels.len() != rows * targets { return false }
+    let width = pred.len() / rows
+    if !groups.is_empty() {
+        if kind < 16 || kind > 20 || groups.len() < 2 || width != 1 || targets != 1 ||
+            groups[0] != 0 || groups[groups.len() - 1].to_u64() != rows ||
+            (!weights.is_empty() && weights.len() + 1 != groups.len()) { return false }
+        let points: Vec<Scored> = []
+        for g in 0..groups.len() - 1 {
+            let start = groups[g].to_u64()
+            let end = groups[g + 1].to_u64()
+            if start >= end || end > rows { return false }
+            let w: f64 = if weights.is_empty() { 1.0 } else { weights[g].to_f64() }
+            points.clear()
+            for i in start..end {
+                if kind == 17 && (labels[i] < 0.0 || labels[i] > 1.0) { return false }
+                points.push(Scored { score: pred[i], label: labels[i], weight: 1.0 })
+            }
+            let value = ranked(mut points, kind, args)
+            if !std.f64.is_nan(value) {
+                let scale: f64 = if kind < 18 { 1.0 } else { w }
+                state[0] += scale * value
+                state[1] += scale
+            }
+        }
+        return true
+    }
+    if !weights.is_empty() && weights.len() != rows { return false }
+    if kind == 16 || kind == 17 {
+        return curve_state(pred, labels, weights, rows, width, kind == 17, mut state)
+    }
+    if kind >= 18 && kind <= 20 { return false }
+    if kind == 21 || kind == 22 {
+        if targets != 1 || width != 1 { return false }
+        state[0] = sample_stat(pred, labels, weights, kind, args[0])
+        state[1] = 1.0
+        return true
+    }
+    let levels = kind == 13 || kind == 14
+    if kind == 6 || kind == 7 {
+        if targets != 1 { return false }
+    } else if kind >= 23 {
+        if targets != 2 || width != 1 || args.len() != 2 { return false }
+    } else if kind == 15 {
+        if targets != 1 || width != 2 { return false }
+    } else if levels {
+        if targets == 0 || targets * args.len() != width { return false }
+    } else if width != targets || (kind == 12 && args[0] <= 0.0) { return false }
+    for row in 0..rows {
+        let w: f64 = if weights.is_empty() { 1.0 } else { weights[row].to_f64() }
+        if w == 0.0 { continue }
+        let start = row * width
+        if kind == 6 || kind == 7 {
+            let label = labels[row]
+            if label < 0.0 || label >= width.to_f32() || !std.f32.is_finite(label) { return false }
+            if kind == 6 {
+                let best: u64 = 0
+                for j in 1..width {
+                    if pred[start + j] > pred[start + best] { best = j }
+                }
+                if best != label.to_u64() { state[0] += w }
+            } else {
+                state[0] -= w * std.f64.ln(std.f64.max(pred[start + label.to_u64()].to_f64(), 1.0e-16))
+            }
+            state[1] += w
+        } else if kind >= 23 {
+            state[0] += w * interval_loss(labels[row].to_f64(), labels[row + rows].to_f64(),
+                                          pred[row].to_f64(), args, kind == 24)
+            state[1] += w
+        } else if kind == 15 {
+            let d = labels[row].to_f64() - pred[start].to_f64()
+            let variance = pred[start + 1].to_f64()
+            let z = if d == 0.0 { 0.0 } else { std.f64.exp(2.0 * std.f64.ln(d.abs()) - variance) }
+            state[0] += w * 0.5 * (1.8378770664093453 + variance + z)
+            state[1] += w
+        } else {
+            for j in 0..width {
+                let y = labels[row * targets + j % targets]
+                let p = pred[start + j]
+                let arg = if levels { args[j / targets] } else { args[0] }
+                let loss = if (kind == 10 || kind == 11) && std.f32.is_infinite(p) { p } else { loss_item(y, p, kind, arg) }
+                state[0] += w * loss.to_f64()
+                state[1] += w
+            }
+        }
+    }
+    true
+}
+
+@export("xgn_metric_value")
+pub fn metric_value(state: [f64], kind: u32, empty_zero: bool) -> f64 {
+    if state.len() < 2 { return std.f64.NAN }
+    if state.len() % 3 == 0 {
+        let sum: f64 = 0.0
+        let weight: f64 = 0.0
+        for k in 0..state.len() / 3 {
+            if state[3 * k + 1] <= 0.0 { return std.f64.NAN }
+            sum += state[3 * k] / state[3 * k + 1] * state[3 * k + 2]
+            weight += state[3 * k + 2]
+        }
+        return sum / weight
+    }
+    if state[1] == 0.0 {
+        if kind == 16 || kind == 17 { return std.f64.NAN }
+        if kind >= 18 && kind <= 19 && !empty_zero { return 1.0 }
+    }
+    let score = if state[1] == 0.0 { state[0] } else { state[0] / state[1] }
+    if kind == 0 || kind == 2 { std.f64.sqrt(score) } else { score }
+}

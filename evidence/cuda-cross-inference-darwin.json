@@ -1,0 +1,17 @@
+{
+  "artifact_sha256": {
+    "interop-gpu.pkl": "54c6a27888b426b7518025ea385640ed26193b45cf83ff07d22d7284931d334a",
+    "interop-gpu.ubj": "dd7986624fa224274a712a02c3adefb289b9025ebaacd9ea7ace120c6ef084ff"
+  },
+  "commit": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "cuda_enabled": false,
+  "engine": "Blood native",
+  "library_sha256": "0a765d595997d3c2d2ef35f1abd3bfcc53f7f656962008ee52608cd18b973cbf",
+  "machine": "arm64",
+  "phase": "inference",
+  "platform": "darwin",
+  "python": "3.12.14",
+  "returncode": 0,
+  "source_sha256": "0d92c11a1dd35b3beffcbc584523a6c65fdd2813fff49421014035a5eeafc81b",
+  "test": "tests/cross-platform/test_cross_platform_model.py"
+}

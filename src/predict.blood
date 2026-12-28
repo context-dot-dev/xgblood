@@ -1,0 +1,260 @@
+namespace xgblood
+
+priv fn transform(mut scores: [f32], width: u64, objective: u32) needs { Math } {
+    if objective == 2 {
+        let row: u64 = 0
+        while row < scores.len() {
+            let peak = scores[row]
+            for i in 1..width {
+                peak = std.f32.max(peak, scores[row + i])
+            }
+            let total: f64 = 0.0
+            for i in 0..width {
+                let value = cpu_exp(scores[row + i] - peak)
+                total += value.to_f64()
+                scores[row + i] = value
+            }
+            for i in 0..width {
+                scores[row + i] /= total.to_f32()
+            }
+            row += width
+        }
+    } else if objective == 1 {
+        for score in mut scores {
+            score = 1.0 / (1.0 + cpu_exp(std.f32.min(-score, 88.7)))
+        }
+    } else if objective == 3 {
+        for score in mut scores { score = cpu_exp(score) }
+    } else if objective == 4 {
+        for score in mut scores { score = if score > 0.0 { 1.0 } else { 0.0 } }
+    } else if objective == 5 {
+        for score in mut scores { score = std.f32.clamp(std.f32.expm1(score), -0.99999994, std.f32.MAX) }
+    } else if objective == 7 && width > 1 {
+        for row in 0..(scores.len() / width) {
+            let offset = row * width
+            for j in 1..width {
+                let value = scores[offset + j]
+                let k = offset + j
+                while k > offset && scores[k - 1] > value {
+                    scores[k] = scores[k - 1]
+                    k -= 1
+                }
+                scores[k] = value
+            }
+        }
+    } else if objective == 6 {
+        let row: u64 = 0
+        while row < scores.len() {
+            let prediction = scores[row]
+            for i in 1..width {
+                let x = scores[row + i]
+                let gap = std.f32.max(x, 0.0) + std.f32.log1p(cpu_exp(-x.abs()))
+                prediction += 1.0e-6 + gap
+                scores[row + i] = prediction
+            }
+            row += width
+        }
+    }
+}
+
+@derive(Copy)
+priv struct Step {
+    feature: u32 = 0
+    left: u32 = 0
+    right: u32 = 0
+    missing: u32 = 0
+    threshold: f32 = 0.0
+}
+
+@derive(Copy)
+priv struct HeapNode {
+    feature: u32 = 0
+    value: f32 = 0.0
+}
+
+@inline(always)
+priv fn batch_lanes() -> u64 {
+    if std.os.host_cpu() is std.os.CpuArch.Aarch64 { 16 } else { 8 }
+}
+
+@inline(always)
+@overflow(wrap)
+priv fn heap_child(x: [f32], offset: u64, heap: [HeapNode], pos: u64) -> u64 {
+    let e = heap[pos]
+    let v = x[offset + e.feature.to_u64()]
+    pos * 2 + (if v < e.value { 1 } else { 2 })
+}
+
+@inline(always)
+@overflow(wrap)
+priv fn heap_layer(x: [f32], row: u64, cols: u64, heap: [HeapNode], mut pos: [u64; 16]) {
+    for lane in 0..batch_lanes() {
+        pos[lane] = heap_child(x, (row + lane) * cols, heap, pos[lane])
+    }
+}
+
+@overflow(wrap)
+priv fn heap_batch(x: [f32], cols: u64, steps: [Step], depth: u64, group: u64, width: u64, first: u64, rows: u64, mut out: [f32]) {
+    // A complete depth-eight heap fits in 4 KiB. Each slot temporarily holds
+    // its source step index. Self-links repeat shallow leaves to the last layer.
+    let count = (2u64 << depth) - 1
+    let heap: [HeapNode; 512] = [HeapNode {}; 512]
+    for i in 0..count {
+        let step = steps[heap[i].feature.to_u64()]
+        heap[i] = HeapNode { feature: step.feature, value: step.threshold }
+        if i * 2 + 2 < count {
+            heap[i * 2 + 1].feature = step.left
+            heap[i * 2 + 2].feature = step.right
+        }
+    }
+    let row = first
+    while row + batch_lanes() <= rows {
+        let pos: [u64; 16] = [0u64; 16]
+        // Unrolling exposes independent loads from consecutive layers to the CPU.
+        heap_layer(x, row, cols, heap, mut pos)
+        if depth > 1 { heap_layer(x, row, cols, heap, mut pos) }
+        if depth > 2 { heap_layer(x, row, cols, heap, mut pos) }
+        if depth > 3 { heap_layer(x, row, cols, heap, mut pos) }
+        if depth > 4 { heap_layer(x, row, cols, heap, mut pos) }
+        if depth > 5 { heap_layer(x, row, cols, heap, mut pos) }
+        if depth > 6 { heap_layer(x, row, cols, heap, mut pos) }
+        if depth > 7 { heap_layer(x, row, cols, heap, mut pos) }
+        for lane in 0..batch_lanes() {
+            out[(row + lane) * width + group] += heap[pos[lane]].value
+        }
+        row += batch_lanes()
+    }
+    while row < rows {
+        let pos: u64 = 0
+        for level in 0..depth { pos = heap_child(x, row * cols, heap, pos) }
+        out[row * width + group] += heap[pos].value
+        row += 1
+    }
+}
+
+@inline(always)
+@overflow(wrap)
+priv fn advance(x: [f32], row: u64, steps: [Step], pos: u64, allow_left: bool) -> u64 {
+    let step = steps[pos]
+    let value = x[row + step.feature.to_u64()]
+    let next = if value < step.threshold { step.left } else { step.right }
+    if allow_left && std.f32.is_nan(value) { step.missing.to_u64() } else { next.to_u64() }
+}
+
+@overflow(wrap)
+priv fn batch(x: [f32], cols: u64, nodes: [Node], roots: [u32], base: [f32], initial: [f32], first: u64, rows: u64, mut out: [f32]) -> i32 {
+    let width = base.len()
+    for row in first..rows {
+        for i in 0..width { out[row * width + i] = if initial.len() == 0 { base[i] } else { initial[row * width + i] } }
+    }
+    // Smaller batches reduce register pressure on x86-64.
+    let heap_depth: u32 = if std.os.host_cpu() is std.os.CpuArch.Aarch64 { 8 } else { 6 }
+    let steps: Vec<Step> = []
+    let levels: Vec<u32> = []
+    for tree in 0..roots.len() {
+        let root = roots[tree].to_u64()
+        let end = if tree + 1 < roots.len() { roots[tree + 1].to_u64() } else { nodes.len() }
+        if end <= root || end > nodes.len() { return 0 }
+        let count = end - root
+        if count > steps.len() {
+            steps = Vec.filled(count, Step {})
+            levels = Vec.filled(count, 0u32)
+        }
+        let depth: u32 = 0
+        let allow_left = false
+        for i in 0..count {
+            let n = nodes[root + i]
+            if n.left == -1 {
+                steps[i] = Step { left: i.to_u32(), right: i.to_u32(), missing: i.to_u32(), threshold: n.value }
+                if levels[i] > depth { depth = levels[i] }
+            } else {
+                if n.left < 0 || n.right < 0 || n.feature < 0 || n.feature.to_u64() >= cols { return 0 }
+                let l = n.left.to_u64() - root
+                let r = n.right.to_u64() - root
+                if l <= i || r <= i || l >= count || r >= count { return 0 }
+                let level = levels[i] + 1
+                levels[l] = level
+                levels[r] = level
+                if n.default_left != 0 { allow_left = true }
+                let missing = if n.default_left != 0 { l } else { r }
+                steps[i] = Step { feature: n.feature.to_u32(), left: l.to_u32(), right: r.to_u32(), missing: missing.to_u32(), threshold: n.value }
+            }
+        }
+        let group = tree % width
+        // A single ordered comparison routes NaN right for these trees.
+        if !allow_left && depth > 0 && depth <= heap_depth && rows - first >= (1u64 << depth.to_u64()) {
+            heap_batch(x, cols, steps, depth.to_u64(), group, width, first, rows, mut out)
+            continue
+        }
+        let row = first
+        while row + batch_lanes() <= rows {
+            let pos: [u64; 16] = [0u64; 16]
+            for level in 0..depth.to_u64() {
+                for lane in 0..batch_lanes() {
+                    pos[lane] = advance(x, (row + lane) * cols, steps, pos[lane], allow_left)
+                }
+            }
+            for lane in 0..batch_lanes() {
+                out[(row + lane) * width + group] += steps[pos[lane]].threshold
+            }
+            row += batch_lanes()
+        }
+        while row < rows {
+            let pos: u64 = 0
+            for level in 0..depth.to_u64() { pos = advance(x, row * cols, steps, pos, allow_left) }
+            out[row * width + group] += steps[pos].threshold
+            row += 1
+        }
+    }
+    1
+}
+
+@export("xgb_predict")
+pub fn predict(x: [f32], cols: u64, nodes: [Node], roots: [u32], base: [f32], initial: [f32], objective: u32, mode: u32, mut out: [f32], masks: [u32]) -> i32 needs { Math } {
+    if cols == 0 || x.len() % cols != 0 || base.len() == 0 || mode > 2 || objective > 7 { return 0 }
+    let rows = x.len() / cols
+    let width = base.len()
+    if initial.len() != 0 && initial.len() != rows * width { return 0 }
+    let stride = if mode == 2 { roots.len() } else { width }
+    if out.len() != rows * stride || roots.len() % width != 0 { return 0 }
+    if roots.len() > 0 && roots[0] != 0 { return 0 }
+    if rows >= 64 && mode != 2 && masks.len() == 0 {
+        let tile = std.num.max(256, 16384 / cols * 16)
+        let first: u64 = 0
+        while first < rows {
+            let end = first + std.num.min(tile, rows - first)
+            if batch(x, cols, nodes, roots, base, initial, first, end, mut out) == 0 { return 0 }
+            first = end
+        }
+        if mode == 0 { transform(mut out, width, objective) }
+        return 1
+    }
+    for row in 0..rows {
+        let offset = row * stride
+        if mode != 2 {
+            for i in 0..width { out[offset + i] = if initial.len() == 0 { base[i] } else { initial[offset + i] } }
+        }
+        for tree in 0..roots.len() {
+            let root = roots[tree].to_u64()
+            let end = if tree + 1 < roots.len() { roots[tree + 1].to_u64() } else { nodes.len() }
+            let pos = root
+            if pos >= end || end > nodes.len() { return 0 }
+            while nodes[pos].left != -1 {
+                let node = nodes[pos]
+                if node.feature < 0 || node.feature.to_u64() >= cols { return 0 }
+                let value = x[row * cols + node.feature.to_u64()]
+                let left = goes_left(node, value, masks)
+                let child = if left { node.left } else { node.right }
+                if child < 0 || child.to_u64() <= pos || child.to_u64() >= end { return 0 }
+                pos = child.to_u64()
+            }
+            if mode == 2 {
+                out[offset + tree] = (pos - root).to_f32()
+            } else {
+                out[offset + tree % width] += nodes[pos].value
+            }
+        }
+    }
+    if mode == 0 { transform(mut out, width, objective) }
+    1
+}

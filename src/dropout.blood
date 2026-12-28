@@ -1,0 +1,65 @@
+namespace xgblood
+
+priv fn uniform(mut state: [u32]) -> f64 {
+    let low = draw(mut state).to_f64()
+    let high = draw(mut state).to_f64()
+    (low + high * 4294967296.0) / 18446744073709551616.0
+}
+
+@export("xgb_dropout")
+pub fn dropout(mut state: [u32], mut weights: [f32], mut dropped: [u32], rate: f32, skip: f32, eta: f32,
+               weighted: u32, forest: u32, one: u32) -> i32 {
+    let n = dropped.len()
+    if state.len() != 625 || weights.len() != n + 1 || n == 0 { return 0 }
+    weights[n] = 1.0
+    if skip > 0.0 && uniform(mut state) < skip.to_f64() { return 1 }
+    let total: f32 = 0.0
+    for i in 0..n { total += weights[i] }
+    let count: u64 = 0
+    for i in 0..n {
+        let chance = if weighted == 0 { rate } else { rate * n.to_f32() * weights[i] / total }
+        if uniform(mut state) < chance.to_f64() {
+            dropped[i] = 1
+            count += 1
+        }
+    }
+    if count == 0 && one != 0 {
+        let k: u64 = 0
+        if n > 1 || ((std.os.target() is .Linux) != (weighted != 0)) {
+            if weighted == 0 && (std.os.target() is .Linux) {
+                k = bounded_draw(mut state, n)
+            } else if weighted == 0 {
+                let mask: u64 = 1
+                while mask + 1 < n { mask = (mask << 1) | 1 }
+                k = draw(mut state).to_u64() & mask
+                while k >= n { k = draw(mut state).to_u64() & mask }
+            } else {
+                let remaining = uniform(mut state) * total.to_f64()
+                while k + 1 < n && remaining >= weights[k].to_f64() {
+                    remaining -= weights[k].to_f64()
+                    k += 1
+                }
+            }
+        }
+        dropped[k] = 1
+        count = 1
+    }
+    if count > 0 {
+        let factor = dropout_factor(count, eta, forest != 0)
+        weights[n] = dropout_weight(count, eta, forest != 0)
+        for i in 0..n {
+            if dropped[i] != 0 { weights[i] *= factor }
+        }
+    }
+    1
+}
+
+priv fn dropout_factor(count: u64, eta: f32, forest: bool) -> f32 {
+    if forest { return (1.0 / (1.0 + eta.to_f64())).to_f32() }
+    count.to_f32() / (count.to_f32() + eta)
+}
+
+priv fn dropout_weight(count: u64, eta: f32, forest: bool) -> f32 {
+    if forest { return dropout_factor(count, eta, true) }
+    1.0 / (count.to_f32() + eta)
+}

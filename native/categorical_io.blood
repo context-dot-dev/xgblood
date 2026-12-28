@@ -1,0 +1,206 @@
+namespace xgblood
+
+// Categorical splits have a sparse list of right-child codes on disk. The
+// native forest stores a dense bitset and tags its location in default_left.
+priv fn wire_read_splits(t: WireTree, mut masks: Vec<u32>, mut defaults: Vec<i32>) -> bool {
+    let n = t.categories_nodes.len()
+    if t.categories_segments.len() != n || t.categories_sizes.len() != n { return false }
+    let k: u64 = 0
+    let start: u64 = 0
+    for i in 0..t.split_type.len() {
+        if t.split_type[i] == 0 { continue }
+        if k >= n || t.left_children[i] < 0 || t.categories_nodes[k].to_u64() != i ||
+            t.categories_segments[k].to_u64() != start { return false }
+        let end = start + t.categories_sizes[k].to_u64()
+        if end == start || end > t.categories.len() { return false }
+        let last = t.categories[end - 1].to_u64()
+        if last >= 16777216 { return false }
+        let words = last / 32 + 1
+        if k == 0 { defaults = t.default_left.clone() }
+        if masks.len() == 0 { masks.push(0) }
+        let pos = masks.len()
+        if pos + words + 1 >= 1073741824 { return false }
+        defaults[i] += (pos * 2).to_i32()
+        masks.push(words.to_u32())
+        for j in 0..words { masks.push(0) }
+        for j in start..end {
+            let code = t.categories[j]
+            if j > start && code <= t.categories[j - 1] || code.to_u64() > last { return false }
+            let word = pos + 1 + code.to_u64() / 32
+            masks[word] = masks[word] | (1u32 << (code % 32))
+        }
+        start = end
+        k += 1
+    }
+    k == n && start == t.categories.len()
+}
+
+priv fn category_codes(tag: i32, masks: [u32], mut codes: Vec<u32>) -> bool {
+    let pos = (tag >> 1).to_u64()
+    if pos >= masks.len() { return false }
+    let words = masks[pos].to_u64()
+    if words > 524288 || pos + words >= masks.len() { return false }
+    let start = codes.len()
+    for j in 0..words {
+        let word = masks[pos + 1 + j]
+        if word == 0 { continue }
+        for bit in 0..32 {
+            if (word & (1u32 << bit.to_u32())) != 0 { codes.push((j * 32 + bit).to_u32()) }
+        }
+    }
+    if codes.len() == start || codes.len() > 2147483647 { return false }
+    true
+}
+
+priv fn wire_write_splits(mut t: WireTree, masks: [u32]) -> bool {
+    for i in 0..t.default_left.len() {
+        let tag = t.default_left[i]
+        if tag <= 1 { continue }
+        let start = t.categories.len()
+        if t.left_children[i] < 0 || !category_codes(tag, masks, mut t.categories) { return false }
+        t.categories_nodes.push(i.to_u32())
+        t.categories_segments.push(start.to_u32())
+        t.categories_sizes.push((t.categories.len() - start).to_u32())
+        t.default_left[i] = tag & 1
+        t.split_type[i] = 1
+        t.split_conditions[i] = std.f32.from_bits(1)
+    }
+    true
+}
+
+@derive(std.Json)
+priv struct WireCategory {
+    @std.Json(omit_empty: true) offsets: Option<Vec<i32>> = .None
+    @std.Json(omit_empty: true) utf8_bytes: Option<Vec<u8>> = .None
+    @std.Json(omit_empty: true) type: Option<u8> = .None
+    @std.Json(omit_empty: true) values: Option<Vec<i64>> = .None
+}
+
+priv fn wire_read_categories(cats: WireCats, cols: u64, mut info: WireMetadata) -> bool {
+    if cats.enc.len() == 0 { return cats.feature_segments.len() == 0 && cats.sorted_idx.len() == 0 }
+    if cats.enc.len() != cols || cats.feature_segments.len() != cols + 1 || cats.feature_segments[0] != 0 { return false }
+    let enc = Vec.new<DataDictionary>()
+    let total: u64 = 0
+    for entry in cats.enc {
+        let d = DataDictionary { kind: 0, offsets: [], values: [] }
+        if entry.type is .Some(kind) {
+            let w = dict_width(kind)
+            if w == 0 || entry.offsets is .Some(_) || entry.utf8_bytes is .Some(_) { return false }
+            d.kind = kind
+            if entry.values is .Some(vs) {
+                for v in vs {
+                    // Typed UBJSON arrays use signed markers for both 16- and 32-bit kinds.
+                    if w < 8 {
+                        let limit = 1i64 << (w * 8 - 1).to_i64()
+                        if v < -limit || v > (if kind % 2 == 1 { limit - 1 } else { limit * 2 - 1 }) { return false }
+                    }
+                    for j in 0..w { d.values.push((v.to_u64() >> (8 * j)).to_u8()) }
+                }
+            } else { return false }
+        } else {
+            if entry.values is .Some(_) { return false }
+            if entry.offsets is .Some(offsets) { d.offsets = offsets.clone() } else { return false }
+            if entry.utf8_bytes is .Some(bytes) { d.values = bytes.clone() } else { return false }
+        }
+        let n = dict_count(d)
+        if n > 16777216 || total + n > 2147483647 { return false }
+        total += n
+        if cats.feature_segments[enc.len() + 1] != total.to_i32() { return false }
+        enc.push(move d)
+    }
+    if cats.sorted_idx.len() != total { return false }
+    info.enc = .Some(move enc)
+    true
+}
+
+priv fn category_order(d: DataDictionary, n: u64, mut keys: Vec<i64>) -> Vec<u64> {
+    let order = Vec.with_capacity<u64>(n)
+    for i in 0..n { order.push(i) }
+    if d.kind == 0 {
+        let keys = Vec.with_capacity<str>(n)
+        for i in 0..n {
+            let start = d.offsets[i].to_u64()
+            let end = d.offsets[i + 1].to_u64()
+            keys.push(std.text.from_utf8_slice(d.values.view_of()[start..end]) ?? "")
+        }
+        order.sort_by { a, b => keys[a].cmp(keys[b]) }
+    } else {
+        let w = dict_width(d.kind)
+        for i in 0..n {
+            let raw: u64 = 0
+            for j in 0..w { raw = raw | (d.values[i * w + j].to_u64() << (j * 8)) }
+            let shift = 64 - w * 8
+            let value = if d.kind % 2 == 1 { (raw << shift).to_i64() >> shift.to_i64() } else { raw.to_i64() }
+            keys.push(value)
+        }
+        if d.kind == 16 { order.sort_by { a, b => keys[a].to_u64().cmp(keys[b].to_u64()) } }
+        else { order.sort_by { a, b => keys[a].cmp(keys[b]) } }
+    }
+    order
+}
+
+@export("xgn_category_order")
+pub fn category_sort(kind: u8, offsets: [i32], values: [u8], mut out: [i32]) -> bool {
+    let d = DataDictionary { kind: kind, offsets: offsets.to_vec(), values: values.to_vec() }
+    if out.len() > 16777216 || dict_count(d) != out.len() { return false }
+    let keys = Vec.new<i64>()
+    let order = category_order(d, out.len(), mut keys)
+    for i in 0..out.len() { out[i] = order[i].to_i32() }
+    true
+}
+
+priv fn wire_write_categories(info: WireMetadata, cols: u64, mut cats: WireCats) -> bool {
+    if info.enc is .Some(enc) {
+        if enc.len() != cols { return false }
+        cats.feature_segments.push(0)
+        for d in enc {
+            let n = dict_count(d)
+            if n > 16777216 || cats.sorted_idx.len() + n > 2147483647 { return false }
+            let keys = Vec.with_capacity<i64>(if d.kind == 0 { 0u64 } else { n })
+            let order = category_order(d, n, mut keys)
+            if d.kind == 0 {
+                cats.enc.push(WireCategory { offsets: .Some(d.offsets.clone()), utf8_bytes: .Some(d.values.clone()) })
+            } else {
+                cats.enc.push(WireCategory { type: .Some(d.kind), values: .Some(move keys) })
+            }
+            for i in order { cats.sorted_idx.push(i.to_i32()) }
+            cats.feature_segments.push(cats.sorted_idx.len().to_i32())
+        }
+    }
+    true
+}
+
+priv fn ub_codes(mut dst: std.bytes.Bytes, key: str, marker: u8, codes: [u32]) {
+    ub_array(mut dst, key, marker, codes.len())
+    for code in codes {
+        if marker == 'l' { dst.push_u32_be(code) } else { dst.push_u64_be(code.to_u64()) }
+    }
+}
+
+priv fn ub_categories(mut dst: std.bytes.Bytes, cats: WireCats) {
+    ub_array(mut dst, "enc", 0, cats.enc.len())
+    for entry in cats.enc {
+        dst.push_byte('{')
+        if entry.type is .Some(kind) {
+            ub_key(mut dst, "type")
+            dst.push_byte('i')
+            dst.push_byte(kind)
+            if entry.values is .Some(vs) {
+                let w = dict_width(kind)
+                ub_array(mut dst, "values", dict_marker(kind), vs.len())
+                for v in vs {
+                    for j in 0..w { dst.push_byte((v.to_u64() >> (8 * (w - j - 1))).to_u8()) }
+                }
+            }
+        } else {
+            if entry.offsets is .Some(offsets) { ub_i32(mut dst, "offsets", offsets) }
+            if entry.utf8_bytes is .Some(bytes) {
+                ub_array(mut dst, "utf8_bytes", 'U', bytes.len())
+                dst.push_bytes(bytes.view_of())
+            }
+        }
+        dst.push_byte('}')
+    }
+    ub_i32(mut dst, "feature_segments", cats.feature_segments)
+    ub_i32(mut dst, "sorted_idx", cats.sorted_idx)
+}

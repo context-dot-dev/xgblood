@@ -1,0 +1,4 @@
+-r requirements-upstream.txt
+numpy==2.5.5
+scikit-learn==1.10.0
+pyspark[connect]==4.1.4

@@ -1,0 +1,8 @@
+.venv/
+.work/
+.blood/
+__pycache__/
+build/
+cachedir/
+.pytest_cache/
+.ruff_cache/

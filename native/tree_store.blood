@@ -1,0 +1,129 @@
+namespace xgblood
+
+// XGBoost's host CatBitField stores category zero at the most significant bit.
+// Blood uses the least significant bit so numeric codes can index packed masks.
+@export("xgn_tree_reverse")
+pub fn reverse_category_words(mut words: [u32]) {
+    for word in mut words {
+        let x = word
+        x = ((x & 1431655765) << 1) | ((x >> 1) & 1431655765)
+        x = ((x & 858993459) << 2) | ((x >> 2) & 858993459)
+        x = ((x & 252645135) << 4) | ((x >> 4) & 252645135)
+        x = ((x & 16711935) << 8) | ((x >> 8) & 16711935)
+        word = (x << 16) | (x >> 16)
+    }
+}
+
+@export("xgn_tree_codes")
+pub fn tree_codes(words: [u32], mut codes: [i32]) -> u64 {
+    let n: u64 = 0
+    for w in 0..words.len() {
+        if words[w] == 0 { continue }
+        for b in 0..32 {
+            if words[w] & (2147483648u32 >> b.to_u32()) == 0 { continue }
+            if n < codes.len() { codes[n] = (w * 32 + b).to_i32() }
+            n += 1
+        }
+    }
+    n
+}
+
+@export("xgn_tree_words")
+pub fn tree_words(codes: [i32], mut words: [u32]) -> u64 {
+    let n: u64 = 0
+    for w in mut words { w = 0 }
+    for c in codes {
+        if c < 0 || c >= 16777216 { return 0 }
+        let i = c.to_u64() / 32
+        n = std.num.max(n, i + 1)
+        if i < words.len() { words[i] |= 2147483648u32 >> (c.to_u32() % 32) }
+    }
+    n
+}
+
+@export("xgn_finalize_leaves")
+pub fn finalize_leaves(left: [i32], mut right: [i32], ids: [i32], weights: [f32],
+                       width: u64, rate: f32, mut output: [f32]) -> bool {
+    if width == 0 || right.len() != left.len() || output.len() % width != 0 { return false }
+    let count = output.len() / width
+    if ids.is_empty() {
+        if weights.len() != left.len() * width { return false }
+    } else if ids.len() != count || weights.len() != output.len() { return false }
+    let next: u64 = 0
+    let map = right.to_vec()
+    let size = if ids.is_empty() { left.len() } else { ids.len() }
+    for i in 0..size {
+        if ids.is_empty() && left[i] != -1 { continue }
+        let id = if ids.is_empty() { i } else { ids[i].to_u64() }
+        if id >= left.len() || next >= count || left[id] != -1 || map[id] != -1 { return false }
+        map[id] = next.to_i32()
+        for k in 0..width { output[next * width + k] = weights[i * width + k] * rate }
+        next += 1
+    }
+    if next != count { return false }
+    for i in 0..right.len() { right[i] = map[i] }
+    true
+}
+
+@export("xgn_tree_shape")
+pub fn tree_shape(left: [i32], right: [i32], mut depth: [i32]) -> bool {
+    if left.is_empty() || left.len() != right.len() || depth.len() != left.len() + 3 { return false }
+    for d in mut depth { d = -1 }
+    let n = left.len()
+    depth[0] = 0
+    depth[n] = 0
+    depth[n + 1] = 0
+    depth[n + 2] = 0
+    let queue: Vec<u64> = [0u64]
+    let head: u64 = 0
+    while head < queue.len() {
+        let id = queue[head]
+        head += 1
+        depth[n] = std.num.max(depth[n], depth[id])
+        if left[id] == -1 { depth[n + 1] += 1; continue }
+        depth[n + 2] += 1
+        for next in [left[id], right[id]] {
+            if next < 0 || next.to_u64() >= n || depth[next.to_u64()] != -1 { return false }
+            depth[next.to_u64()] = depth[id] + 1
+            queue.push(next.to_u64())
+        }
+    }
+    true
+}
+
+@export("xgn_tree_equal")
+pub fn tree_equal(a: [Node], b: [Node], av: [f32], bv: [f32], tol: f32) -> bool {
+    if a.len() != b.len() || av.len() != bv.len() { return false }
+    for i in 0..a.len() {
+        if a[i].left != b[i].left || a[i].right != b[i].right || a[i].feature != b[i].feature ||
+            a[i].default_left != b[i].default_left { return false }
+        if a[i].value != b[i].value && !(std.f32.abs(a[i].value - b[i].value) < tol) { return false }
+    }
+    for i in 0..av.len() {
+        if av[i] != bv[i] && !(std.f32.abs(av[i] - bv[i]) < tol) { return false }
+    }
+    true
+}
+
+@export("xgn_tree_tuple")
+pub fn tree_tuple(input: [u8], mut out: [i32]) -> i64 {
+    let text = std.text.from_utf8_slice(input) ?? ""
+    let n: u64 = 0
+    let i: u64 = 0
+    while i < text.len() {
+        let start = i
+        if text.byte(i) == '-' || text.byte(i) == '+' { i += 1 }
+        while i < text.len() && text.byte(i) >= '0' && text.byte(i) <= '9' { i += 1 }
+        if i == start || n >= out.len() { return -1 }
+        let value = std.num.parse_i64(text[start..i]) ?? 2147483648
+        if value < -2147483648 || value > 2147483647 { return -1 }
+        out[n] = value.to_i32()
+        n += 1
+        if i < text.len() && text.byte(i) == 'L' { i += 1 }
+        if i < text.len() {
+            if text.byte(i) != ',' { return -1 }
+            i += 1
+        }
+    }
+    n.to_i64()
+}

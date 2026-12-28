@@ -1,0 +1,102 @@
+namespace xgblood
+
+// Keep positions stable across pruning. A deleted leaf records its original
+// tree-local parent as -(parent + 1) in the otherwise unused feature field.
+priv fn prune_tree(mut nodes: [Node], root: u64, end: u64, p: Params) {
+    let depth = Vec.filled<u32>(end - root, 0)
+    for id in root..end {
+        let node = nodes[id]
+        if node.left == -1 { continue }
+        depth[node.left.to_u64() - root] = depth[id - root] + 1
+        depth[node.right.to_u64() - root] = depth[id - root] + 1
+    }
+    let id = end
+    while id > root {
+        id -= 1
+        let node = nodes[id]
+        if node.left == -1 { continue }
+        if node.gain >= p.gamma && (p.depth == 0 || depth[id - root] < p.depth) { continue }
+        let l = node.left.to_u64()
+        let r = node.right.to_u64()
+        if nodes[l].left != -1 || nodes[r].left != -1 { continue }
+        let marker = -(id - root + 1).to_i32()
+        nodes[l].feature = marker
+        nodes[r].feature = marker
+        nodes[l].default_left = nodes[l].default_left | 1
+        nodes[r].default_left = nodes[r].default_left | 1
+        nodes[id].left = -1
+        nodes[id].right = -1
+        nodes[id].value = p.eta * node.weight
+    }
+}
+
+priv fn refresh_tree(mut nodes: [Node], root: u64, end: u64, masks: [u32],
+                     x: [f32], pairs: [Pair], p: Params, refresh_leaf: bool) {
+    let cols = x.len() / pairs.len()
+    let stats = Vec.filled<Pair>(end - root, Pair {})
+    for row in 0..pairs.len() {
+        let id = root
+        loop {
+            stats[id - root].g += pairs[row].g
+            stats[id - root].h += pairs[row].h
+            let node = nodes[id]
+            if node.left == -1 { break }
+            let value = x[row * cols + node.feature.to_u64()]
+            id = (if goes_left(node, value, masks) { node.left } else { node.right }).to_u64()
+        }
+    }
+    for id in root..end {
+        let node = nodes[id]
+        if node.feature < 0 { continue }
+        let stat = stats[id - root]
+        nodes[id].weight = leaf_weight(stat, p).to_f32()
+        nodes[id].cover = stat.h.to_f32()
+        if node.left == -1 {
+            if refresh_leaf { nodes[id].value = p.eta * nodes[id].weight }
+        } else {
+            let l = stats[node.left.to_u64() - root]
+            let r = stats[node.right.to_u64() - root]
+            nodes[id].gain = (score(l, p) + score(r, p) - score(stat, p)).to_f32()
+        }
+    }
+}
+
+@export("xgb_update")
+pub fn update_trees(mut nodes: [Node], roots: [u32], masks: [u32], x: [f32], y: [f32], weights: [f32],
+                    margins: [f32], levels: [f32], grad: [f32], hess: [f32], steps: [u32],
+                    p: Params, groups: u64, refresh_leaf: u32) -> i32 needs { Math } {
+    if groups == 0 || roots.len() == 0 || roots.len() % groups != 0 || steps.len() == 0 { return 0 }
+    let rows = margins.len() / groups
+    let pairs: Vec<Pair> = []
+    for step in steps {
+        if step > 1 { return 0 }
+        if step == 1 && pairs.len() == 0 {
+            if rows == 0 || x.len() % rows != 0 || margins.len() != rows * groups { return 0 }
+            pairs = Vec.filled<Pair>(margins.len(), Pair {})
+            if grad.len() != 0 {
+                if grad.len() != margins.len() || hess.len() != margins.len() { return 0 }
+                for i in 0..grad.len() {
+                    pairs[(i % groups) * rows + i / groups] = Pair { g: grad[i].to_f64(), h: hess[i].to_f64() }
+                }
+            } else {
+                if weights.len() != 0 && weights.len() != rows { return 0 }
+                let n = if p.objective == 0 { margins.len() } else { rows }
+                if y.len() != n || p.objective > 13 { return 0 }
+                if (p.objective == 11 || p.objective == 12) && levels.len() != groups { return 0 }
+                if p.objective == 13 && groups != 2 { return 0 }
+                gradients(margins, y, weights, groups, p, levels, mut pairs)
+            }
+        }
+        for i in 0..roots.len() {
+            let root = roots[i].to_u64()
+            let end = if i + 1 < roots.len() { roots[i + 1].to_u64() } else { nodes.len() }
+            if end <= root || end > nodes.len() { return 0 }
+            if step == 0 { prune_tree(mut nodes, root, end, p) }
+            else {
+                let start = (i % groups) * rows
+                refresh_tree(mut nodes, root, end, masks, x, pairs[start..start + rows], p, refresh_leaf != 0)
+            }
+        }
+    }
+    1
+}

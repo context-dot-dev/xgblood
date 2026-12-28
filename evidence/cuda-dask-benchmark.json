@@ -1,0 +1,225 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "demo_sha256": "eb406b21f22f0c4c491f8c96059c698252e65ace891f9c710748d9ec6324aa24",
+  "trials": [
+    {
+      "backend": "wheel",
+      "seconds": 6.756466597000099,
+      "heldout_rmse": 1.2792982648333326,
+      "train_features_labels_sha256": [
+        "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
+        "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
+      ],
+      "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
+      "library_sha256": "94479d4b3d4aaa3a39f4a28cd75452738fe5c594c9f2bfb6c6d504dd6f979df4",
+      "dask": "2026.7.1",
+      "cupy": "14.3.0",
+      "gpus": [
+        "NVIDIA L4",
+        "NVIDIA L4"
+      ]
+    },
+    {
+      "backend": "blood",
+      "seconds": 18.98177601899988,
+      "heldout_rmse": 1.2731247148549336,
+      "train_features_labels_sha256": [
+        "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
+        "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
+      ],
+      "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
+      "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+      "dask": "2026.7.1",
+      "cupy": "14.3.0",
+      "gpus": [
+        "NVIDIA L4",
+        "NVIDIA L4"
+      ],
+      "worker_launches_pid_device_kind": [
+        [
+          37642,
+          0,
+          1
+        ],
+        [
+          37642,
+          0,
+          3
+        ],
+        [
+          37639,
+          0,
+          1
+        ],
+        [
+          37639,
+          0,
+          3
+        ],
+        [
+          37642,
+          0,
+          0
+        ],
+        [
+          37639,
+          0,
+          0
+        ],
+        [
+          37630,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "backend": "blood",
+      "seconds": 18.583035254999913,
+      "heldout_rmse": 1.279981871463148,
+      "train_features_labels_sha256": [
+        "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
+        "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
+      ],
+      "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
+      "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+      "dask": "2026.7.1",
+      "cupy": "14.3.0",
+      "gpus": [
+        "NVIDIA L4",
+        "NVIDIA L4"
+      ],
+      "worker_launches_pid_device_kind": [
+        [
+          37729,
+          0,
+          1
+        ],
+        [
+          37729,
+          0,
+          3
+        ],
+        [
+          37733,
+          0,
+          1
+        ],
+        [
+          37733,
+          0,
+          3
+        ],
+        [
+          37729,
+          0,
+          0
+        ],
+        [
+          37733,
+          0,
+          0
+        ],
+        [
+          37712,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "backend": "wheel",
+      "seconds": 6.872026823999931,
+      "heldout_rmse": 1.2803996828797417,
+      "train_features_labels_sha256": [
+        "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
+        "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
+      ],
+      "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
+      "library_sha256": "94479d4b3d4aaa3a39f4a28cd75452738fe5c594c9f2bfb6c6d504dd6f979df4",
+      "dask": "2026.7.1",
+      "cupy": "14.3.0",
+      "gpus": [
+        "NVIDIA L4",
+        "NVIDIA L4"
+      ]
+    },
+    {
+      "backend": "wheel",
+      "seconds": 6.3912716539998655,
+      "heldout_rmse": 1.280140311959359,
+      "train_features_labels_sha256": [
+        "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
+        "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
+      ],
+      "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
+      "library_sha256": "94479d4b3d4aaa3a39f4a28cd75452738fe5c594c9f2bfb6c6d504dd6f979df4",
+      "dask": "2026.7.1",
+      "cupy": "14.3.0",
+      "gpus": [
+        "NVIDIA L4",
+        "NVIDIA L4"
+      ]
+    },
+    {
+      "backend": "blood",
+      "seconds": 20.161378902000024,
+      "heldout_rmse": 1.2874986844041454,
+      "train_features_labels_sha256": [
+        "da1f4dc1e6c6e879138148b590c0bdd556ea4a1fd306cbf432e37c81731432eb",
+        "b98801b8165be3307b57cc8e059d1174c748c1a56f07d6524b0df89efc6fe9a8"
+      ],
+      "heldout_features_sha256": "a88eda1d110e05559e4c194acec90460ee5da2b495eed0edc1c9b0dc15203398",
+      "library_sha256": "62c5c8e9b555b56f8ef3fb1cf221872a17589d0c4561045709e450f66a4aa22d",
+      "dask": "2026.7.1",
+      "cupy": "14.3.0",
+      "gpus": [
+        "NVIDIA L4",
+        "NVIDIA L4"
+      ],
+      "worker_launches_pid_device_kind": [
+        [
+          40825,
+          0,
+          1
+        ],
+        [
+          40825,
+          0,
+          3
+        ],
+        [
+          40821,
+          0,
+          1
+        ],
+        [
+          40821,
+          0,
+          3
+        ],
+        [
+          40825,
+          0,
+          0
+        ],
+        [
+          40821,
+          0,
+          0
+        ],
+        [
+          40804,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "scope": "Fresh two-worker cluster per trial. Time demo main(client) after input checksum. Includes training and construction of the lazy prediction graph.",
+  "median_seconds": {
+    "wheel": 6.756466597000099,
+    "blood": 18.98177601899988
+  },
+  "speedup": 0.3559449121218788
+}

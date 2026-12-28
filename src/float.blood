@@ -1,0 +1,5 @@
+namespace xgblood
+
+priv fn cpu_exp(x: f32) -> f32 needs { Math } {
+    Math.exp(x)
+}

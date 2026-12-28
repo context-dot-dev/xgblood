@@ -1,0 +1,17 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "upstream": {
+    "executable_sha256": "b732781fba90c107bb9b9d5aab10656263f3ffdcc192fbc19945df98e28ba2e8",
+    "passed": [
+      "Allocator.DISABLED_OOM"
+    ],
+    "time": "0.233s"
+  },
+  "blood": {
+    "executable_sha256": "faaff35091a487f43d54cc232e3863acae61e7a0bad078e0b185788d8d1697f0",
+    "passed": [
+      "Allocator.DISABLED_OOM"
+    ],
+    "time": "0.213s"
+  }
+}

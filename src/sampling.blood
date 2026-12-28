@@ -1,0 +1,239 @@
+namespace xgblood
+
+// Match the CPU learner's mt19937 draw stream, including the extra per-column-sample engine.
+@overflow(wrap)
+priv fn seed_rng(mut rng: [u32], seed: u32) {
+    rng[0] = seed
+    for i in 1..624 {
+        let x = rng[i - 1]
+        rng[i] = 1812433253 * (x ^ (x >> 30)) + i.to_u32()
+    }
+    rng[624] = 624
+}
+
+@overflow(wrap)
+priv fn draw(mut rng: [u32]) -> u32 {
+    let k = rng[624].to_u64()
+    if k >= 624 {
+        for i in 0..624 {
+            let pair = (rng[i] & 2147483648) | (rng[(i + 1) % 624] & 2147483647)
+            let mix: u32 = if pair & 1 == 0 { 0 } else { 2567483615 }
+            rng[i] = rng[(i + 397) % 624] ^ (pair >> 1) ^ mix
+        }
+        k = 0
+    }
+    rng[624] = k.to_u32() + 1
+    let y = rng[k]
+    y ^= y >> 11
+    y ^= (y << 7) & 2636928640
+    y ^= (y << 15) & 4022730752
+    y ^ (y >> 18)
+}
+
+@derive(Copy)
+priv struct FeatureKey {
+    feature: u32
+    key: f32
+}
+
+priv fn columns(source: [u32], width: u64, rate: f32, mut rng: [u32], feature_weights: [f32]) -> Vec<u32> {
+    let choices: Vec<u32> = []
+    if source.len() > 0 {
+        for f in source { choices.push(f) }
+    } else if rate < 1.0 {
+        for f in 0..width { choices.push(f.to_u32()) }
+    }
+    if rate == 1.0 { return choices }
+    sample_columns(move choices, rate, draw(mut rng), feature_weights)
+}
+
+// libstdc++ scales a 32-bit engine draw by the requested range. Rejection
+// of the low product avoids bias when the width does not divide 2^32.
+priv fn bounded_draw(mut state: [u32], width: u64) -> u64 {
+    let product = draw(mut state).to_u64() * width
+    if (product & 4294967295) < width {
+        let threshold = 4294967296u64 % width
+        while (product & 4294967295) < threshold { product = draw(mut state).to_u64() * width }
+    }
+    product >> 32
+}
+
+priv fn swap_column(mut choices: [u32], a: u64, b: u64) {
+    let old = choices[a]
+    choices[a] = choices[b]
+    choices[b] = old
+}
+
+priv fn shuffle_columns(mut choices: [u32], mut state: [u32]) {
+    let n = choices.len()
+    if n < 2 { return }
+    let i: u64 = 1
+    if n <= 65535 {
+        // The GNU shuffle combines two swaps into each draw for small vectors.
+        if n % 2 == 0 {
+            swap_column(mut choices, i, bounded_draw(mut state, 2))
+            i += 1
+        }
+        while i < n {
+            let pair = bounded_draw(mut state, (i + 1) * (i + 2))
+            swap_column(mut choices, i, pair / (i + 2))
+            swap_column(mut choices, i + 1, pair % (i + 2))
+            i += 2
+        }
+    } else {
+        for j in 1..n { swap_column(mut choices, j, bounded_draw(mut state, j + 1)) }
+    }
+}
+
+priv fn sample_columns(move choices: Vec<u32>, rate: f32, seed: u32, feature_weights: [f32]) -> Vec<u32> {
+    let local: [u32; 625] = [0u32; 625]
+    seed_rng(mut local, seed)
+    let n = choices.len()
+    let keep = std.num.max(1u64, (rate * n.to_f32()).to_u64())
+    if feature_weights.len() != 0 {
+        // Efraimidis-Spirakis exponential keys for sampling without replacement.
+        let keys = Vec.with_capacity<FeatureKey>(n)
+        for f in choices {
+            let weight = std.f32.max(feature_weights[f.to_u64()], 1.0e-6)
+            let u = draw(mut local).to_f32() / 4294967296.0
+            keys.push(FeatureKey { feature: f, key: std.f32.ln(u) / weight })
+        }
+        keys.sort_unstable_by { a, b =>
+            if a.key == b.key { a.feature.cmp(b.feature) } else { b.key.cmp(a.key) }
+        }
+        choices.clear()
+        for i in 0..keep { choices.push(keys[i].feature) }
+        choices.sort()
+        return choices
+    }
+    if std.os.target() is .Linux {
+        shuffle_columns(mut choices[..], mut local)
+    } else {
+        for i in 0..std.num.min(keep, n - 1) {
+            let mask: u64 = 1
+            while mask + 1 < n - i { mask = (mask << 1) | 1 }
+            let j = draw(mut local).to_u64() & mask
+            while j >= n - i { j = draw(mut local).to_u64() & mask }
+            let item = choices[i]
+            choices[i] = choices[i + j]
+            choices[i + j] = item
+        }
+    }
+    let kept = choices.slice(0, keep)
+    kept.sort()
+    kept
+}
+
+// Find the minimum variance sampling threshold that satisfies
+// sum(min(1, magnitude / threshold)) = budget. Preserve f32 prefix sums.
+priv fn sampling_threshold(magnitudes: [f32], budget: u64) -> f32 {
+    let ordered = Vec.with_capacity<f32>(magnitudes.len())
+    for value in magnitudes { ordered.push(value) }
+    ordered.sort()
+    let total: f32 = 0.0
+    for i in 0..ordered.len() {
+        total += ordered[i]
+        let above = ordered.len() - 1 - i
+        if above >= budget { continue }
+        let threshold = total / (budget - above).to_f32()
+        if threshold > ordered[i] && (above == 0 || threshold <= ordered[i + 1]) {
+            return std.f32.max(threshold, 1.0e-6)
+        }
+    }
+    std.f32.max(total / budget.to_f32(), 1.0e-6)
+}
+
+priv fn scale_pair(pair: Pair, scale: f32) -> Pair {
+    Pair { g: (pair.g.to_f32() * scale).to_f64(), h: (pair.h.to_f32() * scale).to_f64() }
+}
+
+// The CPU sampler uses one draw per row, shared across targets. A sampled
+// gradient pair is rescaled by the inverse of its inclusion probability.
+@overflow(wrap)
+priv fn sample_pairs(mut pairs: Vec<Pair>, mut full: Vec<Pair>, rows: u64, p: Params, mut rng: [u32]) {
+    if p.subsample >= 1.0 || rows == 0 { return }
+    if p.max_bins == 0 {
+        for i in 0..rows {
+            let low = draw(mut rng).to_f64()
+            let high = draw(mut rng).to_f64()
+            let sample = (low + high * 4294967296.0) / 18446744073709551616.0
+            if sample >= p.subsample.to_f64() { pairs[i] = Pair {} }
+        }
+        return
+    }
+    sample_hist_pairs(mut pairs, mut full, rows, p.subsample, p.sampling_method, draw(mut rng))
+}
+
+priv fn sampling_magnitudes(pairs: [Pair], rows: u64) -> Vec<f32> {
+    let groups = pairs.len() / rows
+    let magnitudes = Vec.filled<f32>(rows, 0.0)
+    for k in 0..groups {
+        for i in 0..rows {
+            let pair = pairs[k * rows + i]
+            let g = pair.g.to_f32()
+            let h = pair.h.to_f32()
+            magnitudes[i] += g * g + 0.1 * (h * h)
+        }
+    }
+    for mag in mut magnitudes { mag = std.f32.sqrt(mag) }
+    magnitudes
+}
+
+@overflow(wrap)
+priv fn sample_hist_pairs(mut pairs: Vec<Pair>, mut full: Vec<Pair>, rows: u64,
+                          subsample: f32, method: u32, seed: u32) {
+    let state = std.num.max(1u64, seed.to_u64())
+    let groups = pairs.len() / rows
+    let magnitudes: Vec<f32> = []
+    let threshold: f32 = 1.0
+    if method != 0 {
+        let budget = (rows.to_f32() * subsample).to_u64()
+        if budget == 0 {
+            for pair in mut pairs { pair = Pair {} }
+            for pair in mut full { pair = Pair {} }
+            return
+        }
+        magnitudes = sampling_magnitudes(pairs, rows)
+        threshold = sampling_threshold(magnitudes, budget)
+    }
+    for i in 0..rows {
+        state = (state * 16807) & 9223372036854775807
+        let random = state.to_f64() / 9223372036854775808.0
+        let scale: f32 = 1.0
+        if method != 0 {
+            let prob = magnitudes[i] / threshold
+            if prob >= 1.0 { continue }
+            scale = if prob > 0.0 && random.to_f32() <= prob { 1.0 / prob } else { 0.0 }
+        } else {
+            if random < subsample.to_f64() { continue }
+            scale = 0.0
+        }
+        for k in 0..groups {
+            let idx = k * rows + i
+            pairs[idx] = scale_pair(pairs[idx], scale)
+        }
+        for k in 0..full.len() / rows {
+            let idx = k * rows + i
+            full[idx] = scale_pair(full[idx], scale)
+        }
+    }
+}
+
+@overflow(wrap)
+priv fn begin_round(p: Params, round: u64, mut rng: [u32]) {
+    if p.seed_round != 0 { seed_rng(mut rng, p.seed * 127 + p.first_round + round.to_u32()) }
+    else if rng[624] > 624 { seed_rng(mut rng, p.seed) }
+}
+
+priv fn build_sample(data: BinView, pairs: [Pair], p: Params, mut rng: [u32], feature_weights: [f32], directions: [i32],
+                     interactions: [u64], mut margins: Vec<f32>, groups: u64, group: u64,
+                     mut nodes: [Node], start: u64, categories: [u32], mut masks: [u32]) -> u64 needs { Math } {
+    if p.subsample < 1.0 {
+        let sampled = Vec.with_capacity<Pair>(pairs.len())
+        for pair in pairs { sampled.push(pair) }
+        let full: Vec<Pair> = []
+        sample_pairs(mut sampled, mut full, pairs.len(), p, mut rng)
+        return grow(data, sampled, p, mut rng, feature_weights, directions, interactions, mut margins, groups, group, mut nodes, start, categories, mut masks)
+    }
+    grow(data, pairs, p, mut rng, feature_weights, directions, interactions, mut margins, groups, group, mut nodes, start, categories, mut masks)
+}

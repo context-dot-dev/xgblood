@@ -1,0 +1,23 @@
+{
+  "revision": "e7af83f73036892b4f82b08f73efe06b3904e392",
+  "library_sha256": "0740dbb46f390586a7eff5e0a46096f48859b392360f1060a0bbd17923016025",
+  "probe_sha256": "c9eba877d6427fb40d709db44a122c995bfcec2dfa00dc40e410befea28cfae6",
+  "reference_sha256": "5cb1a90f78390a6c9ae26782181ed09ae7c4871497b71a4c1c2e6862274893ab",
+  "candidate_sha256": "6a34ac067b6c4407616bf1d3813602553b026ccc033a58818fe5043e103797f1",
+  "passed": [
+    "1/constant",
+    "1/deep",
+    "1/forest-0",
+    "1/forest-1",
+    "1/gradient_based",
+    "1/stump",
+    "1/uniform",
+    "2/constant",
+    "2/deep",
+    "2/forest-0",
+    "2/forest-1",
+    "2/gradient_based",
+    "2/stump",
+    "2/uniform"
+  ]
+}

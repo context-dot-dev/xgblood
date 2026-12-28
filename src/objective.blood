@@ -1,0 +1,103 @@
+namespace xgblood
+
+priv fn weighted(g: f32, h: f32, w: f32) -> Pair {
+    Pair { g: (g * w).to_f64(), h: (h * w).to_f64() }
+}
+
+priv fn gradient(m: f32, y: f32, w: f32, p: Params) -> Pair needs { Math } {
+    match p.objective {
+        0 => weighted(m - y, 1.0, w)
+        1 => {
+            let prob: f32 = 1.0 / (1.0 + cpu_exp(std.f32.min(-m, 88.7)))
+            let weight = if y == 1.0 { w * p.scale } else { w }
+            weighted(prob - y, std.f32.max(prob * (1.0 - prob), 1.0e-16), weight)
+        }
+        3 => {
+            let mu = cpu_exp(m)
+            Pair { g: ((mu - y) * w).to_f64(), h: ((2.0 * mu + y) * w / 3.0).to_f64() }
+        }
+        4 => {
+            let sign = y * 2.0 - 1.0
+            if m * sign < 1.0 { weighted(-sign, 1.0, w) }
+            else { weighted(0.0, std.f32.MIN_POSITIVE, 1.0) }
+        }
+        5 => {
+            let ratio = y / cpu_exp(m)
+            weighted(1.0 - ratio, (2.0 * ratio + 1.0) / 3.0, w)
+        }
+        7 => {
+            let a = y * cpu_exp((1.0 - p.rho) * m)
+            let b = cpu_exp((2.0 - p.rho) * m)
+            let h = (p.rho * a + (3.0 - p.rho) * b) * w / 3.0
+            Pair { g: ((b - a) * w).to_f64(), h: h.to_f64() }
+        }
+        8 => {
+            let pred = std.f32.max(m, -1.0 + 1.0e-6)
+            let d = std.f32.log1p(pred) - std.f32.log1p(y)
+            let denom = pred + 1.0
+            weighted(d / denom, std.f32.max((1.0 - d) / (denom * denom), 1.0e-6), w)
+        }
+        9 => weighted(m - std.f32.log1p(y), 1.0, w)
+        _ => {
+            let z = m - y
+            let h = p.slope / std.f32.hypot(p.slope, z)
+            weighted(z * h, h, w)
+        }
+    }
+}
+
+priv fn independent_targets(p: Params) -> bool {
+    p.objective <= 10 && p.objective != 2
+}
+
+priv fn gradients(margins: [f32], labels: [f32], weights: [f32], groups: u64, p: Params, levels: [f32], mut pairs: Vec<Pair>) needs { Math } {
+    if p.objective == 10 || p.objective == 11 {
+        for k in 0..groups {
+            let alpha: f32 = if p.objective == 10 { 0.5 } else { levels[k] }
+            scaled_gradients(margins, labels, weights, p, groups, k, alpha, mut pairs)
+        }
+        return
+    }
+    if p.objective == 13 {
+        normal_pairs(margins, labels, weights, mut pairs)
+        return
+    }
+    if p.objective == 12 {
+        expectile_gradients(margins, labels, weights, levels, mut pairs)
+        return
+    }
+    if independent_targets(p) && groups > 1 {
+        let n = labels.len() / groups
+        for r in 0..n {
+            let w: f32 = if weights.len() == 0 { 1.0 } else { weights[r] }
+            for k in 0..groups {
+                let i = r * groups + k
+                pairs[k * n + r] = gradient(margins[i], labels[i], w, p)
+            }
+        }
+        return
+    }
+    let rows = labels.len()
+    for r in 0..rows {
+        let w: f32 = if weights.len() == 0 { 1.0 } else { weights[r] }
+        if groups == 1 {
+            pairs[r] = gradient(margins[r], labels[r], w, p)
+        } else {
+            let offset = r * groups
+            let high = margins[offset]
+            for k in 1..groups { high = std.f32.max(high, margins[offset + k]) }
+            let total: f64 = 0.0
+            for k in 0..groups {
+                let e = cpu_exp(margins[offset + k] - high).to_f64()
+                pairs[k * rows + r].g = e
+                total += e
+            }
+            for k in 0..groups {
+                let i = k * rows + r
+                let g = pairs[i].g.to_f32() / total.to_f32() - (if labels[r] == k.to_f32() { 1.0 } else { 0.0 })
+                let h = std.f32.max(g.abs() * w, 1.0e-16)
+                pairs[i] = Pair { g: (g * w).to_f64(), h: h.to_f64() }
+            }
+        }
+    }
+}

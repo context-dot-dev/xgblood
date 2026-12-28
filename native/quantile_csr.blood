@@ -1,0 +1,91 @@
+namespace xgblood
+
+// The first bin is represented by the float immediately below its upper bound.
+// Later bins use their inclusive lower bound, even for data beyond the reference range.
+priv fn below_cut(x: f32) -> f32 {
+    if x == 0.0 { return std.f32.from_bits(0x80000001) }
+    let bits = std.f32.to_bits(x)
+    std.f32.from_bits(if x < 0.0 { bits + 1 } else { bits - 1 })
+}
+
+@export("xgn_quantized_csr")
+pub fn quantized_csr(offsets: [u64], cuts: [f32], indices: [u32], mut values: [f32]) -> i32 {
+    if indices.len() != values.len() || offsets.is_empty() || offsets[0] != 0 ||
+        offsets[offsets.len() - 1] != cuts.len() { return 0 }
+    for i in 0..indices.len() {
+        let col = indices[i].to_u64()
+        if col + 1 >= offsets.len() { return 0 }
+        let first = offsets[col]
+        let end = offsets[col + 1]
+        if first >= end || end > cuts.len() { return 0 }
+        // Public numeric cut arrays begin with -inf. Categorical values are already IDs.
+        if cuts[first] != std.f32.NEG_INFINITY { continue }
+        let start = first + 1
+        if start >= end { return 0 }
+        let lo = start
+        let hi = end - 1
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2
+            if values[i] < cuts[mid] { hi = mid } else { lo = mid + 1 }
+        }
+        values[i] = if lo == start { below_cut(cuts[start]) } else { cuts[lo - 1] }
+    }
+    1
+}
+
+// Public cuts need no dense row-to-bin map. Emit directly from the sketches.
+@export("xgn_public_cuts")
+pub fn public_cuts(x: [f32], limit: u64, weights: [f32], categories: [u32],
+                   mut offsets: [u64], mut output: [f32]) -> u64 {
+    if offsets.len() < 2 || limit < 2 { return 0 }
+    let cols = offsets.len() - 1
+    if x.len() % cols != 0 || (!categories.is_empty() && categories.len() != cols) ||
+       (!weights.is_empty() && weights.len() != x.len() / cols) { return 0 }
+    offsets[0] = 0
+    let cuts: Vec<f32> = []
+    for j in 0..cols {
+        let start = offsets[j]
+        if !categories.is_empty() && categories[j] != 0 {
+            let n = categories[j].to_u64()
+            if n > output.len() - start { return 0 }
+            for i in 0..n { output[start + i] = i.to_f32() }
+            offsets[j + 1] = start + n
+        } else {
+            cuts.clear()
+            let ranks = sketch(x, j, cols, weights, limit)
+            append_cuts(mut cuts, ranks, limit)
+            if cuts.len() >= output.len() - start { return 0 }
+            output[start] = std.f32.NEG_INFINITY
+            for i in 0..cuts.len() { output[start + 1 + i] = cuts[i] }
+            offsets[j + 1] = start + 1 + cuts.len()
+        }
+    }
+    offsets[cols]
+}
+
+// Each worker contributes sorted (value, minimum weight, lower rank, upper
+// rank) records. Offsets count floats, including empty worker contributions.
+@export("xgn_merge_cuts")
+pub fn merge_cuts(input: [f32], offsets: [u64], limit: u64, mut output: [f32]) -> u64 {
+    if offsets.len() < 2 || offsets[0] != 0 || offsets[offsets.len() - 1] != input.len() ||
+        limit < 2 || output.len() < limit { return 0 }
+    let merged: Vec<Rank> = []
+    for i in 1..offsets.len() {
+        let start = offsets[i - 1]
+        let end = offsets[i]
+        if end < start || end > input.len() || (end - start) % 4 != 0 { return 0 }
+        if end == start { continue }
+        let part = Vec.with_capacity<Rank>((end - start) / 4)
+        let j = start
+        while j < end {
+            part.push(Rank { value: input[j], weight: input[j + 1], lo: input[j + 2], hi: input[j + 3] })
+            j += 4
+        }
+        if merged.is_empty() { merged = part } else { merged = combine(merged, part) }
+    }
+    let cuts: Vec<f32> = []
+    append_cuts(mut cuts, merged, limit)
+    if cuts.len() > output.len() { return 0 }
+    for i in 0..cuts.len() { output[i] = cuts[i] }
+    cuts.len()
+}

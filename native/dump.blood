@@ -1,0 +1,260 @@
+namespace xgblood
+
+// Tree dumps use nine significant digits, linear models use six.
+priv fn dump_number(x: f32) -> str { dump_decimal(x, 8) }
+priv fn dump_decimal(x: f32, decimals: i32) -> str {
+    if x == 0.0 { return if std.f32.to_bits(x) == 0 { "0" } else { "-0" } }
+    let magnitude = std.f64.abs(x.to_f64())
+    let scientific = if decimals == 5 {
+        magnitude < 0.00009999995 || magnitude >= 999999.5
+    } else { magnitude < 0.0001 || magnitude >= 1.0e9 }
+    let value = if magnitude >= 1.0e-5 && magnitude < 1.0e-4 && scientific {
+        // Only exponent -5 admits a binary32 halfway case in the scientific range.
+        // Widen before scaling so the fixed formatter rounds that tie to even.
+        let digits = std.text.fmt_f64_fixed_ties_even(x.to_f64() * 1.0e5, decimals.to_u64())
+        "${digits}e-05"
+    } else if scientific {
+        std.text.fmt_f32_sci(x, decimals.to_u64())
+    } else {
+        let exponent = std.f64.floor(std.f64.log10(magnitude)).to_i32()
+        if exponent == decimals { return std.text.fmt_f32_fixed_ties_even(x, 0) }
+        std.text.fmt_f32_fixed_ties_even(x, (decimals - exponent).to_u64())
+    }
+    let suffix = if scientific { value.len() - 4 } else { value.len() }
+    let end = suffix
+    while end > 0 && value.byte(end - 1) == '0' { end -= 1 }
+    if end > 0 && value.byte(end - 1) == '.' { end -= 1 }
+    let out = value[0..end].clone()
+    if scientific { out.push(value[suffix..value.len()]) }
+    out
+}
+
+priv fn dump_leaf(mut out: str, scalar: f32, values: [f32], json: bool) -> bool {
+    if values.is_empty() {
+        out.push(dump_number(scalar))
+        return true
+    }
+    if values.len() > 1 { out.push("[") }
+    for j in 0..values.len() {
+        if !std.f32.is_finite(values[j]) { return false }
+        if !json && j >= 2 && j + 1 < values.len() {
+            if j == 2 { out.push(", ...") }
+            continue
+        }
+        if j > 0 { out.push(", ") }
+        out.push(dump_number(values[j]))
+    }
+    if values.len() > 1 { out.push("]") }
+    true
+}
+
+@export("xgn_feature_map")
+pub fn feature_map(input: [u8], cols: u64, mut output: [u8]) -> u64 {
+    let text = std.text.from_utf8_slice(input) ?? ""
+    let fields = std.text.split_whitespace(text)
+    if fields.len() % 3 != 0 || fields.len() / 3 != cols { return 0 }
+    let map = DataFeatures { feature_names: [], feature_types: [], enc: .None }
+    for i in 0..cols {
+        if (std.num.parse_u64(fields[i * 3]) ?? DATA_INVALID) != i { return 0 }
+        map.feature_names.push(fields[i * 3 + 1].clone())
+        map.feature_types.push(fields[i * 3 + 2].clone())
+    }
+    if !data_features_valid(map, cols) { return 0 }
+    let size: u64 = 0
+    std.Json.to_json(map, mut output, mut size)
+    if output.len() != 0 && output.len() < size { return 0 }
+    size
+}
+
+priv struct GraphStyle {
+    graph: str = ""
+    leaf: str = ""
+    condition: str = ""
+    yes: str = "#0000FF"
+    no: str = "#FF0000"
+}
+
+priv fn graph_parameters(opts: [u8], mut style: GraphStyle) -> bool {
+    if opts.is_empty() { return true }
+    let options = try { std.json.decode_bytes<std.Map<str, std.Map<str, str>>>(opts)? }
+                  catch { std.json.Bad { .. } => return false }
+    for section in options.keys_view() {
+        if options.get_view_str(section) is .Some(items) {
+            let keys = items.keys()
+            keys.sort_by { a, b => a.cmp(b) }
+            for key in keys {
+                let value = items.get_str(key) ?? ""
+                if section == "edge" {
+                    if key == "yes_color" { style.yes = value }
+                    else if key == "no_color" { style.no = value }
+                } else {
+                    let quoted = std.json.encode(value)
+                    let pair = "$key=$quoted"
+                    if section == "graph_attrs" { style.graph.push("    graph [ $pair ]\n") }
+                    else if section == "leaf_node_params" { style.leaf.push("$pair ") }
+                    else if section == "condition_node_params" { style.condition.push("$pair ") }
+                }
+            }
+        }
+    }
+    true
+}
+
+priv fn dump_edge(mut out: str, id: u64, child: u64, label: str, missing: bool, style: GraphStyle) {
+    let suffix = if missing { ", missing" } else { "" }
+    let color = if missing { style.yes } else { style.no }
+    out.push("    $id -> $child [label=\"$label$suffix\" color=\"$color\"]\n")
+}
+
+priv fn dump_node(nodes: [Node], root: u64, map: DataFeatures, stats: bool, format: u32, style: GraphStyle, masks: [u32],
+                  values: [f32], width: u64, pos: u64, depth: u64, mut remaining: u64, mut out: str) -> bool {
+    if depth > 256 || pos >= nodes.len() || remaining == 0 { return false }
+    remaining -= 1
+    let t = nodes[pos]
+    let id = pos - root
+    let json = format == 1
+    let dot = format == 2
+    let leaf = t.left == -1
+    let categorical = !leaf && t.default_left > 1
+    if !leaf && t.feature < 0 { return false }
+    let feature = t.feature.to_u64()
+    let kind = if !leaf && !map.feature_types.is_empty() {
+        if feature >= map.feature_types.len() { return false }
+        map.feature_types[feature]
+    } else { "" }
+    if kind != "" && (kind == "c") != categorical { return false }
+    let indicator = kind == "i"
+    if (!categorical && (std.f32.is_nan(t.value) || (leaf && !std.f32.is_finite(t.value)))) || (stats && (!std.f32.is_finite(t.cover) || !std.f32.is_finite(t.gain))) { return false }
+    if json {
+        for j in 0..depth + 1 { out.push("  ") }
+        out.push("{ \"nodeid\": $id, ")
+    } else if dot {
+        out.push("    $id [ label=\"")
+    } else {
+        if !indicator { for j in 0..depth { out.push("\t") } }
+        out.push("$id:")
+    }
+    if leaf {
+        if t.right != -1 { return false }
+        out.push(if json { "\"leaf\": " } else { "leaf=" })
+        if !dump_leaf(mut out, t.value, values[pos * width..(pos + 1) * width], json) { return false }
+        if stats {
+            let cover = dump_number(t.cover)
+            out.push(if json { " , \"cover\": $cover" } else if dot { "\ncover=$cover" } else { ",cover=$cover" })
+        }
+        out.push(if json { " }" } else if dot { "\" ${style.leaf}]\n" } else { "\n" })
+        return true
+    }
+    if t.left < 0 || t.right < 0 || t.left.to_u64() <= pos || t.right.to_u64() != t.left.to_u64() + 1 ||
+        t.default_left < 0 { return false }
+    let left = t.left.to_u64() - root
+    let right = left + 1
+    let yes = if categorical { right } else { left }
+    let no = if categorical { left } else { right }
+    let missing = if (t.default_left & 1) == 1 { left } else { right }
+    if !map.feature_names.is_empty() && feature >= map.feature_names.len() { return false }
+    let quoted = if map.feature_names.is_empty() { "\"f$feature\"" } else { std.json.encode(map.feature_names[feature]) }
+    let name = quoted[1..quoted.len() - 1]
+    let threshold = if categorical {
+        let codes = Vec.new<u32>()
+        if !category_codes(t.default_left, masks, mut codes) { return false }
+        let text = if json { "[" } else { "{" }
+        for i in 0..codes.len() {
+            if i != 0 { text.push(if json { ", " } else { "," }) }
+            text.push(std.json.encode(codes[i]))
+        }
+        text.push(if json { "]" } else { "}" })
+        text
+    } else if std.f32.is_infinite(t.value) {
+        if t.value < 0.0 { "-Infinity" } else { "Infinity" }
+    } else if !dot && kind == "int" && t.value >= -9223372036854775808.0 && t.value < 9223372036854775808.0 {
+        std.json.encode(std.f64.ceil(t.value.to_f64()).to_i64())
+    } else { dump_number(t.value) }
+    let op = if categorical { ":" } else { "<" }
+    if indicator {
+        let present = if missing == left { right } else { left }
+        if json { out.push("\"depth\": $depth, \"split\": $quoted, \"yes\": $present, \"no\": $missing ") }
+        else if dot { out.push(name) }
+        else { out.push("[$name] yes=$present,no=$missing") }
+    } else if json {
+        out.push("\"depth\": $depth, \"split\": $quoted, \"split_condition\": $threshold, ")
+        out.push("\"yes\": $yes, \"no\": $no, \"missing\": $missing ")
+    } else if dot {
+        out.push("$name$op$threshold")
+    } else {
+        out.push("[$name$op$threshold] yes=$yes,no=$no,missing=$missing")
+    }
+    if stats {
+        let gain = dump_number(t.gain)
+        let cover = dump_number(t.cover)
+        if json { out.push(", \"gain\": $gain, \"cover\": $cover") }
+        else if dot { out.push("\ngain=$gain\ncover=$cover") }
+        else { out.push(",gain=$gain,cover=$cover") }
+    }
+    if json { out.push(", \"children\": [\n") }
+    else if dot {
+        out.push("\" ${style.condition}]\n")
+        dump_edge(mut out, id, left, if categorical { "no" } else { "yes" }, missing == left, style)
+        dump_edge(mut out, id, right, if categorical { "yes" } else { "no" }, missing == right, style)
+        out.push("\n")
+    } else { out.push("\n") }
+    if !dump_node(nodes, root, map, stats, format, style, masks, values, width, root + left, depth + 1, mut remaining, mut out) { return false }
+    if json { out.push(", \n") } else if dot { out.push("\n") }
+    if !dump_node(nodes, root, map, stats, format, style, masks, values, width, root + right, depth + 1, mut remaining, mut out) { return false }
+    if json {
+        out.push("\n")
+        for j in 0..depth + 1 { out.push("  ") }
+        out.push("]}")
+    }
+    true
+}
+
+@export("xgn_dump")
+pub fn dump(nodes: [Node], root: u64, names: [u8], stats: u32, format: u32, mut output: [u8], masks: [u32], opts: [u8]) -> u64 {
+    dump_vector(nodes, root, names, stats, format, [], 0, mut output, masks, opts)
+}
+
+// Vector leaves use the node-major storage returned by vector_step.
+@export("xgn_dump_vector")
+pub fn dump_vector(nodes: [Node], root: u64, names: [u8], stats: u32, format: u32,
+                   values: [f32], width: u64, mut output: [u8], masks: [u32], opts: [u8]) -> u64 {
+    if root >= nodes.len() || format > 2 || width > values.len() / nodes.len() || values.len() != width * nodes.len() { return 0 }
+    let map = try { std.json.decode_bytes<DataFeatures>(names)? } catch { std.json.Bad { .. } => return 0 }
+    let style = GraphStyle {}
+    if !graph_parameters(opts, mut style) { return 0 }
+    let out = if format == 2 { "digraph {\n    graph [ rankdir=TB ]\n${style.graph}\n" } else { "" }
+    let remaining = nodes.len() - root
+    if !dump_node(nodes, root, map, stats != 0, format, style, masks, values, width, root, 0, mut remaining, mut out) { return 0 }
+    if format == 2 { out.push("}") }
+    dump_copy(out, mut output)
+}
+
+@export("xgn_dump_linear")
+pub fn dump_linear(coef: [f32], groups: u64, format: u32, mut output: [u8]) -> u64 {
+    if groups == 0 || coef.len() <= groups || coef.len() % groups != 0 || format > 1 { return 0 }
+    let offset = coef.len() - groups
+    let json = format == 1
+    let out = if json { "  { \"bias\": [\n" } else { "bias:\n" }
+    for i in 0..coef.len() {
+        if i == groups {
+            out.push(if json { "\n    ],\n    \"weight\": [\n" } else { "weight:\n" })
+        }
+        let v = coef[if i < groups { i + offset } else { i - groups }]
+        if !std.f32.is_finite(v) { return 0 }
+        if json {
+            if i != 0 && i != groups { out.push(",\n") }
+            out.push("      ")
+        }
+        out.push(dump_decimal(v, 5))
+        if !json { out.push("\n") }
+    }
+    if json { out.push("\n    ]\n  }") }
+    dump_copy(out, mut output)
+}
+
+priv fn dump_copy(out: str, mut output: [u8]) -> u64 {
+    if output.is_empty() { return out.len() }
+    if output.len() < out.len() { return 0 }
+    for i in 0..out.len() { output[i] = out.byte(i) }
+    out.len()
+}
