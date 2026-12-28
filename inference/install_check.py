@@ -42,6 +42,9 @@ def score():
 def verify(wheel):
     import xgboost as xgb
 
+    if sys.platform == "darwin":
+        # A universal Python can otherwise tag an arm64 Blood build as universal2.
+        assert wheel.name.endswith(f"_{platform.machine()}.whl"), wheel.name
     rng = np.random.default_rng(481)
     train = rng.standard_normal((4096, 7), dtype=np.float32)
     rows = rng.standard_normal((2049, 7), dtype=np.float32)

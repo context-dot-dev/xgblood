@@ -1,6 +1,7 @@
 """Build the two Blood libraries and the CPython buffer extension for a wheel."""
 
 import os
+import platform
 import subprocess
 import sys
 from pathlib import Path
@@ -9,6 +10,8 @@ from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
 
 if sys.platform == "darwin":
+    # Blood emits a host-only dylib even when Python itself is universal2.
+    os.environ["ARCHFLAGS"] = f"-arch {platform.machine()}"
     os.environ.setdefault("MACOSX_DEPLOYMENT_TARGET", "15.0")
     target = ["-mmacosx-version-min=15.0"]
     suffix, loader = "dylib", "@loader_path"
