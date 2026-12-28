@@ -363,6 +363,7 @@ def _model_layout(learner):
             not isinstance(items, list)
             or len(items) not in (0, n_features)
             or not all(isinstance(item, str) for item in items)
+            or (key == "feature_names" and len(set(items)) != len(items))
         ):
             raise ValueError("Invalid feature metadata")
     return n_features, base, alpha
@@ -415,6 +416,7 @@ def from_doc(doc):
             start += len(tree)
         # The C ABI only sees root indices. Metadata retains the JSON layout on export.
         metadata = {"parallel": parallel, "objective": learner["objective"], "score": param["base_score"]}
+        metadata["feature_names"] = tuple(learner.get("feature_names", ()))
         dtype = np.dtype(np.uint32, metadata=metadata)
         nodes = np.concatenate(arrays) if arrays else np.empty(0, dtype=NODE)
         if len(masks) > 1 or "c" in learner["feature_types"]:
@@ -448,7 +450,7 @@ def _objective_config(name, width):
 
 def save(path, nodes, roots, base, objective, n_features):
     doc = to_doc(nodes, roots, base, objective, n_features)
-    Path(path).write_text(json.dumps(doc, separators=(",", ":")))
+    Path(path).write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
 def to_doc(nodes, roots, base, objective, n_features):
@@ -516,7 +518,7 @@ def to_doc(nodes, roots, base, objective, n_features):
     }
     learner = {
         "attributes": {},
-        "feature_names": [],
+        "feature_names": list(metadata.get("feature_names", ())),
         "feature_types": list(encoding.get("types", ())),
         "gradient_booster": {"model": model, "name": "gbtree"},
         "learner_model_param": {

@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xgblood"
+version = "0.1.0"
+description = "CPU prediction for XGBoost tree ensembles in Blood"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "XGBOOST-LICENSE", "BLOOD-LICENSE"]
+dependencies = ["numpy>=2", "py-ubjson>=0.16.1"]
+
+[tool.setuptools]
+packages = ["xgblood", "xgblood.inference"]

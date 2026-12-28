@@ -1,0 +1,114 @@
+{
+  "pandas": "3.1.2",
+  "xgboost": "3.5.0",
+  "cases": {
+    "sklearn": {
+      "sources": [
+        "live",
+        "json",
+        "ubjson",
+        "direct",
+        "prepared_direct",
+        "reexport"
+      ],
+      "imported": {
+        "rejected": [
+          "duplicate",
+          "missing",
+          "renamed",
+          "swapped"
+        ],
+        "max_swap_error_if_positional": 0.9120338559150696
+      },
+      "trained": {
+        "rejected": [
+          "duplicate",
+          "missing",
+          "renamed",
+          "swapped"
+        ],
+        "max_swap_error_if_positional": 0.9766643643379211
+      }
+    },
+    "numeric": {
+      "sources": [
+        "live",
+        "json",
+        "ubjson",
+        "direct",
+        "prepared_direct",
+        "reexport"
+      ],
+      "imported": {
+        "rejected": [
+          "duplicate",
+          "missing",
+          "renamed",
+          "swapped"
+        ],
+        "max_swap_error_if_positional": 0.9589897990226746
+      },
+      "trained": {
+        "rejected": [
+          "duplicate",
+          "missing",
+          "renamed",
+          "swapped"
+        ],
+        "max_swap_error_if_positional": 0.9766643643379211
+      }
+    },
+    "multiindex": {
+      "sources": [
+        "live",
+        "json",
+        "ubjson",
+        "direct",
+        "prepared_direct",
+        "reexport"
+      ],
+      "imported": {
+        "rejected": [
+          "duplicate",
+          "missing",
+          "renamed",
+          "swapped"
+        ],
+        "max_swap_error_if_positional": 0.9589897990226746
+      },
+      "trained": {
+        "rejected": [
+          "duplicate",
+          "missing",
+          "renamed",
+          "swapped"
+        ],
+        "max_swap_error_if_positional": 0.9766643643379211
+      }
+    },
+    "unnamed": {
+      "sources": [
+        "live",
+        "json",
+        "ubjson",
+        "direct",
+        "prepared_direct",
+        "reexport"
+      ],
+      "imported": {
+        "rejected": [
+          "duplicate",
+          "missing"
+        ],
+        "max_swap_error_if_positional": 0.9589897990226746
+      },
+      "trained": {
+        "rejected": [
+          "duplicate",
+          "missing"
+        ],
+        "max_swap_error_if_positional": 0.9766643643379211
+      }
+    }
+  }
+}

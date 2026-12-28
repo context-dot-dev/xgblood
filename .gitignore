@@ -7,3 +7,5 @@ cachedir/
 .pytest_cache/
 .ruff_cache/
 /xgblood/inference/_arrays.so
+/dist/
+/xgblood.egg-info/

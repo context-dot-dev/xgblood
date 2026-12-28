@@ -80,6 +80,7 @@ class Predictor:
             or not x.flags.aligned
             or missing is not None
         ):
+            xb._column_names(x, self._model.feature_names)
             x = xb._matrix(x, missing)
         if x.ndim != 2 or x.shape[1] != self._cols:
             raise ValueError("Incorrect number of features")
