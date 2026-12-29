@@ -13,6 +13,9 @@ pub struct Slot {
 pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) -> u64 {
     if cols == 0 || roots.is_empty() || roots[0] != 0 || nodes.len() > 0x7fffffff { return 0 }
     let levels: Vec<u32> = []
+    // On wide rows, implicit child indices shorten the dependent load chain.
+    // Bound the extra slots across the entire forest to 4 MiB.
+    let extra: u64 = if cols >= 128 { 524288 } else { 0 }
     let start: u64 = 0
     for t in 0..roots.len() {
         let root = roots[t].to_u64()
@@ -40,7 +43,9 @@ pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) ->
             if node.default_left != 0 { flags = 256 }
         }
         let count = if depth <= 10 { (2u64 << depth.to_u64()) - 1 } else { 0 }
-        if count == 0 || count > 4 * size {
+        if count > 4 * size && paired && count <= 32 * size && count - size <= extra {
+            extra -= count - size
+        } else if count == 0 || count > 4 * size {
             if paired && depth <= 32 {
                 count = size
                 flags = 1024
