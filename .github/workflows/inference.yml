@@ -59,6 +59,7 @@ jobs:
           .venv/bin/python -m inference.interchange
           .venv/bin/python -m inference.columns
           .venv/bin/python -m inference.stress
+          .venv/bin/python e2e_update.py
       - uses: actions/upload-artifact@v4
         with:
           name: xgblood-${{ matrix.os }}-cp312
@@ -68,4 +69,5 @@ jobs:
             evidence/inference-interchange.json
             evidence/inference-columns.json
             evidence/inference-stress.json
+            evidence/update.json
           if-no-files-found: error

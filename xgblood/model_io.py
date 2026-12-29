@@ -242,10 +242,15 @@ def _read_tree(data, n_features, index, start, masks):
         types.shape != (n,)
         or not np.isin(types, (0, 1)).all()
         or np.flatnonzero(types).tolist() != data["categories_nodes"]
-        or np.any(types[tree["left"] == -1])
     ):
         raise ValueError("Invalid categorical split types")
-    categorical = types == 1
+    # Pruning keeps split metadata on the parent of two deleted children.
+    leaves = np.flatnonzero((types == 1) & (tree["left"] == -1))
+    if len(leaves):
+        counts = np.bincount(-tree["feature"][deleted] - 1, minlength=n)
+        if np.any(counts[leaves] != 2):
+            raise ValueError("Categorical split on an unpruned leaf")
+    categorical = (types == 1) & (tree["left"] != -1)
     tree["value"][categorical] = 0
     if _parents(tree, n_features) != data["parents"]:
         raise ValueError("Incorrect parent links")
