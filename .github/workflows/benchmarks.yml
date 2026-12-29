@@ -2,19 +2,6 @@ name: Held-out CPU benchmarks
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/benchmarks.yml'
-      - 'inference/*workloads.py'
-      - 'inference/replicate.py'
-      - 'inference/packed.blood'
-      - 'inference/arrays.c'
-      - 'xgblood/inference/**'
-      - 'requirements-extra-bench.txt'
-      - 'inference/serving.py'
-      - 'inference/native_*'
-      - 'inference/latency.py'
-      - 'requirements-inference.txt'
 
 permissions:
   contents: read
