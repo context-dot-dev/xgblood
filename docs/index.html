@@ -26,7 +26,7 @@
           <a class="button" href="#build">Run your model <span aria-hidden="true">↓</span></a>
           <button id="play"><span aria-hidden="true">▶</span> Watch demo <small>0:28</small></button>
         </div>
-        <p class="finding"><a href="#unseen">5.13× faster for one row on Linux ↓</a><br>Geometric mean vs. XGBoost across ten models in warm Python calls.</p>
+        <p class="finding"><a href="#unseen">5.54× faster for one row on Linux ↓</a><br>Geometric mean vs. XGBoost across ten models in warm Python calls.</p>
       </div>
       <figure>
         <svg viewBox="0 0 560 442" role="img" aria-label="The first NYC flights tree. The first test row follows the red path through six splits." id="tree"></svg>
@@ -37,12 +37,13 @@
       <h2 id="unseen-title">Ten real-world models</h2>
       <p>On December 29, 2026, we froze <a href="https://github.com/context-dot-dev/xgblood/commit/d38f4b0f37162e11f842378e2bb0368398ac09af">XGBlood</a> after tuning on eight workloads. We then trained ten new XGBoost models on real datasets we chose for the benchmark. Predictions and raw margins matched exactly on 56,416 held-out rows.</p>
       <div class="filters">
-        <label>Run <select id="run"><option value="release">v0.1.0 wheel</option><option value="original">Original blind test</option><option value="followup">Follow-up</option></select></label>
+        <label>Run <select id="run"><option value="final">v0.1.0 wheel</option><option value="release">Earlier draft</option><option value="original">Original blind test</option><option value="followup">Follow-up</option></select></label>
         <label>Threads <select id="budget"><option>1</option><option selected>4</option></select></label>
       </div>
       <div aria-live="polite">
         <div id="outcome">
-          <p id="release">The Linux wheel won <b>58 of 60 comparisons</b> on these same models. XGBoost was faster on grant acceptance and storm wind speed at 1,024 rows with four threads.</p>
+          <p id="final">The Linux wheel won <b>60 of 60 comparisons</b> by median and 178 of 180 individual runs. Only the first run was blind. Storm wind speed fell to 0.79× in a separate test with three processes sharing four CPUs.</p>
+          <p id="release" hidden>The earlier draft won <b>58 of 60 comparisons</b> on these same models. XGBoost was faster on grant acceptance and storm wind speed at 1,024 rows with four threads.</p>
           <p id="original" hidden>XGBlood won <b>58 of 60 comparisons</b>. It lost twice on hotel pricing at 1,024 rows, taking about 1% longer on one thread and 18% longer on four.</p>
           <p id="followup" hidden>On the same ten models, XGBlood won <b>60 of 60 comparisons</b> by median and 179 of 180 individual runs. Hotel pricing at 1,024 rows reached 1.38× on one thread. Four threads were a near tie at 1.03×, with one run at 0.93×.</p>
         </div>
@@ -53,7 +54,7 @@
         </table>
       </div>
       <p>Each cell shows the median of three latency ratios, one per Boat VM. Across both thread budgets, the original geometric means were <b>6.11×</b> for one row, <b>4.04×</b> for 32 and <b>1.94×</b> for 1,024. Excluding the two sparse models (lecture ranking and pet names), the last figure was <b>1.52×</b>.</p>
-      <p>We optimized wide batches on a separate synthetic workload before repeating the same ten tests. The follow-up geometric means were <b>5.75×</b>, <b>4.18×</b> and <b>1.98×</b>. For the release wheel, we measured <b>5.13×</b>, <b>4.00×</b> and <b>2.02×</b>. All runs used unpinned Linux VMs. Hardware and load varied between runs.</p>
+      <p>We optimized wide batches on a separate synthetic workload before repeating the same ten tests. The follow-up geometric means were <b>5.75×</b>, <b>4.18×</b> and <b>1.98×</b>. For the release wheel, we measured <b>5.54×</b>, <b>3.89×</b> and <b>2.13×</b>. All runs used unpinned Linux VMs. Hardware and load varied between runs.</p>
       <p>We timed <code>Booster.inplace_predict</code> and <code>plan.predict</code> on identical inputs. The timer includes Python overhead, validation and output allocation. We prepared the inputs, loaded the models and built the sparse index before timing. XGBlood uses one thread below 1,024 rows.</p>
       <a href="https://github.com/context-dot-dev/xgblood/tree/main/evidence/unseen">Inspect the protocol and raw samples ↗</a>
     </section>

@@ -141,6 +141,7 @@ def main():
         audit(EVIDENCE / "pilot", manifests)
         audit(EVIDENCE / "followup", manifests)
         audit(EVIDENCE / "release", manifests)
+        audit(EVIDENCE / "final", manifests)
     elif args.run == "all":
         for slot in range(10):
             run_slot(slot)

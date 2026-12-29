@@ -41,13 +41,13 @@ The model loader validates scalar-leaf tree ensembles, including multiclass, par
 
 The [dense scorer](../src/packed.blood) packs shallow trees as complete arrays when the expansion is small. For irregular or deeper trees with adjacent children, one eight-byte slot stores the split and the left child index. The right child is the next slot. A row that reaches a leaf early stays there while the other rows in its group of eight finish. This format supports up to 16,384 features, 65,535 nodes per tree and depth 32. Other trees retain explicit links.
 
-The [CSR scorer](../src/sparse.blood) indexes the path each tree takes when all features are missing. The first sparse call builds that index. Each row starts with the corresponding leaf values. For each stored feature, the scorer finds the earliest split where the row would leave a default path, then traverses only the affected subtrees. Each worker reuses one row of scratch space. Both scorers add the leaf values in model order.
+The [CSR scorer](../src/sparse.blood) indexes the path each tree takes when all features are missing. The first sparse call builds that index. When a canonical CSR matrix stores every entry, the validated values already form a dense row-major array and go straight to the dense scorer. Each row starts with the corresponding leaf values. For each stored feature, the scorer finds the earliest split where the row would leave a default path, then traverses only the affected subtrees. Each worker reuses one row of scratch space. Both scorers add the leaf values in model order.
 
 Direct CSR scoring requires a single numeric output, float32 data, sorted unique column indices and aligned contiguous buffers with int32 indices and row pointers. The plan limits scratch space for features to 4 MiB per worker (1,048,576 columns). Other sparse layouts, explicit missing sentinels and base margins may allocate a dense matrix. Use dense arrays for dense data. Converting dense data to CSR can slow prediction and can change zeros into missing entries. Absent entries and stored NaNs are missing. Stored zeros are values.
 
-A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. For small outputs the calling thread scores a range too. Temporary prediction buffers total at most 64 KiB. Larger outputs go directly into disjoint slices. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
+A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. For outputs up to 64 KiB, the caller and workers claim small blocks as they finish. With 128 or more columns each worker checks its own block for infinities and NaNs. No outputs reach the caller if any block fails validation. Larger outputs go directly into disjoint slices. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
 
-For single-output numeric forests with at least 4,096 packed slots and dense inputs of 1,024–8,192 rows and up to 32 columns, the scorer looks for identical rows. It compares every feature bit before sharing a prediction. If at least one row in sixteen repeats, it scores the compact batch and restores the original order. All work happens inside the timed call. No predictions persist between calls. This helps visits and MovieLens, where repeated input vectors are common.
+For single-output numeric forests with at least 4,096 packed slots and a packed size of at least 1,024 input rows, using dense inputs of 1,024–8,192 rows and up to 32 columns, the scorer looks for identical rows. It compares every feature bit before sharing a prediction. If at least one row in sixteen repeats, it scores the compact batch and restores the original order. All work happens inside the timed call. No predictions persist between calls. This helps visits and MovieLens, where repeated input vectors are common.
 
 ## Ten-model blind benchmark
 
@@ -94,11 +94,50 @@ We also repeated [the original eight tuning workloads](#eight-model-replication)
 
 ### Linux wheel
 
-We installed the [0.1.0 wheel](https://github.com/context-dot-dev/xgblood/releases) on ten fresh eight-vCPU Linux VMs and repeated the frozen protocol. The model and input hashes match the blind run. The [raw samples](../evidence/unseen/release) include SHA-256 hashes of both native libraries in the wheel. Scores and margins matched exactly across 56,416 held-out rows.
+We installed the [0.1.0 wheel](https://github.com/context-dot-dev/xgblood/releases/tag/v0.1.0) on ten fresh eight-vCPU Linux VMs and repeated the frozen protocol. The [samples](../evidence/unseen/final) include hashes of both native libraries. The model and input hashes match the original run. Predictions and margins matched exactly on 56,416 held-out rows.
 
-The wheel won 58 of 60 medians and 175 of 180 individual comparisons. Geometric means were 5.13×, 4.00× and 2.02× at 1, 32 and 1,024 rows. At 1,024 rows and four threads, grant acceptance scored 0.90× and storm wind speed scored 0.88×. Hotel pricing scored 1.37× on one thread and 1.68× on four. Machine placement and load varied between rounds. This is a repeat on familiar models and does not isolate a packaging effect.
+| Linux build | 1 row | 32 rows | 1,024 rows | Faster medians | Faster individual runs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Draft at 2d7b865](../evidence/unseen/release) | 5.13× | 4.00× | 2.02× | 58/60 | 175/180 |
+| [Release wheel](../evidence/unseen/final) | 5.54× | 3.89× | 2.13× | 60/60 | 178/180 |
 
-To reproduce this run with an installed wheel, run from a clean directory outside the source checkout. Copy the checkout’s `inference/` and `evidence/unseen/` directories into it. Install the wheel and the checkout’s `requirements-extra-bench.txt` into the same Python 3.12 environment. Run `OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 python -m inference.unseen --run`. Use `--run 0` through `--run 9` to distribute the work across separate hosts.
+These are geometric means of the median speedups over XGBoost 3.5.0. The draft lost at four threads and 1,024 rows on grants (0.90×) and storms (0.88×). The release measured 1.84× and 1.44× respectively. Two individual repeats favored XGBoost on hotel pricing and baseball. The release was tuned on familiar models. Different VMs and load make comparisons between rounds noisy, including the decrease at 32 rows.
+
+On [the eight earlier workloads](../evidence/replication/final), the same wheel won 48/48 medians and 144/144 individual comparisons. We used one fresh VM per workload, with three repeats on that VM. Predictions and margins matched exactly on another 140,663 rows.
+
+To reproduce the wheel measurements, install the wheel and the checkout’s `requirements-extra-bench.txt` in the same Python 3.12 environment. Copy `inference/` and `evidence/unseen/` into an empty directory outside the checkout and run these commands there. Use `--run 0` through `--run 9` to distribute the ten-model protocol across separate hosts.
+
+```sh
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+python -m inference.unseen --run
+for model in flights diamonds visits movies birds movielens reviews births; do
+  python -m inference.replicate --cases "$model" --repeat 3 --out "build/replication/$model"
+done
+```
+
+#### Sharing four CPUs
+
+We also [alternated the draft, release and XGBoost](../evidence/packing/final) in separate processes restricted to the same four virtual CPUs. Each row below covers three fresh VMs. We took the median of three within-VM latency ratios at 1,024 rows and four threads. Higher than 1× favors the release.
+
+| Workload | Release vs draft | Release vs XGBoost |
+| --- | ---: | ---: |
+| Grant acceptance | 1.73× | 1.77× |
+| Storm wind speed | 1.10× | 0.79× |
+| Hotel pricing | 1.53× | 1.72× |
+| Birth counts | 1.46× | 1.54× |
+
+Across all batch sizes and thread budgets, the release beat the draft in 13/24 medians and XGBoost in 23/24. Its largest median slowdown against the draft was 0.97× for 32 grant applications on one thread. Rotating and reversing the process order does not fully balance which process ran immediately before each call.
+
+Storms was sensitive to scheduling. With no deliberate pause, its three ratios against XGBoost were 0.79×, 1.03× and 0.77×. In a [separate diagnostic](../evidence/packing/rest) on three more VMs, pausing for 10 ms before each engine’s block changed the median to 2.58×. The pause was outside the timer. It can change both worker wake-up costs and overlap between thread pools. These runs cannot isolate either effect.
+
+To repeat the comparison from the checkout, build the [Linux wheels](#build-and-verify) at `2d7b865` and `v0.1.0`. Install each into a separate directory with `python -m pip install --no-deps --target DIR WHEEL`. With the benchmark requirements and thread settings above, run
+
+```sh
+taskset -c 0-3 python -m inference.compare_revisions \
+  --baseline /path/to/draft --candidate /path/to/release --case storms --repeat 0
+```
+
+Repeat with indices 1 and 2 and cases `grants`, `hotel` and `births`. For the storms diagnostic, save the first reports before repeating with `--rest-ms 10`. Both commands write `build/<case>-<repeat>.json`.
 
 ### Direct revision comparison
 
@@ -114,7 +153,7 @@ The [pilot comparison](../evidence/packing/pilot) showed that expanding trees fo
 
 ### Reproduce the ten models
 
-Use the [source prerequisites](../README.md#build-from-source). Run commands from the repository root. The audit needs only uv, Python and NumPy. It verifies the frozen files, recomputes every ten-model p50 ratio and confidence interval, and compares model and input hashes across all four rounds.
+Use the [source prerequisites](../README.md#build-from-source). Run commands from the repository root. The audit needs only uv, Python and NumPy. It verifies the frozen files, recomputes every ten-model p50 ratio and confidence interval, and compares model and input hashes across all five archived rounds.
 
 ```sh
 make verify-unseen

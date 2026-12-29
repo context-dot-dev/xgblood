@@ -151,6 +151,11 @@ class Predictor:
             *xb._slice_of(out),
             margin,
         )
+        if status == 2:
+            dense = buffers[2].reshape(x.shape)
+            status = self._score(dense, out, margin)
+            if status != 1:
+                raise ValueError("Dense prediction failed")
         if status < 0:
             raise ValueError("Invalid CSR input")
         return out if status else None

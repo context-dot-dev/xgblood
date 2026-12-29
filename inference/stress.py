@@ -251,7 +251,25 @@ def main():
         loaded = load_model(path, threads=4)
         complete = np.nan_to_num(wide_rows)
         np.testing.assert_array_equal(loaded.predict(complete), wide_model.inplace_predict(complete))
+        for n in (1023, 1024, 1025):
+            batch = complete[:n].copy()
+            batch[n // 2] = np.nan
+            np.testing.assert_array_equal(loaded.predict(batch), wide_model.inplace_predict(batch))
+            for index, value in ((0, np.inf), (n // 2, -np.inf), (-1, np.inf)):
+                invalid = batch.copy()
+                invalid[index, -1] = value
+                out = np.full(n, -1.0, dtype=np.float32)
+                with np.testing.assert_raises(ValueError):
+                    loaded.predict(invalid, out=out)
+                np.testing.assert_array_equal(out, -1.0)
+    stored = csr_matrix(rows)
+    assert stored.nnz == rows.size
+    stored.data[::19] = 0
+    almost_full = stored.copy()
+    almost_full.eliminate_zeros()
     errors = {
+        "csr_all_stored": check_batches(model, stored),
+        "csr_absent_zeros": check_batches(model, almost_full),
         "wide_dense": check_batches(wide_model, wide_rows),
         "repeated_rows": check_batches(deep, repeated),
         "depth_12": check_batches(deep, rows),
