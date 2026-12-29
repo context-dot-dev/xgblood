@@ -19,17 +19,41 @@ _slice = (c.c_void_p, c.c_size_t)
 _pack = _lib.xgb_pack
 _pack.argtypes = (*_slice, *_slice, c.c_uint64, *_slice)
 _pack.restype = c.c_uint64
+_index = _lib.xgb_csr_index
+_index.argtypes = _slice * 5
+_index.restype = c.c_uint64
+_sparse = _lib.xgb_score_csr
+_sparse.argtypes = (
+    *(_slice * 4),
+    c.c_float,
+    c.c_uint64,
+    c.c_uint32,
+    *(_slice * 4),
+    c.c_bool,
+)
+_sparse.restype = c.c_int32
 
 
 class Predictor:
     """Snapshot of a model. Calls can share a plan, but must use separate outputs."""
 
-    __slots__ = ("_cols", "_model", "_score", "_slots", "_softmax", "_width")
+    __slots__ = (
+        "_csr",
+        "_threads",
+        "_cols",
+        "_model",
+        "_score",
+        "_slots",
+        "_softmax",
+        "_width",
+    )
 
     def __init__(self, model, threads):
         threads = operator.index(threads)
         if not 1 <= threads <= 4096:
             raise ValueError("Expected 1 to 4096 threads")
+        self._csr = None
+        self._threads = threads
         self._cols = model.n_features
         self._width = len(model.base)
         self._softmax = model.objective == "multi:softmax"
@@ -68,7 +92,69 @@ class Predictor:
     @property
     def packed_bytes(self):
         """Additional tree storage in bytes. Zero when using ordinary traversal."""
-        return 0 if self._slots is None else self._slots.nbytes
+        size = 0 if self._slots is None else self._slots.nbytes
+        if self._csr is not None:
+            size += sum(a.nbytes for a in self._csr)
+        return size
+
+    def _predict_csr(self, x, out, margin):
+        if x.ndim != 2 or x.shape[1] != self._cols:
+            raise ValueError("Incorrect number of features")
+        buffers = (x.indptr, x.indices, x.data)
+        for a, dtype in zip(buffers, (np.int32, np.int32, np.float32)):
+            if (
+                type(a) is not np.ndarray
+                or a.ndim != 1
+                or a.dtype != dtype
+                or not a.flags.c_contiguous
+                or not a.flags.aligned
+            ):
+                return None
+        if out is None:
+            out = np.empty(x.shape[0], dtype=np.float32)
+        elif (
+            type(out) is not np.ndarray
+            or out.shape != (x.shape[0],)
+            or out.dtype != np.float32
+            or not out.flags.carray
+            or any(np.shares_memory(out, a) for a in buffers)
+        ):
+            raise ValueError("Invalid or overlapping output buffer")
+        model = self._model
+        if self._csr is None:
+            offsets = np.empty(self._cols + 1, dtype=np.uint32)
+            defaults = np.empty(len(model.roots), dtype=np.float32)
+            args = (
+                *xb._slice_of(model.nodes),
+                *xb._slice_of(model.roots),
+                *xb._slice_of(offsets),
+                *xb._slice_of(defaults),
+            )
+            count = _index(*args, None, 0)
+            links = np.empty(count, dtype=np.uint32)
+            if _index(*args, *xb._slice_of(links)) != count:
+                raise ValueError("Invalid sparse tree index")
+            for a in (offsets, defaults, links):
+                a.flags.writeable = False
+            self._csr = offsets, defaults, links
+        offsets, defaults, links = self._csr
+        status = _sparse(
+            *xb._slice_of(model.nodes),
+            *xb._slice_of(offsets),
+            *xb._slice_of(defaults),
+            *xb._slice_of(links),
+            model.base[0],
+            self._threads,
+            xb.io.OBJECTIVES[model.objective],
+            *xb._slice_of(buffers[0]),
+            *xb._slice_of(buffers[1]),
+            *xb._slice_of(buffers[2]),
+            *xb._slice_of(out),
+            margin,
+        )
+        if status < 0:
+            raise ValueError("Invalid CSR input")
+        return out if status else None
 
     def predict(
         self, x, *, output_margin=False, out=None, missing=None, base_margin=None
@@ -82,6 +168,19 @@ class Predictor:
             or missing is not None
         ):
             xb._column_names(x, self._model.feature_names)
+            if (
+                self._score is not None
+                and self._width == 1
+                and not self._softmax
+                and self._cols <= 1_048_576
+                and missing is None
+                and base_margin is None
+                and hasattr(x, "tocoo")
+                and getattr(x, "format", None) == "csr"
+            ):
+                result = self._predict_csr(x, out, output_margin)
+                if result is not None:
+                    return result
             x = xb._matrix(x, missing)
         if x.ndim != 2 or x.shape[1] != self._cols:
             raise ValueError("Incorrect number of features")

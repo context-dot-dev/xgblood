@@ -13,10 +13,13 @@ from scipy.sparse import csr_matrix
 
 from xgblood.inference import load_model, prepare
 
+from .verify import tree_depth
+
 SEED = 30827
 WORKERS = 8
 CALLS = 64
 BATCHES = (1, 7, 8, 9, 1023, 1024, 1025, 2049)
+PACKED_BATCHES = (0, 32, *BATCHES)
 
 
 def malformed(raw):
@@ -149,6 +152,62 @@ def concurrent(folder, model, rows):
         return max(pool.map(exercise, range(WORKERS)))
 
 
+def check_batches(model, rows):
+    plan = prepare(model, threads=4)
+    assert plan.packed_bytes
+    reference = [
+        model.inplace_predict(rows, predict_type=t) for t in ("value", "margin")
+    ]
+
+    def exercise(n):
+        start = n % WORKERS
+        batch = slice(start, start + n)
+        out = np.empty(n, dtype=np.float32)
+        worst = 0.0
+        for raw in (False, True):
+            expected = reference[raw][batch]
+            got = plan.predict(rows[batch], output_margin=raw, out=out)
+            assert got is out
+            np.testing.assert_allclose(
+                got, expected, rtol=1e-6, atol=1e-6, equal_nan=False
+            )
+            worst = max(worst, float(np.max(np.abs(got - expected), initial=0)))
+        return worst
+
+    with ThreadPoolExecutor(4) as pool:
+        return max(pool.map(exercise, PACKED_BATCHES))
+
+
+def check_sparse(x, y, rows):
+    def wide(values):
+        i, j = np.nonzero(~np.isnan(values))
+        cols = np.linspace(1, 8191, values.shape[1], dtype=np.int32)
+        return csr_matrix((values[i, j], (i, cols[j])), shape=(len(values), 8192))
+
+    x, y = x.copy(), y.copy()
+    x[::4, -1], y[::4] = 0, 1
+    x[1::4, -1], y[1::4] = np.nan, 0
+    model = xgb.train(
+        {"objective": "binary:logistic", "nthread": 1, "max_depth": 6},
+        xgb.DMatrix(wide(x), label=y, nthread=1),
+        8,
+    )
+    plan = prepare(model)
+    # Absent, explicitly zero, and stored NaN in the last feature.
+    probe = csr_matrix(([0, np.nan], [8191, 8191], [0, 0, 1, 2]), (3, 8192), dtype="f")
+    expected = model.inplace_predict(probe)
+    assert expected[0] == expected[2] != expected[1]
+    np.testing.assert_allclose(plan.predict(probe), expected, rtol=1e-6, atol=1e-6)
+    duplicate = csr_matrix(([1, 2, -1], [8191, 0, 8191], [0, 3]), (1, 8192), dtype="f")
+    np.testing.assert_allclose(
+        plan.predict(duplicate), expected[1:2], rtol=1e-6, atol=1e-6
+    )
+    invalid = csr_matrix(([np.inf], [0], [0, 1]), (1, 8192), dtype="f")
+    with np.testing.assert_raises(ValueError):
+        plan.predict(invalid)
+    return check_batches(model, wide(rows))
+
+
 def main():
     assert xgb.__version__.startswith("3.5.") and not xgb.build_info().get("BLOOD")
     rng = np.random.default_rng(SEED)
@@ -165,6 +224,19 @@ def main():
         folder = Path(tmp)
         rejected = check_invalid(folder, model, x, y)
         worst = concurrent(folder, model, rows)
+    deep = xgb.train(
+        {"objective": "binary:logistic", "nthread": 1, "max_depth": 12}, data, 32
+    )
+    assert max(tree_depth(json.loads(t)) for t in deep.get_dump(dump_format="json")) == 12
+    repeated = rows[rng.integers(0, 271, len(rows))]
+    repeated[1::8, 0] = -0.0
+    repeated[2::8, 0] = 0.0
+    assert prepare(deep).packed_bytes >= 4096 * 8
+    errors = {
+        "repeated_rows": check_batches(deep, repeated),
+        "depth_12": check_batches(deep, rows),
+        "csr_8192": check_sparse(x, y, rows),
+    }
     report = {
         "xgboost": xgb.__version__,
         "seed": SEED,
@@ -173,7 +245,12 @@ def main():
         "calls": CALLS * WORKERS,
         "batches": BATCHES,
         "prediction_threads": 2,
-        "max_abs_error": worst,
+        "packed": {
+            "batches": PACKED_BATCHES,
+            "prediction_threads": 4,
+            "max_abs_error": errors,
+        },
+        "max_abs_error": max(worst, *errors.values()),
     }
     path = Path("evidence/inference-stress.json")
     path.write_text(json.dumps(report, indent=2) + "\n")

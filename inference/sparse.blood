@@ -1,0 +1,128 @@
+namespace xgblood
+
+// A row can depart from the all-missing path only at a split whose
+// feature is present. Group these splits by feature, keeping tree order
+// for the final floating-point accumulation.
+@export("xgb_csr_index")
+pub fn csr_index(nodes: [Node], roots: [u32], mut offsets: [u32], mut defaults: [f32], mut links: [u32]) -> u64 {
+    // Count splits in u32 (at most one per validated node), then address triples in u64.
+    for count in mut offsets { count = 0 }
+    for t in 0..roots.len() {
+        let p = roots[t].to_u64()
+        while nodes[p].left != -1 {
+            let node = nodes[p]
+            offsets[node.feature.to_u64()] += 1
+            p = (if node.default_left != 0 { node.left } else { node.right }).to_u64()
+        }
+        defaults[t] = nodes[p].value
+    }
+    for i in 1..offsets.len() { offsets[i] += offsets[i-1] }
+    let total = 3 * offsets[offsets.len()-1].to_u64()
+    if links.len() != total { return total }
+    for t in 0..roots.len() {
+        let p = roots[t].to_u64()
+        while nodes[p].left != -1 {
+            let node = nodes[p]
+            let f = node.feature.to_u64()
+            offsets[f] -= 1
+            let i = 3 * offsets[f].to_u64()
+            // Each entry stores a tree, the split with its default direction, and its threshold.
+            links[i] = t.to_u32()
+            links[i+1] = p.to_u32() | (if node.default_left != 0 { 0x80000000u32 } else { 0u32 })
+            links[i+2] = std.f32.to_bits(node.value)
+            p = (if node.default_left != 0 { node.left } else { node.right }).to_u64()
+        }
+    }
+    total
+}
+
+@overflow(wrap)
+priv fn csr_rows(nodes: [Node], offsets: [u32], defaults: [f32], links: [u32], base: f32,
+                 ptr: [i32], indices: [i32], values: [f32], mut out: [f32]) {
+    let x = Vec.filled<f32>(offsets.len()-1, std.f32.NAN)
+    let first = Vec.filled<u32>(defaults.len(), 0xffffffff)
+    let active = Vec.filled<u32>(defaults.len(), 0)
+    let weights = Vec.filled<f32>(defaults.len(), 0.0)
+    for t in 0..defaults.len() { weights[t] = defaults[t] }
+    for r in 0..out.len() {
+        let count: u64 = 0
+        let begin = ptr[r].to_u64()
+        let end = ptr[r+1].to_u64()
+        for k in begin..end {
+            let f = indices[k].to_u64()
+            let v = values[k]
+            if std.f32.is_nan(v) { continue }
+            x[f] = v
+            let i = 3 * offsets[f].to_u64()
+            while i < 3 * offsets[f+1].to_u64() {
+                let t = links[i].to_u64()
+                let key = links[i+1]
+                let split = key & 0x7fffffff
+                // Packing validated increasing child IDs. The smallest divergent
+                // split therefore comes first even if features repeat.
+                if (v < std.f32.from_bits(links[i+2])) != ((key >> 31) != 0) && split < first[t] {
+                    if first[t] == 0xffffffff {
+                        active[count] = t.to_u32()
+                        count += 1
+                    }
+                    first[t] = split
+                }
+                i += 3
+            }
+        }
+        for j in 0..count {
+            let t = active[j].to_u64()
+            let node = nodes[first[t].to_u64()]
+            first[t] = 0xffffffff
+            let p = (if node.default_left != 0 { node.right } else { node.left }).to_u64()
+            while nodes[p].left != -1 {
+                let n = nodes[p]
+                let v = x[n.feature.to_u64()]
+                let left = if std.f32.is_nan(v) { n.default_left != 0 } else { v < n.value }
+                p = (if left { n.left } else { n.right }).to_u64()
+            }
+            weights[t] = nodes[p].value
+        }
+        let sum = base
+        for w in weights { sum += w }
+        for j in 0..count {
+            let t = active[j].to_u64()
+            weights[t] = defaults[t]
+        }
+        out[r] = sum
+        for k in begin..end { x[indices[k].to_u64()] = std.f32.NAN }
+    }
+}
+
+@export("xgb_score_csr")
+pub fn score_csr(nodes: [Node], offsets: [u32], defaults: [f32], links: [u32], base: f32,
+                 threads: u64, objective: u32, ptr: [i32], indices: [i32], values: [f32],
+                 mut out: [f32], margin: bool) -> i32 {
+    if ptr.len() != out.len()+1 || indices.len() != values.len() || ptr[0] != 0 ||
+        ptr[out.len()] < 0 || ptr[out.len()].to_u64() != values.len() || threads == 0 { return -1 }
+    let canonical = true
+    for r in 0..out.len() {
+        if ptr[r] > ptr[r+1] || ptr[r+1].to_u64() > indices.len() { return -1 }
+        let previous: i32 = -1
+        for k in ptr[r].to_u64()..ptr[r+1].to_u64() {
+            if indices[k] < 0 || indices[k].to_u64()+1 >= offsets.len() ||
+                (std.f32.to_bits(values[k]) & 0x7fffffff) == 0x7f800000 { return -1 }
+            if indices[k] <= previous { canonical = false }
+            previous = indices[k]
+        }
+    }
+    if !canonical { return 0 }
+    if threads > 1 && out.len() >= 1024 {
+        let block = (out.len()+threads-1)/threads
+        provide { std.tasks.Tasks = std.tasks.PoolTasks } {
+            std.tasks.par_for_chunks_mut(mut out, block, |part: u64, mut chunk: [f32]| -> () {
+                let start = part*block
+                csr_rows(nodes, offsets, defaults, links, base, ptr[start..start+chunk.len()+1], indices, values, mut chunk)
+            })
+        }
+    } else {
+        csr_rows(nodes, offsets, defaults, links, base, ptr, indices, values, mut out)
+    }
+    if !margin { provide { Math } { transform(mut out, 1, objective) } }
+    1
+}

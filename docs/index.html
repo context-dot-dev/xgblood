@@ -60,7 +60,7 @@
         <thead><tr><th>Model</th><th>1 row</th><th>32 rows</th><th>1,024 rows</th></tr></thead>
         <tbody id="measurements"></tbody>
       </table>
-      <p>The depth-12 model and sparse text show why batch size matters. XGBlood converts sparse rows to dense arrays inside each call. For fewer than 1,024 rows it scores serially even with a larger thread budget.</p>
+      <p>The movie model uses depth-12 trees. The reviews model scores 8,192 text features directly from sparse rows. Both run on one thread below 1,024 rows, even with a larger thread budget.</p>
       <a href="https://github.com/context-dot-dev/xgblood/tree/main/evidence/replication">Inspect the eight workloads ↗</a>
     </section>
     <section id="build">
