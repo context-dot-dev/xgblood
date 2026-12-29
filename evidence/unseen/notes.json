@@ -1,0 +1,12 @@
+{
+ "taxi":["Chicago taxi tips","Binary classification","A random quarter of rides. Predict whether a rider left a tip from the recorded trip attributes."],
+ "hotel":["Hotel room rates","Regression","Hold out arrivals from June through August 2017. Omit assigned room, booking changes, historical rates and waiting time. The table is a retrospective booking sample."],
+ "grants":["Grant acceptance","Binary classification","A random quarter of applications. Dense features include indicators and one-hot categories. Applicants and sponsors can recur."],
+ "checks":["R package check time","Regression","A random quarter of CRAN packages. Predict log(1 + recorded runtime) from package attributes without status or package name. Some recorded runtimes are censored."],
+ "loans":["Loan grade","Seven-class classification","A random quarter of Lending Club loans. Predict grades A–G from application and credit attributes. Excludes rates, repayments and status. Rare grades have few examples."],
+ "grid":["Electricity demand","Regression","Victoria, Australia. Hold out observations after the first 273 days, using current temperature and measured demand one day and one week earlier. A rolling estimate, not a multi-month forecast."],
+ "storms":["Atlantic storm wind","Regression","Estimate wind six hours ahead. Match consecutive observations within storm name and year. Hold out 2016 onward."],
+ "baseball":["Next-season home runs","Poisson count","Aggregate traded players within each season. Predict the following year's home runs for returning players, holding out target seasons from 1990. The source selects long careers."],
+ "lectures":["Lecture ranking","Ranking · CSR","Hold out a quarter of student IDs. Score observed classes within each student using instructor and course attributes. Instructors may recur. Excludes retrieval and sorting."],
+ "pets":["Seattle pet names","Binary classification · CSR","Predict cat or dog from a name. Hold out a quarter of unique normalized names. Fit character TF-IDF on training names only. Names repeat within the test set."]
+}

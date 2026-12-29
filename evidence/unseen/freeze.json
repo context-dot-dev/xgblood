@@ -1,0 +1,11 @@
+{
+  "git": "d38f4b0f37162e11f842378e2bb0368398ac09af",
+  "utc": "2026-12-29T06:14:33.214731+00:00",
+  "sha256": {
+    "source.tar.gz": "34c582d3f8ad18cebc8166dba87c25af64735bc3e88c8924b21994a1b727613c",
+    "blind.py": "ffab1b4f85004092e79388e023d004691e80297aeacdac917e6ed7c0c53bccd2",
+    "data_sha.json": "f5a292482aaa9d2c87f6189fd8d161c48af8839f24e5cf9b76cdf23fc1b35143",
+    "run.sh": "ffc468395a296621d8a0e3005dbce6f79920a392dcb7fde5a6f29dff1400da71",
+    "protocol.txt": "65f2bc14449cfe115cacc2b3cc388135507e7e3e57a1c7caa0e9037a303848df"
+  }
+}

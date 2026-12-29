@@ -1,6 +1,6 @@
 # XGBlood implementation and verification
 
-[Back to XGBlood](../README.md) · [Prediction benchmarks](#held-out-cpu-benchmarks) · [Build](#build-and-run) · [Test coverage](#coverage-and-limits) · [Training and prediction](#performance)
+[Back to XGBlood](../README.md) · [Prediction benchmarks](#ten-model-blind-benchmark) · [Build](#build-and-run) · [Test coverage](#coverage-and-limits) · [Training and prediction](#performance)
 
 Run commands from the repository root. In addition to the [prepared CPU predictor](#run-an-existing-model), the partial Blood port of [XGBoost 3.5.0](https://github.com/dmlc/xgboost/tree/v3.5.0) has two entry points.
 
@@ -11,9 +11,9 @@ The [coverage report](../evidence/native-coverage-linux.json) separates CPU, CUD
 
 ## Release notes
 
-This source release focuses on repeated CPU prediction with saved XGBoost tree models. [Build locally](../README.md#quickstart) and open [index.html](index.html) from the checkout for an interactive comparison and a [short demo](xgblood.mp4). No package registry is required for XGBlood itself. CI builds wheels for isolated install checks only.
+This source release focuses on repeated CPU prediction with saved XGBoost tree models. [Build locally](../README.md#quickstart) and open [index.html](index.html) from the checkout for an interactive comparison and a [short demo](xgblood.mp4). No package registry is required for XGBlood itself. The legacy wheel and benchmark workflows are manual only. The project uses Boat and local machines for verification.
 
-* **Batch prediction.** The prepared CPU scorer now evaluates eligible deep trees eight rows at a time. Single-output numeric models can score canonical float32 CSR batches directly.
+* **Batch prediction.** The prepared CPU scorer now evaluates eligible deep trees eight rows at a time and [packs wide models for batches](#wide-model-follow-up). Single-output numeric models can score canonical float32 CSR batches directly.
 * **Input changes.** Named models reject reordered or mislabeled DataFrame columns. Unnamed inputs remain positional. Complex and masked feature arrays now raise an error during prediction and direct training. Convert masked entries to NaN first.
 * **Loading and concurrency.** The prepared loader checks tree structure, categorical splits, version fields and trailing UBJSON data. [The stress run](../evidence/inference-stress.json) rejected 39 malformed models or unsupported inputs and exercised 512 calls from eight workers, sharing plans and reloading files. Additional shared-plan checks compare predictions and raw margins for depth-12 trees and 8,192-column CSR at ten batch sizes from zero to 2,049 rows. Use a separate output per concurrent call. These checks do not make untrusted models safe to load.
 * **Scope.** This is a partial port. The prepared interface excludes linear boosters and vector leaves. There are still [three hardware-dependent GPU tests](https://github.com/context-dot-dev/xgblood/issues/1) and [substantial compatibility code](#coverage-and-limits). No training or GPU speedup is implied by the CPU inference measurements.
@@ -47,6 +47,94 @@ Direct CSR scoring requires a single numeric output, float32 data, sorted unique
 A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. For small outputs the calling thread scores a range too. Temporary prediction buffers total at most 64 KiB. Larger outputs go directly into disjoint slices. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
 
 For single-output numeric forests with at least 4,096 packed slots and dense inputs of 1,024–8,192 rows and up to 32 columns, the scorer looks for identical rows. It compares every feature bit before sharing a prediction. If at least one row in sixteen repeats, it scores the compact batch and restores the original order. All work happens inside the timed call. No predictions persist between calls. This helps visits and MovieLens, where repeated input vectors are common.
+
+## Ten-model blind benchmark
+
+We chose ten datasets after freezing the [predictor at d38f4b0](https://github.com/context-dot-dev/xgblood/commit/d38f4b0f37162e11f842378e2bb0368398ac09af). We fixed the [protocol](../evidence/unseen/protocol.txt), [data hashes](../evidence/unseen/data_sha.json) and [training script](../evidence/unseen/blind.py) before timing anything. The same team selected and ran these workloads. The test measures generalization beyond the eight tuning workloads. It cannot estimate performance across production deployments or model accuracy.
+
+We trained ten XGBoost 3.5.0 ensembles using historical data packaged in rdatasets 0.2.10. Each model ran on three different eight-vCPU Linux VMs from a pool of ten on Boat. Nine reported AMD EPYC and one Ryzen 9 9950X. We did not pin cores or reserve physical hosts. Each repeat used a different seed for choosing batches. Model, training and test input hashes matched across repeats and the later runs.
+
+Each number below is the median of three paired ratios of warm Python p50 times, XGBoost divided by XGBlood. Each triple covers **1 / 32 / 1,024 rows**. Higher is better for XGBlood. The [archived measurements](../evidence/unseen/original) include every timed call.
+
+| Workload | Trees | Features | Test rows | 1 thread | 4 threads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chicago taxi tips | 100 | 22 | 2,500 | 15.41 / 4.85 / 1.63 | 17.87 / 6.35 / 1.59 |
+| Hotel room rates | 400 | 403 | 3,194 | 4.12 / 2.62 / 0.99 | 4.37 / 2.68 / 0.85 |
+| Grant acceptance | 300 | 1,809 | 2,047 | 7.93 / 4.14 / 1.42 | 6.35 / 4.18 / 1.14 |
+| R package check time | 250 | 22 | 3,406 | 2.86 / 3.92 / 2.18 | 3.53 / 3.28 / 2.18 |
+| Loan grade | 840 | 108 | 2,500 | 4.28 / 3.72 / 2.27 | 5.13 / 3.78 / 2.08 |
+| Electricity demand | 600 | 7 | 4,416 | 3.30 / 3.15 / 1.78 | 3.60 / 3.54 / 1.70 |
+| Atlantic storm wind | 200 | 19 | 3,811 | 13.87 / 4.05 / 1.43 | 16.09 / 4.51 / 1.22 |
+| Next-season home runs | 350 | 18 | 4,143 | 4.60 / 3.30 / 1.39 | 4.91 / 3.50 / 1.37 |
+| Lecture ranking | 250 | 1,145 | 18,011 | 5.76 / 4.18 / 4.61 | 5.55 / 4.26 / 2.77 |
+| Seattle pet names | 500 | 12,000 | 12,388 | 6.60 / 6.83 / 8.74 | 7.43 / 7.07 / 6.38 |
+
+**58 of 60** medians and 176 of 180 individual comparisons favored XGBlood. At 1,024 rows the hotel model ran about 1% slower on one thread and 18% slower on four. We kept both losses. Each model and thread budget receives equal weight in the geometric means in the [README](../README.md#prediction-benchmarks). Removing the two sparse models lowers the 1,024-row mean from 1.94× to 1.52×.
+
+The [split notes](../evidence/unseen/notes.json) explain the targets, exclusions and time cutoffs. Repeated features matter. Lecture ranking holds out students, but 16,896 of 18,011 test records have a feature vector also present in training. Pet classification holds out names and has 3,439 distinct vectors among 12,388 test records. These two workloads use CSR input. The dense within-call duplicate optimization does not run on either one. No result cache survives a call.
+
+We pass identical float32 batches to XGBoost’s `Booster.inplace_predict` and XGBlood’s `plan.predict`. One warm-up block precedes 21 timed blocks, with randomized engine order and 31, 11 or 5 calls per block as batch size increases. Timing includes validation and output allocation. It excludes data preparation, training, model loading, index construction and warm-up. One and four threads are budgets. XGBlood scores fewer than 1,024 rows serially. The [harness](../inference/replicate.py) checks all predictions and raw margins to absolute and relative tolerance 1e-6 and checks the timed predictions. The maximum error on 56,416 held-out rows was zero.
+
+Of 180 paired [bootstrap intervals](../inference/latency.py), 172 were entirely above 1× and three were entirely below. Five included 1×. These 95% intervals resample 21 paired blocks within a single run. They do not describe hardware variability, production tail latency or the effect of language choice.
+
+### Wide model follow-up
+
+The 403-feature hotel model used deep, asymmetric trees. We developed the change on a [separate synthetic problem](../inference/compare_revisions.py) with 16 continuous features and five one-hot groups. Eligible forests with 128–16,384 inputs now use a second layout for batches of eight or more. Expanding short paths lets the scorer compute the next child index directly. We keep the compact layout for small calls and cap the extra allocation at 4 MiB per plan. The hotel's packed trees grew from 898,176 to 3,960,072 bytes.
+
+| Ten-model run | Faster medians | Faster individual comparisons | Hotel at 1,024 rows, 1 thread | Hotel at 1,024 rows, 4 threads |
+| --- | ---: | ---: | ---: | ---: |
+| [Original blind test](../evidence/unseen/original) · `d38f4b0` | 58/60 | 176/180 | 0.99× | 0.85× |
+| [Expanded layout pilot](../evidence/unseen/pilot) · `1151c1e` | 60/60 | 179/180 | 1.28× | 1.30× |
+| [Final follow-up](../evidence/unseen/followup) · `e39bab9` | 60/60 | 179/180 | 1.38× | 1.03× |
+
+Only the first run was blind. Each later round used a fresh pool of ten VMs. The final hotel comparison at four threads was close. Its three ratios were 0.93×, 1.03× and 1.30×. The first repeat was the only individual loss in the final ten-model run. Treat the 1.03× median as a near tie. The 60 wins do not establish a faster predictor on every host.
+
+We also repeated [the original eight tuning workloads](#eight-model-replication), using one eight-vCPU VM per model and three repeats per VM. The [pilot](../evidence/replication/pilot) won 46/48 medians. MovieLens and birth counts lost at 1,024 rows with four threads. The [final run](../evidence/replication/followup) won 48/48 medians and 144/144 individual comparisons. Both models use fewer than 128 columns and retained their original layout.
+
+### Direct revision comparison
+
+To isolate changes from VM differences, we ran [three processes](../inference/compare_revisions.py) on each of three fresh VMs per workload. Each process scored identical batches in rotating order. The table shows median within-VM speedups over the previous main branch (`7a05cae`) at 1,024 rows. A ratio below one means the new build took longer.
+
+| Workload | 1 thread | 4 threads |
+| --- | ---: | ---: |
+| Hotel pricing | 1.48× | 1.36× |
+| MovieLens | 0.99× | 1.01× |
+| Birth counts | 0.99× | 1.00× |
+
+The [pilot comparison](../evidence/packing/pilot) showed that expanding trees for every request cost about 10% on single-row hotel calls. In the [final comparison](../evidence/packing/followup), single-row hotel calls took about 2–3% longer than the baseline. We also ran [sequential baseline checks](../evidence/packing/standalone) on the hotel data after the pilot on the same machines. Their absolute times are more sensitive to shifts in load.
+
+### Reproduce the ten models
+
+Use the [source prerequisites](../README.md#quickstart). Run commands from the repository root. The audit needs only uv, Python and NumPy. It verifies the frozen files, recomputes every ten-model p50 ratio and confidence interval, and compares model and input hashes across the three rounds.
+
+```sh
+make verify-unseen
+make reproduce-unseen
+```
+
+The second command rebuilds the models and runs all ten VM assignments sequentially on this machine. Files go to `build/unseen/`. For parallel replication, use `make reproduce-unseen UNSEEN_SLOT=0` through `UNSEEN_SLOT=9` in separate checkouts. Each runs three cases. One host cannot reproduce the between-VM variation. Use `make reproduce BENCH_ARGS="--cases movielens --repeat 3"` for an individual tuning workload.
+
+To compare revisions, build both in separate directories. This example leaves the working checkout and the archived results intact.
+
+```sh
+make bench-env
+baseline=$(mktemp -d)
+git archive 7a05cae | tar -x -C "$baseline"
+py="$PWD/build/bench-env/bin/python"
+make -C "$baseline" inference PYTHON="$py"
+for model in hotel births movielens synthetic; do
+  for repeat in 0 1 2; do
+    OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 "$py" -m inference.compare_revisions \
+      --baseline "$baseline" --case "$model" --repeat "$repeat"
+  done
+done
+```
+
+Each run writes `build/<model>-<repeat>.json`. We used separate VMs for the nine real-model runs. The synthetic case reproduces the development data. To rerun the original blind predictor, extract `d38f4b0` in a separate directory and copy the [frozen script](../evidence/unseen/blind.py), [data hashes](../evidence/unseen/data_sha.json) and [run script](../evidence/unseen/run.sh) to its root. Run `bash run.sh 0` through `bash run.sh 9` there. The frozen script skips existing output files, so start with an empty output directory. The [freeze record](../evidence/unseen/freeze.json) includes the checksum of the source subset used on Boat. The following command recreates that archive.
+
+```sh
+git archive --format=tar.gz d38f4b0 benchmark.py reference.py fixtures.py src xgblood inference Makefile requirements-inference.txt requirements-extra-bench.txt > source.tar.gz
+```
 
 ## Held-out CPU benchmarks
 
@@ -159,7 +247,7 @@ The last two columns use 1,024 rows and a four-thread budget. Predictions and ma
 
 ## Reproduce the held-out runs
 
-The [benchmark workflow](../.github/workflows/benchmarks.yml) builds each case on a separate VM. For a local Linux x86-64 run, install Blood 0.0.22, Clang, Make, GCC, uv and Python 3.12 with headers. Run from the checkout root. Set `BLOOD_CC=clang-16` if the system Clang is too old.
+The [historical benchmark workflow](../.github/workflows/benchmarks.yml) describes how the original jobs ran on separate VMs. For a local Linux x86-64 run, install Blood 0.0.22, Clang, Make, GCC, uv and Python 3.12 with headers. Run from the checkout root. Set `BLOOD_CC=clang-16` if the system Clang is too old.
 
 ```sh
 set -e

@@ -18,6 +18,8 @@ h1,h2,p,figure { margin:0 }
 h1 { font-size:clamp(74px,9.1vw,117px); font-weight:600; line-height:1.04; letter-spacing:-.033em; margin-left:-.06em }
 h1 span,.result strong { color:var(--red) }
 .hero p { margin:24px 0 42px; font-size:clamp(23px,2.7vw,36px); line-height:1.19; letter-spacing:-.032em }
+.hero .finding { margin:32px 0 0; font-size:16px; letter-spacing:-.01em; line-height:1.55; color:var(--muted); text-wrap:balance }
+.finding a { font-size:18px; font-weight:500; color:var(--blue) }
 .actions { gap:24px; white-space:nowrap }
 .button { display:inline-flex; align-items:center; gap:18px; background:var(--ink); color:white; border-radius:7px; padding:13px 19px }
 .button:hover { background:var(--blue); color:white }
@@ -28,11 +30,13 @@ figure::before { position:absolute; content:""; inset:-6% -6% 0; background:radi
 #tree { width:100%; display:block; overflow:visible }
 figcaption { color:var(--muted); font:13px ui-monospace,monospace; text-align:center; margin-top:18px }
 figcaption span { margin:0 5px; color:#898a92 }
-#compare,#replication,#build { border-top:1px solid var(--line); padding:60px 0 72px; scroll-margin-top:10px }
+section:not(.hero) { border-top:1px solid var(--line); padding:60px 0 72px; scroll-margin-top:10px }
 h2 { font-size:clamp(40px,4.25vw,58px); line-height:1.05; letter-spacing:-.037em; font-weight:500 }
 section:not(.hero) > p { max-width:72ch; color:var(--muted); margin:22px 0; letter-spacing:-.015em }
 section:not(.hero) a { color:var(--blue) }
 .filters { gap:20px }
+#outcome { margin:24px 0 0; max-width:72ch; letter-spacing:-.015em }
+#unseen th:first-child { width:42% }
 select { font-size:16px; margin-left:6px; padding:8px; border:1px solid #b2b4bf; border-radius:6px }
 .result { padding:44px 0 24px; gap:6% }
 .result strong { font-size:clamp(78px,8vw,110px); line-height:1; font-weight:520; letter-spacing:-.032em }
@@ -78,7 +82,12 @@ video { width:100%; display:block; aspect-ratio:16/9 }
   .filters { margin-top:24px; font-size:14px }
   .result { padding:32px 0 8px }
   #chart { margin-top:30px; width:100% }
-  #compare,#replication,#build { padding:42px 0 }
+  section:not(.hero) { padding:42px 0 }
+  .hero .finding { font-size:14px; margin-top:24px }
+  .finding a { font-size:16px }
+  #unseen .filters { flex-wrap:wrap; gap:12px }
+  #unseen select { display:block; margin:4px 0 0 }
+  #unseen th:first-child { width:37% }
   body { font-size:16px }
   pre { padding:14px; font-size:14px }
   table { font-size:clamp(12px,3.45vw,16px) }

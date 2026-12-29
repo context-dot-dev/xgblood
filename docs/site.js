@@ -84,24 +84,55 @@ const ratios = {
   "Reviews": [[3.86,3.20,2.33],[3.78,3.20,2.36]],
   "Births": [[3.39,3.11,1.72],[3.39,3.12,1.89]]
 }
-function showTable() {
-  const body = byId("measurements")
+const original = {
+  "Chicago taxi tips": [[15.41,4.85,1.63],[17.87,6.35,1.59]],
+  "Hotel room rates": [[4.12,2.62,0.99],[4.37,2.68,0.85]],
+  "Grant acceptance": [[7.93,4.14,1.42],[6.35,4.18,1.14]],
+  "R package checks": [[2.86,3.92,2.18],[3.53,3.28,2.18]],
+  "Loan grades": [[4.28,3.72,2.27],[5.13,3.78,2.08]],
+  "Electricity demand": [[3.30,3.15,1.78],[3.60,3.54,1.70]],
+  "Storm winds": [[13.87,4.05,1.43],[16.09,4.51,1.22]],
+  "Home runs": [[4.60,3.30,1.39],[4.91,3.50,1.37]],
+  "Lecture ranking": [[5.76,4.18,4.61],[5.55,4.26,2.77]],
+  "Seattle pet names": [[6.60,6.83,8.74],[7.43,7.07,6.38]]
+}
+const followup = {
+  "Chicago taxi tips": [[20.65,5.75,1.54],[20.43,5.62,1.23]],
+  "Hotel room rates": [[3.67,3.53,1.38],[5.43,4.30,1.03]],
+  "Grant acceptance": [[6.25,3.98,1.67],[7.33,4.08,1.17]],
+  "R package checks": [[2.79,4.08,2.77],[2.90,3.69,1.67]],
+  "Loan grades": [[4.17,3.95,2.29],[3.88,3.75,2.38]],
+  "Electricity demand": [[3.12,3.30,1.77],[3.82,3.81,1.60]],
+  "Storm winds": [[9.32,3.50,1.37],[10.51,3.92,1.29]],
+  "Home runs": [[4.78,3.22,1.40],[5.17,3.53,1.08]],
+  "Lecture ranking": [[6.04,4.27,5.83],[6.41,4.47,2.24]],
+  "Seattle pet names": [[4.79,6.25,8.47],[5.83,6.46,7.76]]
+}
+function showTable(body, data, budget) {
   body.replaceChildren()
-  for (const [name, timings] of Object.entries(ratios)) {
+  for (const [name, timings] of Object.entries(data)) {
     const row = body.insertRow()
     const label = document.createElement("th")
     label.scope = "row"
     label.textContent = name
     row.append(label)
-    for (const value of timings[byId("threads").selectedIndex]) {
+    for (const value of timings[budget.selectedIndex]) {
       const cell = row.insertCell()
       cell.textContent = value.toFixed(2) + "×"
       if (value < 1) cell.className = "loss"
     }
   }
 }
-byId("threads").onchange = showTable
-showTable()
+byId("threads").onchange = () => showTable(byId("measurements"), ratios, byId("threads"))
+byId("threads").onchange()
+function showUnseen() {
+  const rerun = byId("run").value === "followup"
+  byId("original").hidden = rerun
+  byId("followup").hidden = !rerun
+  showTable(byId("ten"), rerun ? followup : original, byId("budget"))
+}
+byId("run").onchange = byId("budget").onchange = showUnseen
+showUnseen()
 
 const dialog = document.querySelector("dialog")
 const video = document.querySelector("video")
