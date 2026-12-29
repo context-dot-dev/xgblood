@@ -1,5 +1,19 @@
 namespace xgblood
 
+extern service Math {
+    fn exp(x: f32) -> f32 = "expf";
+}
+
+priv fn logistic_margin(probability: f32) -> f32 {
+    let eps: f32 = 1.0e-6
+    -std.f32.ln(1.0 / std.f32.clamp(probability, eps, 1.0 - eps) - 1.0)
+}
+
+@export("xgb_logit")
+pub fn logit(mut scores: [f32]) {
+    for score in mut scores { score = logistic_margin(score) }
+}
+
 priv fn transform(mut scores: [f32], width: u64, objective: u32) needs { Math } {
     if objective == 2 {
         let row: u64 = 0
@@ -10,7 +24,7 @@ priv fn transform(mut scores: [f32], width: u64, objective: u32) needs { Math } 
             }
             let total: f64 = 0.0
             for i in 0..width {
-                let value = cpu_exp(scores[row + i] - peak)
+                let value = Math.exp(scores[row + i] - peak)
                 total += value.to_f64()
                 scores[row + i] = value
             }
@@ -21,10 +35,10 @@ priv fn transform(mut scores: [f32], width: u64, objective: u32) needs { Math } 
         }
     } else if objective == 1 {
         for score in mut scores {
-            score = 1.0 / (1.0 + cpu_exp(std.f32.min(-score, 88.7)))
+            score = 1.0 / (1.0 + Math.exp(std.f32.min(-score, 88.7)))
         }
     } else if objective == 3 {
-        for score in mut scores { score = cpu_exp(score) }
+        for score in mut scores { score = Math.exp(score) }
     } else if objective == 4 {
         for score in mut scores { score = if score > 0.0 { 1.0 } else { 0.0 } }
     } else if objective == 5 {
@@ -48,7 +62,7 @@ priv fn transform(mut scores: [f32], width: u64, objective: u32) needs { Math } 
             let prediction = scores[row]
             for i in 1..width {
                 let x = scores[row + i]
-                let gap = std.f32.max(x, 0.0) + std.f32.log1p(cpu_exp(-x.abs()))
+                let gap = std.f32.max(x, 0.0) + std.f32.log1p(Math.exp(-x.abs()))
                 prediction += 1.0e-6 + gap
                 scores[row + i] = prediction
             }
@@ -211,14 +225,13 @@ priv fn batch(x: [f32], cols: u64, nodes: [Node], roots: [u32], base: [f32], ini
 
 @export("xgb_predict")
 pub fn predict(x: [f32], cols: u64, nodes: [Node], roots: [u32], base: [f32], initial: [f32], objective: u32, mode: u32, mut out: [f32], masks: [u32]) -> i32 needs { Math } {
-    if cols == 0 || x.len() % cols != 0 || base.len() == 0 || mode > 2 || objective > 7 { return 0 }
+    if cols == 0 || x.len() % cols != 0 || base.len() == 0 || mode > 1 || objective > 7 { return 0 }
     let rows = x.len() / cols
     let width = base.len()
     if initial.len() != 0 && initial.len() != rows * width { return 0 }
-    let stride = if mode == 2 { roots.len() } else { width }
-    if out.len() != rows * stride || roots.len() % width != 0 { return 0 }
+    if out.len() != rows * width || roots.len() % width != 0 { return 0 }
     if roots.len() > 0 && roots[0] != 0 { return 0 }
-    if rows >= 64 && mode != 2 && masks.len() == 0 {
+    if rows >= 64 && masks.len() == 0 {
         let tile = std.num.max(256, 16384 / cols * 16)
         let first: u64 = 0
         while first < rows {
@@ -230,10 +243,8 @@ pub fn predict(x: [f32], cols: u64, nodes: [Node], roots: [u32], base: [f32], in
         return 1
     }
     for row in 0..rows {
-        let offset = row * stride
-        if mode != 2 {
-            for i in 0..width { out[offset + i] = if initial.len() == 0 { base[i] } else { initial[offset + i] } }
-        }
+        let offset = row * width
+        for i in 0..width { out[offset + i] = if initial.len() == 0 { base[i] } else { initial[offset + i] } }
         for tree in 0..roots.len() {
             let root = roots[tree].to_u64()
             let end = if tree + 1 < roots.len() { roots[tree + 1].to_u64() } else { nodes.len() }
@@ -248,11 +259,7 @@ pub fn predict(x: [f32], cols: u64, nodes: [Node], roots: [u32], base: [f32], in
                 if child < 0 || child.to_u64() <= pos || child.to_u64() >= end { return 0 }
                 pos = child.to_u64()
             }
-            if mode == 2 {
-                out[offset + tree] = (pos - root).to_f32()
-            } else {
-                out[offset + tree % width] += nodes[pos].value
-            }
+            out[offset + tree % width] += nodes[pos].value
         }
     }
     if mode == 0 { transform(mut out, width, objective) }

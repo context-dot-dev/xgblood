@@ -152,7 +152,7 @@ def bench(data):
             ),
             cpu,
         )
-    libs = [xgb.core._LIB._name, xi._lib._name, xi.xb._lib._name, xi._arrays.__file__]
+    libs = [xgb.core._LIB._name, xi._lib._name, xi._arrays.__file__]
     return {
         "manifest": meta,
         "platform": platform.platform(),

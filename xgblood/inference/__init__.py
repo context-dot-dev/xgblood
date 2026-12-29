@@ -1,7 +1,6 @@
 """Reusable prediction plans for direct Blood boosters."""
 
 import ctypes as c
-import io
 import json
 import operator
 from functools import partial
@@ -9,12 +8,10 @@ from pathlib import Path
 
 import numpy as np
 
-import xgblood as xb
-
+from .. import _model as xb
 from . import _arrays
 
-_path = Path(xb._lib._name).with_name(f"libxgblood_inference.{xb._ext}")
-_lib = c.CDLL(str(_path))
+_lib = xb._lib
 _slice = (c.c_void_p, c.c_size_t)
 _pack = _lib.xgb_pack
 _pack.argtypes = (*_slice, *_slice, c.c_uint64, *_slice)
@@ -38,20 +35,22 @@ class Predictor:
     """Snapshot of a model. Calls can share a plan, but must use separate outputs."""
 
     __slots__ = (
-        "_csr",
-        "_threads",
         "_cols",
+        "_csr",
+        "_missing",
         "_model",
         "_score",
         "_slots",
         "_softmax",
+        "_threads",
         "_width",
     )
 
-    def __init__(self, model, threads):
+    def __init__(self, model, threads, missing=None):
         threads = operator.index(threads)
         if not 1 <= threads <= 4096:
             raise ValueError("Expected 1 to 4096 threads")
+        self._missing = missing
         self._csr = None
         self._threads = threads
         self._cols = model.n_features
@@ -160,6 +159,8 @@ class Predictor:
         self, x, *, output_margin=False, out=None, missing=None, base_margin=None
     ):
         """Score new rows. An optional writable C-contiguous float32 output is returned by identity."""
+        if missing is None:
+            missing = self._missing
         if (
             type(x) is not np.ndarray
             or x.dtype != np.float32
@@ -222,29 +223,31 @@ class Predictor:
         return out
 
 
-def prepare(model, *, threads=1):
-    """Pack a Blood Booster or snapshot a live xgboost.Booster via its JSON representation."""
+def prepare(model, *, threads=1, early_stopping=True):
+    """Snapshot a live Booster or sklearn estimator, respecting best_iteration by default."""
+    missing = None
+    if hasattr(model, "get_booster"):
+        missing = getattr(model, "missing", None)
+        if missing is not None and np.isnan(missing):
+            missing = None
+        model = model.get_booster()
     if not isinstance(model, xb.Booster):
         if not hasattr(model, "save_raw"):
-            raise TypeError(
-                "Expected a Booster. For sklearn use estimator.get_booster()."
-            )
-        model = xb.Booster(
-            **xb.io.from_doc(json.loads(model.save_raw(raw_format="json")))
-        )
-    return Predictor(model, threads)
+            raise TypeError("Expected an XGBoost Booster or fitted estimator")
+        doc = json.loads(model.save_raw(raw_format="json"))
+        model = xb.Booster(**xb.io.from_doc(doc, early_stopping=early_stopping))
+    return Predictor(model, threads, missing)
 
 
-def load_model(path, *, threads=1):
-    """Read an upstream JSON model or a UBJSON model with optional py-ubjson."""
+def load_model(path, *, threads=1, early_stopping=True):
+    """Read JSON or UBJSON. Set early_stopping=False to score every tree."""
     data = Path(path).read_bytes()
     if data.startswith(b"{L"):
-        import ubjson
+        from .._ubjson import loads
 
-        stream = io.BytesIO(data)
-        doc = ubjson.load(stream, no_bytes=True)
-        if stream.tell() != len(data):
-            raise ValueError("Trailing data after UBJSON model")
+        doc = loads(data)
     else:
         doc = json.loads(data)
-    return prepare(xb.Booster(**xb.io.from_doc(doc)), threads=threads)
+    return Predictor(
+        xb.Booster(**xb.io.from_doc(doc, early_stopping=early_stopping)), threads
+    )

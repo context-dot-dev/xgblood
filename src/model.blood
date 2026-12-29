@@ -12,61 +12,18 @@ pub struct Node {
     weight: f32 = 0.0
 }
 
-@repr(C)
-pub struct Params {
-    objective: u32
-    depth: u32
-    max_bins: u32
-    eta: f32
-    lambda: f32
-    alpha: f32
-    gamma: f32
-    child: f32
-    delta: f32
-    scale: f32
-    slope: f32
-    rho: f32
-    max_leaves: u32
-    parallel: u32
-    seed: u32
-    seed_round: u32
-    first_round: u32
-    subsample: f32
-    by_tree: f32
-    by_level: f32
-    by_node: f32
-    max_cat_to_onehot: u32
-    max_cat_threshold: u32
-    sampling_method: u32
-    lossguide: u32
+// Categories in the right child are represented by a bit set. A node keeps
+// its missing direction in bit zero and the offset of its mask in higher bits.
+// Offset zero denotes a numerical split. Each mask starts with its word count.
+priv fn category_left(mask: [u32], code: u64) -> bool {
+    let word = code / 32
+    word >= mask.len() || (mask[word] & (1u32 << (code % 32).to_u32())) == 0
 }
 
-@repr(C) @derive(Copy)
-priv struct Pair {
-    g: f64 = 0.0
-    h: f64 = 0.0
-}
-
-priv fn difference(a: Pair, b: Pair) -> Pair {
-    Pair { g: a.g - b.g, h: a.h - b.h }
-}
-
-priv fn soft(g: f64, alpha: f64) -> f64 {
-    if g > alpha { g - alpha } else if g < -alpha { g + alpha } else { 0.0 }
-}
-
-priv fn leaf_weight(s: Pair, p: Params) -> f64 {
-    if s.h <= 0.0 { return 0.0 }
-    let w = -soft(s.g, p.alpha.to_f64()) / (s.h + p.lambda.to_f64())
-    let bound = p.delta.to_f64()
-    if bound > 0.0 { std.f64.clamp(w, -bound, bound) } else { w }
-}
-
-priv fn score(s: Pair, p: Params) -> f64 {
-    if s.h <= 0.0 { return 0.0 }
-    let g = soft(s.g, p.alpha.to_f64())
-    let h = s.h + p.lambda.to_f64()
-    if p.delta == 0.0 { return g * g / h }
-    let w = leaf_weight(s, p)
-    -(2.0 * g * w + h * w * w)
+priv fn goes_left(node: Node, value: f32, masks: [u32]) -> bool {
+    if std.f32.is_nan(value) { return (node.default_left & 1) != 0 }
+    if node.default_left <= 1 { return value < node.value }
+    if value < 0.0 || value >= 16777216.0 { return true }
+    let pos = (node.default_left >> 1).to_u64()
+    category_left(masks[pos + 1..pos + 1 + masks[pos].to_u64()], value.to_u64())
 }

@@ -108,6 +108,18 @@ const followup = {
   "Lecture ranking": [[6.04,4.27,5.83],[6.41,4.47,2.24]],
   "Seattle pet names": [[4.79,6.25,8.47],[5.83,6.46,7.76]]
 }
+const release = {
+  "Chicago taxi tips": [[15.81,4.81,1.50],[18.23,5.30,1.54]],
+  "Hotel room rates": [[3.51,2.95,1.37],[3.76,2.90,1.68]],
+  "Grant acceptance": [[6.22,3.98,1.62],[6.17,4.32,0.90]],
+  "R package checks": [[2.42,3.59,2.26],[2.23,3.38,1.80]],
+  "Loan grades": [[4.25,3.69,2.28],[4.50,3.92,2.11]],
+  "Electricity demand": [[3.15,3.06,1.90],[2.55,3.59,1.64]],
+  "Storm winds": [[10.09,3.74,1.51],[12.05,3.99,0.88]],
+  "Home runs": [[4.16,3.71,1.52],[4.52,4.05,1.24]],
+  "Lecture ranking": [[4.29,4.05,5.24],[4.90,4.21,4.30]],
+  "Seattle pet names": [[5.51,6.27,8.80],[4.88,6.50,5.41]]
+}
 function showTable(body, data, budget) {
   body.replaceChildren()
   for (const [name, timings] of Object.entries(data)) {
@@ -126,10 +138,10 @@ function showTable(body, data, budget) {
 byId("threads").onchange = () => showTable(byId("measurements"), ratios, byId("threads"))
 byId("threads").onchange()
 function showUnseen() {
-  const rerun = byId("run").value === "followup"
-  byId("original").hidden = rerun
-  byId("followup").hidden = !rerun
-  showTable(byId("ten"), rerun ? followup : original, byId("budget"))
+  const runs = { original, followup, release }
+  const selected = byId("run").value
+  for (const name of Object.keys(runs)) byId(name).hidden = name !== selected
+  showTable(byId("ten"), runs[selected], byId("budget"))
 }
 byId("run").onchange = byId("budget").onchange = showUnseen
 showUnseen()

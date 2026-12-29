@@ -10,9 +10,10 @@ from pathlib import Path
 import numpy as np
 import xgboost as xgb
 
-import xgblood
-from benchmark import probes
+from xgblood import _model as xgblood
 from xgblood.inference import prepare
+
+from .fixtures import probes
 
 SEED = 3931
 THREADS = (1, 4)
@@ -168,7 +169,7 @@ def main():
         "atol": TOLERANCE,
         "cases": cases,
     }
-    dest = root / "evidence/inference-verify.json"
+    dest = root / "build/inference-verify.json"
     dest.write_text(json.dumps(report, indent=2) + "\n")
     print(f"{len(cases)} models verified, {dest}")
 

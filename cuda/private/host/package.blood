@@ -1,5 +1,0 @@
-Package {
-    name: "xgprivate"
-    version: "0.1.0"
-    ffi: Ffi { symbols: ["xgn_sampling_threshold", "xgn_feature_groups", "xgn_scales", "xgn_segment_size"] }
-}

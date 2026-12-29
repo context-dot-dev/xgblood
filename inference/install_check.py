@@ -21,6 +21,7 @@ import numpy as np
 
 def score():
     assert importlib.util.find_spec("xgboost") is None
+    assert importlib.util.find_spec("ubjson") is None
     from xgblood import inference
 
     package = Path(inference.__file__).resolve()
@@ -63,7 +64,7 @@ def verify(wheel):
         )
         python = root / "env/bin/python"
         subprocess.run(["uv", "venv", "env", "--python", sys.executable], cwd=root, check=True)
-        subprocess.run(["uv", "pip", "install", "--python", python, wheel], cwd=root, check=True)
+        subprocess.run(["uv", "pip", "install", "--only-binary", ":all:", "--python", python, wheel], cwd=root, check=True)
         result = subprocess.check_output(
             [python, "-I", Path(__file__).resolve(), "--score"], cwd=root
         )

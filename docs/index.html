@@ -13,7 +13,7 @@
     <a href="https://context.dev"><img src="context.svg" alt="Context.dev" width="142" height="25"></a>
     <nav aria-label="Main">
       <a href="#unseen">Benchmarks</a>
-      <a href="#build">Build</a>
+      <a href="#build">Install</a>
       <a href="https://github.com/context-dot-dev/xgblood">GitHub ↗</a>
     </nav>
   </header>
@@ -21,12 +21,12 @@
     <section class="hero" aria-labelledby="title">
       <div>
         <h1 id="title">XG<span>Blood</span></h1>
-        <p>Keep your XGBoost model.<br>Run CPU predictions in Blood.</p>
+        <p>Train with XGBoost.<br>Predict with Blood.<br>No retraining required.</p>
         <div class="actions">
-          <a class="button" href="#build">Build from source <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#build">Run your model <span aria-hidden="true">↓</span></a>
           <button id="play"><span aria-hidden="true">▶</span> Watch demo <small>0:28</small></button>
         </div>
-        <p class="finding"><a href="#unseen">6.11× faster for one row in the blind test ↓</a><br>Geometric mean vs. XGBoost across ten models in warm Python calls.</p>
+        <p class="finding"><a href="#unseen">5.13× faster for one row on Linux ↓</a><br>Geometric mean vs. XGBoost across ten models in warm Python calls.</p>
       </div>
       <figure>
         <svg viewBox="0 0 560 442" role="img" aria-label="The first NYC flights tree. The first test row follows the red path through six splits." id="tree"></svg>
@@ -34,15 +34,16 @@
       </figure>
     </section>
     <section id="unseen" aria-labelledby="unseen-title">
-      <h2 id="unseen-title">Ten new models</h2>
+      <h2 id="unseen-title">Ten real-world models</h2>
       <p>On December 29, 2026, we froze <a href="https://github.com/context-dot-dev/xgblood/commit/d38f4b0f37162e11f842378e2bb0368398ac09af">XGBlood</a> after tuning on eight workloads. We then trained ten new XGBoost models on real datasets we chose for the benchmark. Predictions and raw margins matched exactly on 56,416 held-out rows.</p>
       <div class="filters">
-        <label>Run <select id="run"><option value="original">Original blind test</option><option value="followup">Follow-up</option></select></label>
+        <label>Run <select id="run"><option value="release">v0.1.0 wheel</option><option value="original">Original blind test</option><option value="followup">Follow-up</option></select></label>
         <label>Threads <select id="budget"><option>1</option><option selected>4</option></select></label>
       </div>
       <div aria-live="polite">
         <div id="outcome">
-          <p id="original">XGBlood won <b>58 of 60 comparisons</b>. It lost twice on hotel pricing at 1,024 rows, taking about 1% longer on one thread and 18% longer on four.</p>
+          <p id="release">The Linux wheel won <b>58 of 60 comparisons</b> on these same models. XGBoost was faster on grant acceptance and storm wind speed at 1,024 rows with four threads.</p>
+          <p id="original" hidden>XGBlood won <b>58 of 60 comparisons</b>. It lost twice on hotel pricing at 1,024 rows, taking about 1% longer on one thread and 18% longer on four.</p>
           <p id="followup" hidden>On the same ten models, XGBlood won <b>60 of 60 comparisons</b> by median and 179 of 180 individual runs. Hotel pricing at 1,024 rows reached 1.38× on one thread. Four threads were a near tie at 1.03×, with one run at 0.93×.</p>
         </div>
         <table>
@@ -52,7 +53,7 @@
         </table>
       </div>
       <p>Each cell shows the median of three latency ratios, one per Boat VM. Across both thread budgets, the original geometric means were <b>6.11×</b> for one row, <b>4.04×</b> for 32 and <b>1.94×</b> for 1,024. Excluding the two sparse models (lecture ranking and pet names), the last figure was <b>1.52×</b>.</p>
-      <p>We optimized wide batches on a separate synthetic workload before repeating the same ten tests. The follow-up geometric means were <b>5.75×</b>, <b>4.18×</b> and <b>1.98×</b>. Both rounds used unpinned Linux VMs. Hardware and load varied between runs.</p>
+      <p>We optimized wide batches on a separate synthetic workload before repeating the same ten tests. The follow-up geometric means were <b>5.75×</b>, <b>4.18×</b> and <b>1.98×</b>. For the release wheel, we measured <b>5.13×</b>, <b>4.00×</b> and <b>2.02×</b>. All runs used unpinned Linux VMs. Hardware and load varied between runs.</p>
       <p>We timed <code>Booster.inplace_predict</code> and <code>plan.predict</code> on identical inputs. The timer includes Python overhead, validation and output allocation. We prepared the inputs, loaded the models and built the sparse index before timing. XGBlood uses one thread below 1,024 rows.</p>
       <a href="https://github.com/context-dot-dev/xgblood/tree/main/evidence/unseen">Inspect the protocol and raw samples ↗</a>
     </section>
@@ -90,19 +91,17 @@
     </section>
     <section id="build">
       <h2>Run your model</h2>
-      <p>Start with Blood 0.0.22, a C compiler, Make, uv and Python 3.12 headers. We tested on Apple silicon and x86-64 Linux. On Linux, set <code>BLOOD_CC=clang</code> with Clang installed.</p>
-      <pre><code>git clone https://github.com/context-dot-dev/xgblood.git
-cd xgblood
-uv venv --python 3.12
-uv pip install numpy==2.5.5 py-ubjson==0.16.1
-make inference</code></pre>
-      <p>Load the model once. Pass a two-dimensional float32 array in training order for each request.</p>
-      <pre><code>from xgblood.inference import load_model
+      <p>Download the <a href="https://github.com/context-dot-dev/xgblood/releases">Python 3.12 wheel</a> for Apple silicon (macOS 15+) or Linux x86-64 (glibc 2.34+). Install it from your downloads folder. The wheel includes the Blood runtime and needs only NumPy.</p>
+      <pre><code>python3.12 -m pip install ./xgblood-*.whl</code></pre>
+      <p>Load a JSON or UBJSON model once. Pass a 2D array in training column order. The plan honors saved early stopping.</p>
+      <pre><code>from xgblood import load_model
 
-plan = load_model("model.json", threads=4)
+plan = load_model("model.json")
 scores = plan.predict(rows)</code></pre>
-      <p>Run <code>make reproduce-unseen</code> to benchmark the ten new models on your checkout, or <code>make reproduce</code> for the eight tuning workloads. To check the recorded results, run <code>make verify-unseen</code>. You can also <a href="https://github.com/context-dot-dev/xgblood#quickstart">try the self-contained example ↗</a>.</p>
-      <p>The fast path supports numeric splits and scalar leaves. Training and GPU support remain experimental. The wider port still includes C++.</p>
+      <p>Have XGBoost installed? Save your preprocessed rows with <code>np.save("test.npy", rows)</code>. Compare predictions and raw margins on every row before timing. All files stay on your machine.</p>
+      <pre><code>xgblood bench model.json --data test.npy</code></pre>
+      <p>For a correctness check alone, use <code>xgblood verify</code> with the same arguments. Add <code>--all-trees</code> to ignore early stopping or <code>--missing -999</code> for a custom missing value. Sparse inputs use SciPy CSR files saved as <code>.npz</code>.</p>
+      <a href="https://github.com/context-dot-dev/xgblood#check-your-model">Try a complete example ↗</a>
     </section>
   </main>
   <footer><a href="https://context.dev">Context.dev ↗</a> <a href="https://github.com/context-dot-dev/xgblood/blob/main/LICENSE">Apache 2.0</a></footer>
