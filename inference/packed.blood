@@ -1,7 +1,8 @@
 namespace xgblood
 
 // The first slot of each tree holds its span and depth. The top feature bit
-// denotes missing-left. Deep or irregular trees use child indices instead.
+// denotes missing-left. Header flags select a full tree (0/256), explicit
+// children (512), or adjacent children in one slot per node (1024).
 @repr(C) @derive(Copy)
 pub struct Slot {
     key: u32 = 0
@@ -21,6 +22,7 @@ pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) ->
         if levels.len() < size { levels = Vec.filled<u32>(size, 0) }
         let depth: u32 = 0
         let flags: u32 = 0
+        let paired = cols <= 16384 && size <= 65535
         for j in 0..size { levels[j] = 0 }
         levels[0] = 1
         for j in 0..size {
@@ -31,6 +33,7 @@ pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) ->
             let a = node.left.to_u64()
             let b = node.right.to_u64()
             if a <= root+j || b <= root+j || a >= end || b >= end { return 0 }
+            if b != a+1 { paired = false }
             levels[a-root] = levels[j] + 1
             levels[b-root] = levels[j] + 1
             if levels[j] > depth { depth = levels[j] }
@@ -38,9 +41,14 @@ pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) ->
         }
         let count = if depth <= 10 { (2u64 << depth.to_u64()) - 1 } else { 0 }
         if count == 0 || count > 4 * size {
-            count = 2 * size
-            flags = 512
-            depth = 0
+            if paired && depth <= 32 {
+                count = size
+                flags = 1024
+            } else {
+                count = 2 * size
+                flags = 512
+                depth = 0
+            }
         }
         if count >= 0xffffffff { return 0 }
         if !slots.is_empty() {
@@ -48,7 +56,20 @@ pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) ->
             slots[start] = Slot { key: (count + 1).to_u32(), bits: flags | depth }
             let first = start + 1
             slots[first].key = root.to_u32()
-            if flags == 512 {
+            if flags == 1024 {
+                for j in 0..size {
+                    let node = nodes[root+j]
+                    // Bits 0–15 hold the left child, 16–29 the feature and
+                    // 30 marks a leaf. Leaves point back to themselves so
+                    // shorter paths stay put until all eight lanes finish.
+                    let key = j.to_u32() | 0x40000000u32
+                    if levels[j] != 0 && node.left != -1 {
+                        key = (node.left.to_u32() - roots[t]) | (node.feature.to_u32() << 16)
+                        if node.default_left != 0 { key |= 0x80000000 }
+                    }
+                    slots[first+j] = Slot { key, bits: std.f32.to_bits(node.value) }
+                }
+            } else if flags == 512 {
                 for j in 0..size {
                     let node = nodes[root+j]
                     let at = first + 2*j
@@ -121,6 +142,14 @@ priv fn block_rows(x: [f32], rows: u64, cols: u64, tree: [Slot], depth: u64,
     row
 }
 
+@inline(always)
+@overflow(wrap)
+priv fn next_index(x: [f32], offset: u64, node: Slot) -> u64 {
+    let v = x[offset + ((node.key >> 16) & 0x3fff).to_u64()]
+    let leaf = ((node.key >> 30) & 1) != 0
+    (node.key & 0xffff).to_u64() + (if take_left(v, node) || leaf { 0 } else { 1 })
+}
+
 @overflow(wrap)
 priv fn score_rows(slots: [Slot], base: [f32], cols: u64, x: [f32], mut out: [f32]) {
     let rows = x.len() / cols
@@ -137,8 +166,20 @@ priv fn score_rows(slots: [Slot], base: [f32], cols: u64, x: [f32], mut out: [f3
         let tree = slots[start+1..end]
         let depth = (header.bits & 255).to_u64()
         let missing = header.bits == (depth.to_u32() | 256)
+        let paired = (header.bits & 1024) != 0
         let row: u64 = 0
-        if header.bits != 512 {
+        if paired {
+            while row + 8 <= rows {
+                let pos: [u64; 8] = [0u64; 8]
+                for level in 0..depth {
+                    for lane in 0..8 {
+                        pos[lane] = next_index(x, (row+lane)*cols, tree[pos[lane]])
+                    }
+                }
+                for k in 0..8 { out[(row+k)*width+group] += std.f32.from_bits(tree[pos[k]].bits) }
+                row += 8
+            }
+        } else if header.bits != 512 {
             if missing {
                 row = block_rows(x, rows, cols, tree, depth, group, width, true, mut out)
             } else {
@@ -147,7 +188,13 @@ priv fn score_rows(slots: [Slot], base: [f32], cols: u64, x: [f32], mut out: [f3
         }
         while row < rows {
             let p: u64 = 0
-            if header.bits == 512 {
+            if paired {
+                while (tree[p].key & 0x40000000) == 0 {
+                    let child = next_index(x, row*cols, tree[p])
+                    if child <= p { return }
+                    p = child
+                }
+            } else if header.bits == 512 {
                 while tree[p].key != 0xffffffff {
                     let node = tree[p]
                     let v = x[row*cols + (node.key & 0x7fffffff).to_u64()]

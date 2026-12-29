@@ -62,10 +62,10 @@ verify-native: native
 .PHONY: inference
 inference: all xgblood/inference/_arrays.so
 
-build/libxgblood_inference.$(EXT): $(wildcard src/*.blood) inference/packed.blood Makefile
+build/libxgblood_inference.$(EXT): $(wildcard src/*.blood) inference/packed.blood inference/sparse.blood Makefile
 	mkdir -p build/inference
-	cp src/*.blood inference/packed.blood build/inference/
-	sed 's/symbols: \[/symbols: ["xgb_pack", "xgb_score", /' src/package.blood > build/inference/package.blood
+	cp src/*.blood inference/packed.blood inference/sparse.blood build/inference/
+	sed 's/symbols: \[/symbols: ["xgb_pack", "xgb_score", "xgb_csr_index", "xgb_score_csr", /' src/package.blood > build/inference/package.blood
 	cd build/inference && $(BLOOD) build xgblood --release --opt 3 --emit cdylib --emit-header ../inference.h -o ../../$@
 
 ifeq ($(EXT),dylib)

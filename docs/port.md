@@ -13,8 +13,9 @@ The [coverage report](../evidence/native-coverage-linux.json) separates CPU, CUD
 
 This source release focuses on repeated CPU prediction with saved XGBoost tree models. [Build locally](../README.md#quickstart) and open [index.html](index.html) from the checkout for an interactive comparison and a [short demo](xgblood.mp4). No package registry is required for XGBlood itself. CI builds wheels for isolated install checks only.
 
+* **Batch prediction.** The prepared CPU scorer now evaluates eligible deep trees eight rows at a time. Single-output numeric models can score canonical float32 CSR batches directly.
 * **Input changes.** Named models reject reordered or mislabeled DataFrame columns. Unnamed inputs remain positional. Complex and masked feature arrays now raise an error during prediction and direct training. Convert masked entries to NaN first.
-* **Loading and concurrency.** The prepared loader checks tree structure, categorical splits, version fields and trailing UBJSON data. [The stress run](../evidence/inference-stress.json) rejected 39 malformed models or unsupported inputs and exercised 512 calls from eight workers, sharing plans and reloading files. Use a separate output per concurrent call. These checks do not make untrusted models safe to load.
+* **Loading and concurrency.** The prepared loader checks tree structure, categorical splits, version fields and trailing UBJSON data. [The stress run](../evidence/inference-stress.json) rejected 39 malformed models or unsupported inputs and exercised 512 calls from eight workers, sharing plans and reloading files. Additional shared-plan checks compare predictions and raw margins for depth-12 trees and 8,192-column CSR at ten batch sizes from zero to 2,049 rows. Use a separate output per concurrent call. These checks do not make untrusted models safe to load.
 * **Scope.** This is a partial port. The prepared interface excludes linear boosters and vector leaves. There are still [three hardware-dependent GPU tests](https://github.com/context-dot-dev/xgblood/issues/1) and [substantial compatibility code](#coverage-and-limits). No training or GPU speedup is implied by the CPU inference measurements.
 
 To repeat the stress run after the quickstart, install `uv pip install -r requirements-inference.txt` and run `.venv/bin/python -m inference.stress`. The script replaces `evidence/inference-stress.json` with the local result.
@@ -35,13 +36,19 @@ plan.predict(X, out=scores)  # reuse a writable float32 output
 
 For a file, use `from xgblood.inference import load_model` and `plan = load_model("model.ubj", threads=4)`. JSON works too. With scikit-learn, pass `estimator.get_booster()` to `prepare`. This scores every tree. If early stopping selected a shorter prefix, slice the booster before preparing it. Predictions follow the booster objective, so a binary logistic model returns probabilities. The plan owns a snapshot. Prepare it again after changing the model.
 
-Use C-contiguous float32 rows in training column order. Models with feature names check DataFrame labels and their order, including after JSON or UBJSON import. Unnamed models and NumPy arrays are positional. The [column check](../inference/columns.py) exercises [four layouts](../evidence/inference-columns.json). Sparse inputs are densified. The plan handles scalar-leaf tree ensembles, including multiclass, parallel trees and dropout weights. It reuses the direct predictor for categorical masks, per-call base margins and empty ensembles. The native API remains the broader choice for vector leaves, linear models, explanations and GPU execution.
+Use C-contiguous float32 rows in training column order. Models with feature names check DataFrame labels and their order, including after JSON or UBJSON import. Unnamed models and NumPy arrays are positional. The [column check](../inference/columns.py) exercises [four layouts](../evidence/inference-columns.json). The plan handles scalar-leaf tree ensembles, including multiclass, parallel trees and dropout weights. It reuses the direct predictor for categorical masks, per-call base margins and empty ensembles. The native API remains the broader choice for vector leaves, linear models, explanations and GPU execution.
 
-The scorer packs shallow trees into arrays once, keeps child links for deep or sparsely populated trees, and preserves the model's floating-point addition order. It traverses eight rows together. A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Concurrent callers can share the plan with separate output buffers.
+The [dense scorer](../inference/packed.blood) packs shallow trees as complete arrays when the expansion is small. For irregular or deeper trees with adjacent children, one eight-byte slot stores the split and the left child index. The right child is the next slot. A row that reaches a leaf early stays there while the other rows in its group of eight finish. This format supports up to 16,384 features, 65,535 nodes per tree and depth 32. Other trees retain explicit links.
+
+The [CSR scorer](../inference/sparse.blood) indexes the path each tree takes when all features are missing. The first sparse call builds that index. Each row starts with the corresponding leaf values. For each stored feature, the scorer finds the earliest split where the row would leave a default path, then traverses only the affected subtrees. Each worker reuses one row of scratch space. Both scorers add the leaf values in model order.
+
+Direct CSR scoring requires a single numeric output, float32 data, sorted unique column indices and aligned contiguous buffers with int32 indices and row pointers. The plan limits scratch space for features to 4 MiB per worker (1,048,576 columns). Other sparse layouts, explicit missing sentinels and base margins use the dense conversion path. Absent entries and stored NaNs are missing. Stored zeros are values.
+
+A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Concurrent callers can share the plan with separate output buffers.
 
 ## Held-out CPU benchmarks
 
-We froze the [workloads](../inference/workloads.py) before measuring them. None of these models informed scorer tuning. They measure prediction cost, not predictive quality. Do not compare absolute times between datasets. Each job ran in its own GitHub-hosted Ubuntu 24.04 x86-64 VM, pinned to one logical CPU with one thread per predictor. Other tenants can still affect timings.
+These original Linux measurements predate the deep-tree and sparse changes. We froze the [workloads](../inference/workloads.py) before those runs. We subsequently used the models to tune CPU prediction. Do not compare absolute times between datasets. Each job ran in its own GitHub-hosted Ubuntu 24.04 x86-64 VM, pinned to one logical CPU with one thread per predictor. Other tenants can still affect timings.
 
 | Input | Training rows | Test rows | Trees | Max depth | Test split |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -117,22 +124,22 @@ We do not flush the page cache or simulate a service queue. The flight example�
 
 With the [build prerequisites](../README.md#quickstart) installed, run **`make reproduce`**. This creates a separate Python environment under `build/`, trains the eight ensembles from checksum-verified package data and measures both APIs at one and four threads. To run the three repeats below, use `make reproduce BENCH_ARGS="--repeat 3"`. For just the flight comparison, use `make reproduce BENCH_ARGS="--cases flights"`. Results and raw nanosecond samples are in `build/replication/run*.json`. Each invocation starts numbering at 1.
 
-The three [recorded runs](../evidence/replication) used one physical Apple M5 Max workstation, 18 CPU cores, macOS, CPython 3.12.14, Blood 0.0.22 and XGBoost 3.5.0. The benchmark ran directly on the host. Other project tests and video rendering finished before the recorded runs. Ordinary background tasks remained active. Cores were neither pinned nor reserved. This repeats the paired Python comparison on a second architecture with a separate build, locally trained models and fewer samples per block. Compiler and platform differences can change model hashes. Each pair uses exactly the same model and inputs.
+We used these eight workloads while optimizing prediction. The test rows are separate from model training, but these timings measure performance on familiar workloads. The three [recorded runs](../evidence/replication) used one physical Apple M5 Max workstation, 18 CPU cores, macOS, CPython 3.12.14, Blood 0.0.22 and XGBoost 3.5.0. The benchmark ran directly on the host. Ordinary background tasks remained active. Cores were neither pinned nor reserved. This repeats the paired Python comparison on a second architecture with a separate build, locally trained models and fewer samples per block. Compiler and platform differences can change model hashes. Each pair uses exactly the same model and inputs.
 
 Each cell is the median of three ratios of warm Python p50 times, XGBoost divided by XGBlood. Values **below 1** favor XGBoost. Each triple covers **1 / 32 / 1,024 rows**, with output allocation included.
 
 | Workload | Trees | Depth reached | Test rows | 1 thread | 4 threads |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| NYC flights | 1,024 | 6 | 53,991 | 3.33 / 1.95 / 1.35 | 3.36 / 1.97 / 1.41 |
-| Diamonds | 256 | 7 | 10,788 | 5.73 / 3.51 / 1.80 | 5.44 / 3.51 / 1.97 |
-| Visits | 128 | 5 | 4,038 | 12.35 / 4.23 / 1.87 | 12.64 / 4.29 / 2.25 |
-| Film ratings | 512 | 12 | 11,757 | 1.41 / **0.88** / **0.67** | 1.45 / **0.90** / **0.67** |
-| Bird strikes | 1,024 | 6 | 3,249 | 3.09 / 1.53 / 1.13 | 3.11 / 1.62 / 1.21 |
-| MovieLens ranking | 512 | 6 | 18,226 | 4.77 / 2.13 / 1.26 | 4.84 / 2.16 / 1.32 |
-| Sparse reviews | 768 | 6 | 1,333 | 1.80 / **0.93** / **0.51** | 1.79 / **0.96** / **0.38** |
-| Birth counts | 768 | 7 | 37,281 | 3.29 / 3.15 / 1.72 | 3.44 / 3.15 / 1.95 |
+| NYC flights | 1,024 | 6 | 53,991 | 3.29 / 1.95 / 1.35 | 3.31 / 1.95 / 1.45 |
+| Diamonds | 256 | 7 | 10,788 | 5.61 / 3.45 / 1.80 | 5.64 / 3.47 / 1.95 |
+| Visits | 128 | 5 | 4,038 | 12.05 / 4.24 / 1.87 | 12.16 / 4.26 / 2.28 |
+| Film ratings | 512 | 12 | 11,757 | 2.16 / 4.39 / 3.02 | 2.16 / 4.46 / 2.95 |
+| Bird strikes | 1,024 | 6 | 3,249 | 3.26 / 1.90 / 1.44 | 3.26 / 2.04 / 1.50 |
+| MovieLens ranking | 512 | 6 | 18,226 | 4.68 / 2.21 / 1.33 | 4.72 / 2.23 / 1.45 |
+| Sparse reviews | 768 | 6 | 1,333 | 3.83 / 3.29 / 2.45 | 3.85 / 3.25 / 2.41 |
+| Birth counts | 768 | 7 | 37,281 | 3.30 / 3.13 / 1.73 | 3.32 / 3.11 / 1.97 |
 
-[The five additional datasets](../inference/extra_workloads.py) come from rdatasets 0.2.10. Film ratings and four-class bird strike reports use random 20% record splits. Some feature vectors repeat. MovieLens holds out 134 users and measures relevance scores, excluding retrieval and sorting. For reviews, identical texts stay together and the training set determines the 8,192-feature TF-IDF vocabulary. Both APIs receive CSR slices with absent entries treated as missing. Vectorization and slicing are outside the timer. XGBlood converts each slice to dense inside the timer. The count model trains on 1969–1986 state birth records and holds out 1987–1988.
+[The five additional datasets](../inference/extra_workloads.py) come from rdatasets 0.2.10. Film ratings and four-class bird strike reports use random 20% record splits. Some feature vectors repeat. MovieLens holds out 134 users and measures relevance scores, excluding retrieval and sorting. For reviews, identical texts stay together and the training set determines the 8,192-feature TF-IDF vocabulary. Both APIs receive CSR slices with absent entries treated as missing. Vectorization and slicing are outside the timer. CSR validation and scoring are timed. The first call that builds the sparse index is outside the warm timings. The count model trains on 1969–1986 state birth records and holds out 1987–1988.
 
 [The harness](../inference/replicate.py) checks every held-out prediction and raw margin against XGBoost with absolute and relative tolerances of 1e-6. The maximum observed difference was zero. It also checks each timed prediction. One warm-up block precedes 21 measured blocks, with 31, 11 and 5 calls per block by increasing batch size. Both engines receive the same randomly selected contiguous slices. Engine order varies by block and thread budget order alternates across repeats. The four-thread setting is a budget. XGBlood uses one thread below 1,024 rows. The 1,024-row p99 has only 105 observations per engine and thread budget in each run and is unsuitable for estimating production tail latency.
 
@@ -161,7 +168,7 @@ To verify archived timings without training, run `.venv/bin/python -m inference.
 
 ## Prediction benchmarks
 
-The original synthetic workloads below informed tuning. See the [held-out models](#held-out-cpu-benchmarks) for an independent comparison.
+The original synthetic workloads below informed tuning. See the [held-out models](#held-out-cpu-benchmarks) for the original Linux comparison.
 
 Each entry is the median of four per-model speedups over XGBoost 3.5.0 `inplace_predict` with the same CPU thread budget. Each speedup divides the upstream median latency by the prepared median latency including output allocation. The [summary](../evidence/inference-summary.json) also compares the original single-threaded Blood predictor. The four models cover binary classification, depth-ten regression, regression with 25% missing inputs, and multiclass classification.
 

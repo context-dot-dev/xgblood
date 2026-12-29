@@ -67,7 +67,7 @@ PY
 
 ## Prediction benchmarks
 
-On a **1,024-tree** flight delay model, warm single-row Python calls were **4.01–4.15× faster** across three Linux runs. We trained on January through October 2013 departures from New York City. All 53,991 predictions on November and December flights matched XGBoost in the first run.
+On a **1,024-tree** flight delay model, warm single-row Python calls were **4.01–4.15× faster** across the three original Linux runs, before the deep-tree and sparse changes. We trained on January through October 2013 departures from New York City. All 53,991 predictions on November and December flights matched XGBoost in the first run.
 
 Each Python call allocates its output. These [first-run medians](evidence/heldout/run1/flights) compare warm calls to XGBoost 3.5.0 `inplace_predict` and XGBlood `predict` on one logical CPU of a Linux VM (AMD EPYC 9V74).
 
@@ -81,7 +81,7 @@ Each Python call allocates its output. These [first-run medians](evidence/heldou
 
 **Cold start.** Launching Python, loading the JSON model and scoring the first row took 470 ms with XGBlood and 314 ms with XGBoost. Reuse the plan across requests. In this run, the extra startup cost took about 1,400 single-row calls to recover.
 
-**Where XGBoost wins.** On an M5 Max, XGBlood won all eight single-row comparisons. At 1,024 rows with four threads, XGBoost took about two thirds of XGBlood’s time on depth-12 movie trees and 38% on sparse text. XGBlood densifies sparse batches. See [all eight models and thread budgets](docs/port.md#eight-model-replication).
+**Eight models on an M5 Max.** XGBlood had lower median latency in all 48 warm Python comparisons across three batch sizes and two thread budgets. At 1,024 rows with four threads, it was 2.95× faster on depth-12 trees and 2.41× faster on sparse reviews. See [all eight models and thread budgets](docs/port.md#eight-model-replication).
 
 Run `make reproduce` from the checkout to build, train and compare eight CPU workloads against XGBoost 3.5.0. The first run downloads Python dependencies and datasets. Results go to `build/replication/run1.json`. Open [docs/index.html](docs/index.html) locally for the interactive charts and [video](docs/xgblood.mp4).
 
@@ -89,13 +89,14 @@ Run `make reproduce` from the checkout to build, train and compare eight CPU wor
 
 ## How it works
 
-The [Python API](xgblood/inference/__init__.py) takes a snapshot of the model. The [Blood scorer](inference/packed.blood) packs shallow trees into arrays and keeps explicit child links for deeper trees. It walks eight rows together, adding each tree’s contribution in the original order. A [small C extension](inference/arrays.c) passes NumPy buffers to Blood.
+The [Python API](xgblood/inference/__init__.py) takes a snapshot of the model. The [Blood scorer](inference/packed.blood) packs shallow trees into arrays and stores adjacent children with a single index on deeper trees. It walks eight rows together. The [sparse scorer](inference/sparse.blood) follows a subtree only when a stored feature changes the default path. Both add tree contributions in model order. A [small C extension](inference/arrays.c) passes NumPy buffers to Blood.
 
 With `threads=4`, batches of at least 1,024 rows can use four workers. Smaller batches run serially. Use `plan.predict(rows, output_margin=True)` for raw margins or `plan.predict(rows, out=buffer)` to reuse a writable output array.
 
 ## Good to know
 
-- **Column order matters.** If the model stores feature names, the predictor rejects mislabeled or reordered DataFrame columns. NumPy arrays and models without names use positional order. Use a C-contiguous float32 array in training order. Sparse inputs are densified.
+- **Column order matters.** If the model stores feature names, the predictor rejects mislabeled or reordered DataFrame columns. NumPy arrays and models without names use positional order. Use a C-contiguous float32 array in training order.
+- **Sparse inputs.** Single-output numeric trees can score canonical float32 CSR with int32 indices directly. The first call builds a reusable index. Other sparse formats and [unsupported layouts](docs/port.md#run-an-existing-model) use dense conversion.
 - **Early stopping matters.** Pass `estimator.get_booster()` to `prepare` for scikit-learn models. By default it scores every tree. To respect early stopping, prepare `booster[:booster.best_iteration + 1]`. Binary logistic scores are probabilities.
 - **The fast path handles numeric splits and scalar leaves.** Categorical splits and per-call base margins use the original Blood predictor. The prepared API excludes linear models and vector leaves.
 - **The wider port is experimental.** Training, GPU support and the XGBoost-compatible library have separate [benchmarks](docs/port.md#performance) and [test coverage](docs/port.md#coverage-and-limits). Parts still use C++.

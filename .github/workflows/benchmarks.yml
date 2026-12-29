@@ -7,7 +7,7 @@ on:
       - '.github/workflows/benchmarks.yml'
       - 'inference/*workloads.py'
       - 'inference/replicate.py'
-      - 'inference/packed.blood'
+      - 'inference/*.blood'
       - 'inference/arrays.c'
       - 'xgblood/inference/**'
       - 'requirements-extra-bench.txt'
@@ -24,13 +24,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [visits, diamonds, flights]
+        case: [visits, diamonds, flights, movies, birds, movielens, reviews, births]
         include:
-          - {case: movies, extended: true}
-          - {case: birds, extended: true}
-          - {case: movielens, extended: true}
-          - {case: reviews, extended: true}
-          - {case: births, extended: true}
+          - {case: visits, native: true}
+          - {case: diamonds, native: true}
+          - {case: flights, native: true}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -56,23 +54,19 @@ jobs:
           sh .work/blood/tools/install/install.sh --version 0.0.22
           python -m pip install uv
       - name: Compare one and four thread budgets
-        if: matrix.extended
-        run: make reproduce BENCH_ARGS="--cases ${{ matrix.case }}"
+        run: make reproduce BENCH_ARGS="--cases ${{ matrix.case }} --repeat 3"
       - name: Compare Python and native APIs on one logical CPU
-        if: ${{ !matrix.extended }}
+        if: matrix.native
         run: |
-          uv venv --python 3.12
-          uv pip install -r requirements-inference.txt
-          make inference
-          .venv/bin/python -m inference.workloads ${{ matrix.case }} build/case
+          data=build/replication/data/${{ matrix.case }}
           cpu=$(python -c 'import os; print(min(os.sched_getaffinity(0)))')
-          taskset -c "$cpu" .venv/bin/python -m inference.serving build/case --output build/python.json
-          taskset -c "$cpu" .venv/bin/python -m inference.native_bench --data build/case --output build/native.json
+          taskset -c "$cpu" build/bench-env/bin/python -m inference.serving "$data" --output build/python.json
+          taskset -c "$cpu" build/bench-env/bin/python -m inference.native_bench --data "$data" --output build/native.json
       - uses: actions/upload-artifact@v4
         with:
           name: cpu-${{ matrix.case }}
           path: |
             build/python.json
             build/native.json
-            build/replication/run1.json
+            build/replication/run*.json
           if-no-files-found: error

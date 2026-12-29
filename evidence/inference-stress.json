@@ -55,5 +55,24 @@
     2049
   ],
   "prediction_threads": 2,
+  "packed": {
+    "batches": [
+      0,
+      32,
+      1,
+      7,
+      8,
+      9,
+      1023,
+      1024,
+      1025,
+      2049
+    ],
+    "prediction_threads": 4,
+    "max_abs_error": {
+      "depth_12": 0.0,
+      "csr_8192": 0.0
+    }
+  },
   "max_abs_error": 0.0
 }
