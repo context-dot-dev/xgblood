@@ -81,7 +81,7 @@ Each Python call allocates its output. These [first-run medians](evidence/heldou
 
 **Cold start.** Launching Python, loading the JSON model and scoring the first row took 470 ms with XGBlood and 314 ms with XGBoost. Reuse the plan across requests. In this run, the extra startup cost took about 1,400 single-row calls to recover.
 
-**Eight models on an M5 Max.** XGBlood had lower median latency in all 48 warm Python comparisons across three batch sizes and two thread budgets. At 1,024 rows with four threads, it was 2.95× faster on depth-12 trees and 2.41× faster on sparse reviews. See [all eight models and thread budgets](docs/port.md#eight-model-replication).
+**Eight models on an M5 Max.** XGBlood had lower median latency in all 48 warm Python comparisons across three batch sizes and two thread budgets. At 1,024 rows with four threads, it was 3.11× faster on depth-12 trees and 2.76× faster on sparse reviews. See [all eight models and thread budgets](docs/port.md#eight-model-replication).
 
 Run `make reproduce` from the checkout to build, train and compare eight CPU workloads against XGBoost 3.5.0. The first run downloads Python dependencies and datasets. Results go to `build/replication/run1.json`. Open [docs/index.html](docs/index.html) locally for the interactive charts and [video](docs/xgblood.mp4).
 

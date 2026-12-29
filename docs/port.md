@@ -44,7 +44,7 @@ The [CSR scorer](../inference/sparse.blood) indexes the path each tree takes whe
 
 Direct CSR scoring requires a single numeric output, float32 data, sorted unique column indices and aligned contiguous buffers with int32 indices and row pointers. The plan limits scratch space for features to 4 MiB per worker (1,048,576 columns). Other sparse layouts, explicit missing sentinels and base margins use the dense conversion path. Absent entries and stored NaNs are missing. Stored zeros are values.
 
-A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Concurrent callers can share the plan with separate output buffers.
+A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Dense scoring also keeps batches under 2,048 rows serial for forests below 128 KiB when at most two workers are available. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
 
 ## Held-out CPU benchmarks
 
@@ -130,14 +130,14 @@ Each cell is the median of three ratios of warm Python p50 times, XGBoost divide
 
 | Workload | Trees | Depth reached | Test rows | 1 thread | 4 threads |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| NYC flights | 1,024 | 6 | 53,991 | 3.29 / 1.95 / 1.35 | 3.31 / 1.95 / 1.45 |
-| Diamonds | 256 | 7 | 10,788 | 5.61 / 3.45 / 1.80 | 5.64 / 3.47 / 1.95 |
-| Visits | 128 | 5 | 4,038 | 12.05 / 4.24 / 1.87 | 12.16 / 4.26 / 2.28 |
-| Film ratings | 512 | 12 | 11,757 | 2.16 / 4.39 / 3.02 | 2.16 / 4.46 / 2.95 |
-| Bird strikes | 1,024 | 6 | 3,249 | 3.26 / 1.90 / 1.44 | 3.26 / 2.04 / 1.50 |
-| MovieLens ranking | 512 | 6 | 18,226 | 4.68 / 2.21 / 1.33 | 4.72 / 2.23 / 1.45 |
-| Sparse reviews | 768 | 6 | 1,333 | 3.83 / 3.29 / 2.45 | 3.85 / 3.25 / 2.41 |
-| Birth counts | 768 | 7 | 37,281 | 3.30 / 3.13 / 1.73 | 3.32 / 3.11 / 1.97 |
+| NYC flights | 1,024 | 6 | 53,991 | 3.67 / 2.77 / 1.84 | 4.07 / 3.11 / 1.74 |
+| Diamonds | 256 | 7 | 10,788 | 5.50 / 3.83 / 1.97 | 5.65 / 4.41 / 1.98 |
+| Visits | 128 | 5 | 4,038 | 10.90 / 4.56 / 2.04 | 11.03 / 4.42 / 2.16 |
+| Film ratings | 512 | 12 | 11,757 | 2.85 / 5.39 / 3.50 | 2.82 / 5.30 / 3.11 |
+| Bird strikes | 1,024 | 6 | 3,249 | 3.66 / 2.65 / 1.72 | 4.01 / 2.80 / 1.74 |
+| MovieLens ranking | 512 | 6 | 18,226 | 5.01 / 3.79 / 1.89 | 4.54 / 2.89 / 1.82 |
+| Sparse reviews | 768 | 6 | 1,333 | 3.84 / 3.61 / 2.79 | 3.81 / 3.55 / 2.76 |
+| Birth counts | 768 | 7 | 37,281 | 3.49 / 4.61 / 2.09 | 3.52 / 3.78 / 2.04 |
 
 [The five additional datasets](../inference/extra_workloads.py) come from rdatasets 0.2.10. Film ratings and four-class bird strike reports use random 20% record splits. Some feature vectors repeat. MovieLens holds out 134 users and measures relevance scores, excluding retrieval and sorting. For reviews, identical texts stay together and the training set determines the 8,192-feature TF-IDF vocabulary. Both APIs receive CSR slices with absent entries treated as missing. Vectorization and slicing are outside the timer. CSR validation and scoring are timed. The first call that builds the sparse index is outside the warm timings. The count model trains on 1969–1986 state birth records and holds out 1987–1988.
 
