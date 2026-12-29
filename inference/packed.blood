@@ -255,8 +255,6 @@ pub fn score_forest(slots: [Slot], base: [f32], cols: u64, threads: u64, objecti
     if threads > 1 && rows >= 1024 {
         provide { std.tasks.Tasks = std.tasks.PoolTasks } {
             let workers = std.num.min(threads, std.tasks.Tasks.width())
-            // Scheduling dominates small forests on narrow worker pools.
-            if workers <= 2 && rows < 2048 && slots.len() < 16384 { workers = 1 }
             let block = ((rows-1)/workers + 8)/8*8
             std.tasks.par_for_chunks_mut(mut out, block*base.len(), |part: u64, mut chunk: [f32]| -> () {
                 let offset = part*block*cols

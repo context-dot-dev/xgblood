@@ -44,7 +44,7 @@ The [CSR scorer](../inference/sparse.blood) indexes the path each tree takes whe
 
 Direct CSR scoring requires a single numeric output, float32 data, sorted unique column indices and aligned contiguous buffers with int32 indices and row pointers. The plan limits scratch space for features to 4 MiB per worker (1,048,576 columns). Other sparse layouts, explicit missing sentinels and base margins use the dense conversion path. Absent entries and stored NaNs are missing. Stored zeros are values.
 
-A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Dense scoring also keeps batches under 2,048 rows serial for forests below 128 KiB when at most two workers are available. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
+A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Dense scoring caps the number of row ranges at the available worker count. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
 
 ## Held-out CPU benchmarks
 
