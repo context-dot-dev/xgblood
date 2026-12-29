@@ -11,6 +11,29 @@ pub struct Slot {
 
 @export("xgb_pack")
 pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) -> u64 {
+    // Single rows benefit from the compact layout. Wide rows can also use
+    // implicit children in eight-row blocks if a second layout fits in 4 MiB.
+    if cols >= 128 && cols <= 16384 && nodes.len() < 524288 {
+        let empty: Vec<Slot> = []
+        let small = pack_layout(nodes, roots, cols, false, mut empty[..])
+        if small == 0 { return 0 }
+        let large = pack_layout(nodes, roots, cols, true, mut empty[..])
+        if large > small && large < 524288 {
+            let split = small + 1
+            if !slots.is_empty() {
+                if slots.len() < split + large { return 0 }
+                // Tree spans are at least two, so zero marks a pair of layouts.
+                slots[0] = Slot { key: 0, bits: split.to_u32() }
+                if pack_layout(nodes, roots, cols, false, mut slots[1..split]) != small { return 0 }
+                if pack_layout(nodes, roots, cols, true, mut slots[split..]) != large { return 0 }
+            }
+            return split + large
+        }
+    }
+    pack_layout(nodes, roots, cols, false, mut slots)
+}
+
+priv fn pack_layout(nodes: [Node], roots: [u32], cols: u64, expand: bool, mut slots: [Slot]) -> u64 {
     if cols == 0 || roots.is_empty() || roots[0] != 0 || nodes.len() > 0x7fffffff { return 0 }
     let levels: Vec<u32> = []
     let start: u64 = 0
@@ -40,7 +63,8 @@ pub fn pack_forest(nodes: [Node], roots: [u32], cols: u64, mut slots: [Slot]) ->
             if node.default_left != 0 { flags = 256 }
         }
         let count = if depth <= 10 { (2u64 << depth.to_u64()) - 1 } else { 0 }
-        if count == 0 || count > 4 * size {
+        let limit = if expand && paired { 32u64 } else { 4u64 }
+        if count == 0 || count > limit * size {
             if paired && depth <= 32 {
                 count = size
                 flags = 1024
@@ -310,11 +334,17 @@ priv fn unique_rows(slots: [Slot], base: [f32], cols: u64, threads: u64,
 }
 
 @export("xgb_score")
-pub fn score_forest(slots: [Slot], base: [f32], cols: u64, threads: u64, objective: u32,
+pub fn score_forest(packed: [Slot], base: [f32], cols: u64, threads: u64, objective: u32,
                     x: [f32], mut out: [f32], margin: bool) -> i32 {
     if cols == 0 || x.len() % cols != 0 || base.is_empty() || threads == 0 { return 0 }
     let rows = x.len()/cols
     if out.len() != rows * base.len() { return 0 }
+    let slots = packed
+    if !packed.is_empty() && packed[0].key == 0 {
+        let split = packed[0].bits.to_u64()
+        if split < 3 || split >= packed.len() { return 0 }
+        slots = if rows < 8 { packed[1..split] } else { packed[split..] }
+    }
     let invalid: u32 = 0
     let nan: u32 = 0
     for v in x {

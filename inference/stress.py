@@ -232,7 +232,27 @@ def main():
     repeated[1::8, 0] = -0.0
     repeated[2::8, 0] = 0.0
     assert prepare(deep).packed_bytes >= 4096 * 8
+
+    # Exercise asymmetric trees with both missing and fully observed rows.
+    def wide(values):
+        indicators = np.eye(256, dtype=np.float32)[rng.integers(256, size=len(values))]
+        return np.column_stack([values, indicators])
+
+    spread = wide(x)
+    wide_model = xgb.train(
+        {"nthread": 1, "max_depth": 9, "seed": SEED},
+        xgb.DMatrix(spread, label=spread[:, -1] + y, nthread=1),
+        48,
+    )
+    wide_rows = wide(rows)
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / "wide.ubj"
+        wide_model.save_model(path)
+        loaded = load_model(path, threads=4)
+        complete = np.nan_to_num(wide_rows)
+        np.testing.assert_array_equal(loaded.predict(complete), wide_model.inplace_predict(complete))
     errors = {
+        "wide_dense": check_batches(wide_model, wide_rows),
         "repeated_rows": check_batches(deep, repeated),
         "depth_12": check_batches(deep, rows),
         "csr_8192": check_sparse(x, y, rows),
