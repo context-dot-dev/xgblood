@@ -13,7 +13,7 @@
   <a href="docs/port.md">Docs</a>
 </p>
 
-XGBlood loads a saved XGBoost tree ensemble and prepares it once for repeated predictions. The Linux wheel was **5.13× faster for one row** across ten models (geometric mean of warm Python calls). XGBoost won [two large-batch comparisons](#prediction-benchmarks).
+XGBlood loads a saved XGBoost tree ensemble and prepares it once for repeated predictions. The Linux wheel was **5.54× faster for one row** across ten models (geometric mean of warm Python calls). [See all batch sizes](#prediction-benchmarks).
 
 ## Quickstart
 
@@ -80,18 +80,18 @@ xgblood bench model.json --data test.npy
 
 We froze [the predictor](https://github.com/context-dot-dev/xgblood/commit/d38f4b0f37162e11f842378e2bb0368398ac09af) after tuning on eight workloads. We then trained ten new XGBoost models on real datasets, including electricity demand, grant applications, loan grades, lecture rankings and pet names. **Predictions and raw margins matched exactly on 56,416 held-out rows.**
 
-| Rows per call | [Original blind run](evidence/unseen/original) | [After tuning](evidence/unseen/followup) | [v0.1.0 Linux wheel](evidence/unseen/release) |
-| ---: | ---: | ---: | ---: |
-| 1 | 6.11× | 5.75× | **5.13×** |
-| 32 | 4.04× | 4.18× | **4.00×** |
-| 1,024 | 1.94× | 1.98× | **2.02×** |
-| Faster cases | 58/60 | 60/60 | **58/60** |
+| Rows per call | [Original blind run](evidence/unseen/original) | [After tuning](evidence/unseen/followup) | [Earlier draft](evidence/unseen/release) | [v0.1.0 Linux wheel](evidence/unseen/final) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 6.11× | 5.75× | 5.13× | **5.54×** |
+| 32 | 4.04× | 4.18× | 4.00× | **3.89×** |
+| 1,024 | 1.94× | 1.98× | 2.02× | **2.13×** |
+| Faster cases | 58/60 | 60/60 | 58/60 | **60/60** |
 
-Only the first run was blind. The [wheel verification](docs/port.md#linux-wheel) reused the same models and inputs on fresh VMs. XGBoost was faster for grant acceptance (0.90×) and storm wind speed (0.88×) at 1,024 rows with four threads. Use `xgblood bench` to measure your workload.
+Only the first run was blind. The [release wheel](docs/port.md#linux-wheel) won 178 of 180 individual comparisons on fresh Linux VMs using the same models and inputs. Use `xgblood bench` to measure your workload.
 
 Each case pairs XGBoost 3.5.0 `Booster.inplace_predict` with XGBlood `plan.predict` at the same thread budget (one or four). We took the median of three p50 ratios per case on Linux VMs, then the geometric mean across cases. Timings include Python overhead and output allocation. Loading, preprocessing and the first sparse index build are outside the timer.
 
-**Hotel pricing.** The two original losses were on large hotel pricing batches. After we changed how wide models are stored, the wheel scored 1,024 rows at 1.37× on one thread and 1.68× on four. [See the tradeoffs and earlier runs](docs/port.md#wide-model-follow-up).
+**Large batches.** At 1,024 rows with four threads, the earlier draft lost on grants (0.90×) and storm wind speed (0.88×). The release wheel scored 1.84× and 1.44× respectively. Hotel pricing reached 1.41× on one thread and 1.59× on four. Storms fell to 0.79× in a [separate test with three processes sharing four CPUs](docs/port.md#linux-wheel).
 
 **Cold start and native calls.** In an [earlier flight-delay experiment](docs/port.md#held-out-cpu-benchmarks), starting Python, loading a model and predicting the first row took 470 ms with XGBlood and 314 ms with XGBoost. Once warm, the single-row speedup was 4.15× in Python and 2.41× through the native APIs. The two APIs do different amounts of input handling.
 

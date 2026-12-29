@@ -252,7 +252,7 @@ priv fn score_rows(slots: [Slot], base: [f32], cols: u64, x: [f32], has_nan: boo
 @overflow(wrap)
 priv fn score_tiles(slots: [Slot], base: [f32], cols: u64, x: [f32], has_nan: bool, mut out: [f32]) {
     let rows = x.len()/cols
-    let limit = std.num.max(256, 131072 / cols / 8 * 8)
+    let limit = std.num.max(64, 131072 / cols / 8 * 8)
     let first: u64 = 0
     while first < rows {
         let last = std.num.min(rows, first + limit)
@@ -261,41 +261,79 @@ priv fn score_tiles(slots: [Slot], base: [f32], cols: u64, x: [f32], has_nan: bo
     }
 }
 
+priv fn scan_features(x: [f32]) -> i32 {
+    let invalid: u32 = 0
+    let nan: u32 = 0
+    for v in x {
+        let bits = std.f32.to_bits(v) & 0x7fffffff
+        invalid |= if bits == 0x7f800000 { 1 } else { 0 }
+        nan |= if bits > 0x7f800000 { 1 } else { 0 }
+    }
+    if invalid != 0 { -1 } else { nan.to_i32() }
+}
+
+priv struct Tile {
+    start: u64
+    values: Vec<f32>
+}
+
 priv fn score_batch(slots: [Slot], base: [f32], cols: u64, threads: u64,
-                    x: [f32], nan: u32, mut out: [f32]) needs { std.tasks.Tasks } {
+                    x: [f32], nan: i32, parallel_scan: bool, mut out: [f32]) -> bool needs { std.tasks.Tasks } {
     let rows = x.len()/cols
     if threads <= 1 || rows < 64 {
         score_tiles(slots, base, cols, x, nan != 0, mut out)
-        return
+        return true
     }
     let workers = std.num.min(threads, std.tasks.Tasks.width())
-    let block = ((rows-1)/workers + 8)/8*8
-    // Keep the caller busy on short jobs. Cap temporary results at 64 KiB.
+    // Workers claim small tiles as they finish. Cap temporary results at 64 KiB.
     if out.len() <= 16384 {
-        let parts = (rows+block-1)/block
-        let buffers = std.tasks.run_workers<Vec<f32>>(parts, |part: u64| -> Vec<f32> {
-            let start = part*block
-            let end = std.num.min(rows, start+block)
-            let buf = Vec.filled<f32>((end-start)*base.len(), 0.0)
-            score_tiles(slots, base, cols, x[start*cols..end*cols], nan != 0, mut buf)
-            buf
+        let block = std.num.max(64, ((rows-1)/(workers*4) + 8)/8*8)
+        let active = std.num.min(workers, (rows+block-1)/block)
+        let next = std.sync.Atomic.new<u64>(0)
+        // Include the caller so a delayed worker cannot hold up an entire range.
+        let buffers = std.tasks.run_workers<Vec<Tile>>(active, |_worker: u64| -> Vec<Tile> {
+            let tiles: Vec<Tile> = []
+            loop {
+                let start = next.fetch_add(block, std.sync.Ordering.Relaxed)
+                if start >= rows { break }
+                let end = std.num.min(rows, start+block)
+                let data = x[start*cols..end*cols]
+                let local = if parallel_scan { scan_features(data) } else { nan }
+                let buf: Vec<f32> = []
+                if local >= 0 {
+                    buf = Vec.filled<f32>((end-start)*base.len(), 0.0)
+                    score_tiles(slots, base, cols, data, local != 0, mut buf)
+                }
+                tiles.push(Tile { start: start*base.len(), values: move buf })
+            }
+            tiles
         })
-        for part in 0..parts {
-            let start = part*block*base.len()
-            let _ = std.slice.copy_from(mut out[start..start+buffers[part].len()], buffers[part][..])
+        let _ = std.sync.Atomic.into_inner<u64>(move next)
+        // Reject the whole batch before publishing any result to the caller.
+        if parallel_scan {
+            for tiles in buffers {
+                for tile in tiles { if tile.values.is_empty() { return false } }
+            }
+        }
+        for tiles in buffers {
+            for tile in tiles {
+                let _ = std.slice.copy_from(mut out[tile.start..tile.start+tile.values.len()], tile.values[..])
+            }
         }
     } else {
+        let block = ((rows-1)/workers + 8)/8*8
         std.tasks.par_for_chunks_mut(mut out, block*base.len(), |part: u64, mut chunk: [f32]| -> () {
             let offset = part*block*cols
             score_tiles(slots, base, cols, x[offset..offset + chunk.len()/base.len()*cols], nan != 0, mut chunk)
         })
     }
+    true
 }
 
 // Keep only exact repeats from this batch. Collisions cost a missed reuse.
 @overflow(wrap)
 priv fn unique_rows(slots: [Slot], base: [f32], cols: u64, threads: u64,
-                    x: [f32], nan: u32, mut out: [f32]) -> bool needs { std.tasks.Tasks } {
+                    x: [f32], nan: i32, mut out: [f32]) -> bool needs { std.tasks.Tasks } {
     let rows = x.len()/cols
     let buckets = Vec.filled<u32>(rows*4, 0xffffffff)
     let positions = Vec.filled<u32>(rows, 0)
@@ -328,7 +366,7 @@ priv fn unique_rows(slots: [Slot], base: [f32], cols: u64, threads: u64,
         }
     }
     let values = Vec.filled<f32>(count, 0.0)
-    score_batch(slots, base, cols, threads, data, nan, mut values)
+    let _ = score_batch(slots, base, cols, threads, data, nan, false, mut values)
     for r in 0..rows { out[r] = values[positions[r].to_u64()] }
     true
 }
@@ -345,23 +383,19 @@ pub fn score_forest(packed: [Slot], base: [f32], cols: u64, threads: u64, object
         if split < 3 || split >= packed.len() { return 0 }
         slots = if rows < 8 { packed[1..split] } else { packed[split..] }
     }
-    let invalid: u32 = 0
-    let nan: u32 = 0
-    for v in x {
-        let bits = std.f32.to_bits(v) & 0x7fffffff
-        invalid |= if bits == 0x7f800000 { 1 } else { 0 }
-        nan |= if bits > 0x7f800000 { 1 } else { 0 }
-    }
-    if invalid != 0 { return -1 }
+    let parallel_scan = rows >= 1024 && threads > 1 && cols >= 128 && out.len() <= 16384
+    let nan = if parallel_scan { 0 } else { scan_features(x) }
+    if nan < 0 { return -1 }
     if rows == 0 { return 1 }
     if rows < 1024 {
         score_tiles(slots, base, cols, x, nan != 0, mut out)
     } else {
         provide { std.tasks.Tasks = std.tasks.PoolTasks } {
-            // Limit compaction to narrow scalar batches with at most 1 MiB of input.
-            let compact = base.len() == 1 && rows <= 8192 && cols <= 32 && slots.len() >= 4096
+            // Hash narrow batches only when the forest is at least as large as 1,024 input rows.
+            let compact = base.len() == 1 && rows <= 8192 && cols <= 32 &&
+                          slots.len() >= std.num.max(4096, 512*cols)
             if !compact || !unique_rows(slots, base, cols, threads, x, nan, mut out) {
-                score_batch(slots, base, cols, threads, x, nan, mut out)
+                if !score_batch(slots, base, cols, threads, x, nan, parallel_scan, mut out) { return -1 }
             }
         }
     }

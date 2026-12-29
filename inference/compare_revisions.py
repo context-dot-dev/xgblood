@@ -1,4 +1,4 @@
-"""Alternate two built checkouts on the same held-out slices."""
+"""Alternate two built checkouts or wheel install directories on identical slices."""
 
 import argparse
 import json
@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 from statistics import median
-from time import perf_counter_ns
+from time import perf_counter_ns, sleep
 
 import numpy as np
 
@@ -57,16 +57,20 @@ def synthetic(data):
 def worker(data, upstream):
     import xgboost as xgb
 
-    from xgblood.inference import load_model
+    from xgblood.inference import _arrays, load_model
+
+    if not Path(_arrays.__file__).resolve().is_relative_to(Path.cwd()):
+        raise RuntimeError("Loaded the predictor outside its requested directory")
 
     model = data / "model.json"
     rows = np.load(data / "features.npy")
-    reference = xgb.Booster(params={"nthread": 1}, model_file=model).inplace_predict(
-        rows
-    )
+    booster = xgb.Booster(params={"nthread": 1}, model_file=model)
+    reference = booster.inplace_predict(rows)
+    margins = booster.inplace_predict(rows, predict_type="margin")
     plans = {t: load_model(model, threads=t) for t in (1, 4)}
     for plan in plans.values():
         np.testing.assert_array_equal(plan.predict(rows), reference)
+        np.testing.assert_array_equal(plan.predict(rows, output_margin=True), margins)
     print(
         json.dumps({"machine": machine(), "packed_bytes": plans[1].packed_bytes}),
         flush=True,
@@ -91,18 +95,20 @@ def worker(data, upstream):
         print(json.dumps(elapsed), flush=True)
 
 
-def compare(baseline, data, repeat):
+def compare(baseline, candidate, data, repeat, rest_ms):
     report = {
         "repeat": repeat,
         "manifest": json.loads((data / "metadata.json").read_text()),
     }
+    if rest_ms:
+        report["rest_ms"] = rest_ms
     results = report["samples_ns"] = {}
     jobs = {}
     try:
         for label, folder in (
             ("baseline", baseline),
-            ("candidate", Path.cwd()),
-            ("xgboost", Path.cwd()),
+            ("candidate", candidate),
+            ("xgboost", candidate),
         ):
             cmd = [
                 sys.executable,
@@ -135,6 +141,8 @@ def compare(baseline, data, repeat):
                     if block % 2:
                         order.reverse()
                     for label in order:
+                        if rest_ms:
+                            sleep(rest_ms / 1000)
                         job = jobs[label]
                         print(
                             json.dumps([t, size, SEED + repeat * 100 + block + size]),
@@ -160,40 +168,58 @@ def compare(baseline, data, repeat):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--candidate", type=Path, default=Path.cwd())
     parser.add_argument("--repeat", type=int, default=0, choices=range(3))
+    parser.add_argument(
+        "--rest-ms", type=int, default=0, help="Pause before each engine block"
+    )
     parser.add_argument("--worker", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--upstream", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
-        "--case", choices=("hotel", "births", "movielens", "synthetic"), default="hotel"
+        "--case",
+        choices=("hotel", "grants", "storms", "births", "movielens", "synthetic"),
+        default="hotel",
     )
     args = parser.parse_args()
+    if args.rest_ms < 0:
+        parser.error("--rest-ms must be nonnegative")
     if args.worker:
         worker(args.worker, args.upstream)
         return
     if not args.baseline:
-        parser.error("Specify a built baseline checkout with --baseline")
+        parser.error(
+            "Specify a built checkout or wheel install directory with --baseline"
+        )
     root = Path.cwd()
-    if not (args.baseline / "xgblood/inference/_arrays.so").is_file():
-        parser.error("Run make inference in the baseline checkout first")
-    if root.resolve() == args.baseline.resolve():
-        parser.error("Select a separate baseline checkout")
+    for folder in (args.baseline, args.candidate):
+        if not any((folder / "xgblood/inference").glob("_arrays*.so")):
+            parser.error(f"Build the predictor or install a wheel into {folder}")
+    if args.candidate.resolve() == args.baseline.resolve():
+        parser.error("Select distinct predictor directories")
     with tempfile.TemporaryDirectory() as tmp:
         data = Path(tmp)
         if args.case == "synthetic":
             synthetic(data)
-        elif args.case == "hotel":
+        elif args.case in ("hotel", "grants", "storms"):
             sys.path.insert(0, str(root / "evidence/unseen"))
             import blind
 
             try:
                 os.chdir(root / "evidence/unseen")
-                blind.build("hotel", data)
+                blind.build(args.case, data)
             finally:
                 os.chdir(root)
         else:
             generate(args.case, data)
-        report = compare(args.baseline.resolve(), data, args.repeat)
+        report = compare(
+            args.baseline.resolve(),
+            args.candidate.resolve(),
+            data,
+            args.repeat,
+            args.rest_ms,
+        )
     output = root / f"build/{args.case}-{args.repeat}.json"
+    output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(report, allow_nan=False) + "\n")
 
 

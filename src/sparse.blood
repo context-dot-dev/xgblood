@@ -112,6 +112,8 @@ pub fn score_csr(nodes: [Node], offsets: [u32], defaults: [f32], links: [u32], b
         }
     }
     if !canonical { return 0 }
+    // With strictly increasing indices, a fully stored CSR buffer is row-major.
+    if values.len() == out.len() * (offsets.len()-1) { return 2 }
     if threads > 1 && out.len() >= 1024 {
         let block = (out.len()+threads-1)/threads
         provide { std.tasks.Tasks = std.tasks.PoolTasks } {
