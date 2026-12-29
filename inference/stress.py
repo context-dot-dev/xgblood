@@ -225,10 +225,15 @@ def main():
         rejected = check_invalid(folder, model, x, y)
         worst = concurrent(folder, model, rows)
     deep = xgb.train(
-        {"objective": "binary:logistic", "nthread": 1, "max_depth": 12}, data, 8
+        {"objective": "binary:logistic", "nthread": 1, "max_depth": 12}, data, 32
     )
     assert max(tree_depth(json.loads(t)) for t in deep.get_dump(dump_format="json")) == 12
+    repeated = rows[rng.integers(0, 271, len(rows))]
+    repeated[1::8, 0] = -0.0
+    repeated[2::8, 0] = 0.0
+    assert prepare(deep).packed_bytes >= 4096 * 8
     errors = {
+        "repeated_rows": check_batches(deep, repeated),
         "depth_12": check_batches(deep, rows),
         "csr_8192": check_sparse(x, y, rows),
     }

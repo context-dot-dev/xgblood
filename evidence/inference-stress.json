@@ -70,6 +70,7 @@
     ],
     "prediction_threads": 4,
     "max_abs_error": {
+      "repeated_rows": 0.0,
       "depth_12": 0.0,
       "csr_8192": 0.0
     }

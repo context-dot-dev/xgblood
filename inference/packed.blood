@@ -237,6 +237,78 @@ priv fn score_tiles(slots: [Slot], base: [f32], cols: u64, x: [f32], has_nan: bo
     }
 }
 
+priv fn score_batch(slots: [Slot], base: [f32], cols: u64, threads: u64,
+                    x: [f32], nan: u32, mut out: [f32]) needs { std.tasks.Tasks } {
+    let rows = x.len()/cols
+    if threads <= 1 || rows < 64 {
+        score_tiles(slots, base, cols, x, nan != 0, mut out)
+        return
+    }
+    let workers = std.num.min(threads, std.tasks.Tasks.width())
+    let block = ((rows-1)/workers + 8)/8*8
+    // Keep the caller busy on short jobs. Cap temporary results at 64 KiB.
+    if out.len() <= 16384 {
+        let parts = (rows+block-1)/block
+        let buffers = std.tasks.run_workers<Vec<f32>>(parts, |part: u64| -> Vec<f32> {
+            let start = part*block
+            let end = std.num.min(rows, start+block)
+            let buf = Vec.filled<f32>((end-start)*base.len(), 0.0)
+            score_tiles(slots, base, cols, x[start*cols..end*cols], nan != 0, mut buf)
+            buf
+        })
+        for part in 0..parts {
+            let start = part*block*base.len()
+            let _ = std.slice.copy_from(mut out[start..start+buffers[part].len()], buffers[part][..])
+        }
+    } else {
+        std.tasks.par_for_chunks_mut(mut out, block*base.len(), |part: u64, mut chunk: [f32]| -> () {
+            let offset = part*block*cols
+            score_tiles(slots, base, cols, x[offset..offset + chunk.len()/base.len()*cols], nan != 0, mut chunk)
+        })
+    }
+}
+
+// Keep only exact repeats from this batch. Collisions cost a missed reuse.
+@overflow(wrap)
+priv fn unique_rows(slots: [Slot], base: [f32], cols: u64, threads: u64,
+                    x: [f32], nan: u32, mut out: [f32]) -> bool needs { std.tasks.Tasks } {
+    let rows = x.len()/cols
+    let buckets = Vec.filled<u32>(rows*4, 0xffffffff)
+    let positions = Vec.filled<u32>(rows, 0)
+    let count: u64 = 0
+    for r in 0..rows {
+        let h = 0x811c9dc5u32
+        for j in 0..cols { h = (h ^ std.f32.to_bits(x[r*cols+j])) * 0x01000193u32 }
+        let k = ((h ^ (h >> 16)) * 0x9e3779b1u32).to_u64() * buckets.len() >> 32
+        let prev = buckets[k].to_u64()
+        if prev < r {
+            let j: u64 = 0
+            while j < cols && std.f32.to_bits(x[r*cols+j]) == std.f32.to_bits(x[prev*cols+j]) { j += 1 }
+            if j == cols {
+                positions[r] = positions[prev]
+                continue
+            }
+        }
+        buckets[k] = r.to_u32()
+        positions[r] = count.to_u32()
+        count += 1
+    }
+    // Skip the copy when fewer than one row in sixteen repeats.
+    if count*16 > rows*15 { return false }
+    let data = Vec.filled<f32>(count*cols, 0.0)
+    let next: u64 = 0
+    for r in 0..rows {
+        if positions[r].to_u64() == next {
+            for j in 0..cols { data[next*cols+j] = x[r*cols+j] }
+            next += 1
+        }
+    }
+    let values = Vec.filled<f32>(count, 0.0)
+    score_batch(slots, base, cols, threads, data, nan, mut values)
+    for r in 0..rows { out[r] = values[positions[r].to_u64()] }
+    true
+}
+
 @export("xgb_score")
 pub fn score_forest(slots: [Slot], base: [f32], cols: u64, threads: u64, objective: u32,
                     x: [f32], mut out: [f32], margin: bool) -> i32 {
@@ -252,17 +324,16 @@ pub fn score_forest(slots: [Slot], base: [f32], cols: u64, threads: u64, objecti
     }
     if invalid != 0 { return -1 }
     if rows == 0 { return 1 }
-    if threads > 1 && rows >= 1024 {
-        provide { std.tasks.Tasks = std.tasks.PoolTasks } {
-            let workers = std.num.min(threads, std.tasks.Tasks.width())
-            let block = ((rows-1)/workers + 8)/8*8
-            std.tasks.par_for_chunks_mut(mut out, block*base.len(), |part: u64, mut chunk: [f32]| -> () {
-                let offset = part*block*cols
-                score_tiles(slots, base, cols, x[offset..offset + chunk.len()/base.len()*cols], nan != 0, mut chunk)
-            })
-        }
-    } else {
+    if rows < 1024 {
         score_tiles(slots, base, cols, x, nan != 0, mut out)
+    } else {
+        provide { std.tasks.Tasks = std.tasks.PoolTasks } {
+            // Limit compaction to narrow scalar batches with at most 1 MiB of input.
+            let compact = base.len() == 1 && rows <= 8192 && cols <= 32 && slots.len() >= 4096
+            if !compact || !unique_rows(slots, base, cols, threads, x, nan, mut out) {
+                score_batch(slots, base, cols, threads, x, nan, mut out)
+            }
+        }
     }
     if !margin { provide { Math } { transform(mut out, base.len(), objective) } }
     1

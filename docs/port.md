@@ -44,7 +44,9 @@ The [CSR scorer](../inference/sparse.blood) indexes the path each tree takes whe
 
 Direct CSR scoring requires a single numeric output, float32 data, sorted unique column indices and aligned contiguous buffers with int32 indices and row pointers. The plan limits scratch space for features to 4 MiB per worker (1,048,576 columns). Other sparse layouts, explicit missing sentinels and base margins use the dense conversion path. Absent entries and stored NaNs are missing. Stored zeros are values.
 
-A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. Dense scoring caps the number of row ranges at the available worker count. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
+A thread budget above one allows Blood workers to score disjoint row ranges for batches of at least 1,024 rows. Small batches stay serial. For small outputs the calling thread scores a range too. Temporary prediction buffers total at most 64 KiB. Larger outputs go directly into disjoint slices. The input validation pass detects NaNs so fully observed batches can skip missing-value routing in complete trees. Concurrent callers can share the plan with separate output buffers.
+
+For single-output numeric forests with at least 4,096 packed slots and dense inputs of 1,024–8,192 rows and up to 32 columns, the scorer looks for identical rows. It compares every feature bit before sharing a prediction. If at least one row in sixteen repeats, it scores the compact batch and restores the original order. All work happens inside the timed call. No predictions persist between calls. This helps visits and MovieLens, where repeated input vectors are common.
 
 ## Held-out CPU benchmarks
 
@@ -130,18 +132,30 @@ Each cell is the median of three ratios of warm Python p50 times, XGBoost divide
 
 | Workload | Trees | Depth reached | Test rows | 1 thread | 4 threads |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| NYC flights | 1,024 | 6 | 53,991 | 3.67 / 2.77 / 1.84 | 4.07 / 3.11 / 1.74 |
-| Diamonds | 256 | 7 | 10,788 | 5.50 / 3.83 / 1.97 | 5.65 / 4.41 / 1.98 |
-| Visits | 128 | 5 | 4,038 | 10.90 / 4.56 / 2.04 | 11.03 / 4.42 / 2.16 |
-| Film ratings | 512 | 12 | 11,757 | 2.85 / 5.39 / 3.50 | 2.82 / 5.30 / 3.11 |
-| Bird strikes | 1,024 | 6 | 3,249 | 3.66 / 2.65 / 1.72 | 4.01 / 2.80 / 1.74 |
-| MovieLens ranking | 512 | 6 | 18,226 | 5.01 / 3.79 / 1.89 | 4.54 / 2.89 / 1.82 |
-| Sparse reviews | 768 | 6 | 1,333 | 3.84 / 3.61 / 2.79 | 3.81 / 3.55 / 2.76 |
-| Birth counts | 768 | 7 | 37,281 | 3.49 / 4.61 / 2.09 | 3.52 / 3.78 / 2.04 |
+| NYC flights | 1,024 | 6 | 53,991 | 3.30 / 2.44 / 1.74 | 3.29 / 2.43 / 1.71 |
+| Diamonds | 256 | 7 | 10,788 | 5.56 / 3.28 / 1.70 | 5.46 / 3.29 / 1.82 |
+| Visits | 128 | 5 | 4,038 | 11.87 / 4.01 / 3.16 | 11.74 / 4.05 / 2.68 |
+| Film ratings | 512 | 12 | 11,757 | 2.19 / 4.52 / 3.23 | 2.13 / 4.51 / 2.98 |
+| Bird strikes | 1,024 | 6 | 3,249 | 3.20 / 2.25 / 1.69 | 3.23 / 2.38 / 1.74 |
+| MovieLens ranking | 512 | 6 | 18,226 | 4.68 / 2.80 / 2.01 | 4.70 / 2.81 / 1.97 |
+| Sparse reviews | 768 | 6 | 1,333 | 3.86 / 3.20 / 2.33 | 3.78 / 3.20 / 2.36 |
+| Birth counts | 768 | 7 | 37,281 | 3.39 / 3.11 / 1.72 | 3.39 / 3.12 / 1.89 |
 
 [The five additional datasets](../inference/extra_workloads.py) come from rdatasets 0.2.10. Film ratings and four-class bird strike reports use random 20% record splits. Some feature vectors repeat. MovieLens holds out 134 users and measures relevance scores, excluding retrieval and sorting. For reviews, identical texts stay together and the training set determines the 8,192-feature TF-IDF vocabulary. Both APIs receive CSR slices with absent entries treated as missing. Vectorization and slicing are outside the timer. CSR validation and scoring are timed. The first call that builds the sparse index is outside the warm timings. The count model trains on 1969–1986 state birth records and holds out 1987–1988.
 
 [The harness](../inference/replicate.py) checks every held-out prediction and raw margin against XGBoost with absolute and relative tolerances of 1e-6. The maximum observed difference was zero. It also checks each timed prediction. One warm-up block precedes 21 measured blocks, with 31, 11 and 5 calls per block by increasing batch size. Both engines receive the same randomly selected contiguous slices. Engine order varies by block and thread budget order alternates across repeats. The four-thread setting is a budget. XGBlood uses one thread below 1,024 rows. The 1,024-row p99 has only 105 observations per engine and thread budget in each run and is unsuitable for estimating production tail latency.
+
+### Linux replication on Boat
+
+We repeated the same 48 comparisons three times on each of three AMD EPYC Linux VMs. Each VM built the predictor and prepared its own models and data. We reused those files for the final three runs, with `OPENBLAS_NUM_THREADS=1` and `OMP_NUM_THREADS=4`. CPU placement was unpinned and the underlying hardware may be shared. The [raw samples](../evidence/replication/boat) include binary hashes and per-run confidence intervals.
+
+| VM | Faster medians | Faster individual runs | Median speedup range | Film ratings | Sparse reviews |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [A, 8 vCPUs](../evidence/replication/boat/primary) | 48/48 | 143/144 | 1.02–11.26× | 2.82× | 2.58× |
+| [B, 8 vCPUs](../evidence/replication/boat/replica) | 48/48 | 144/144 | 1.36–14.48× | 1.78× | 2.40× |
+| [C, 4 vCPUs](../evidence/replication/boat/smallpool) | 48/48 | 144/144 | 1.08–15.60× | 2.02× | 2.56× |
+
+The last two columns use 1,024 rows and a four-thread budget. Predictions and margins matched exactly on all three VMs. Treat diamonds at that batch size and thread budget as a near tie on VM A. Its three ratios were 0.96×, 1.02× and 1.16×. Across all 432 Linux comparisons, 426 had a 95% bootstrap interval entirely above 1×. These intervals describe variation within each run.
 
 ## Reproduce the held-out runs
 
