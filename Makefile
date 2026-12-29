@@ -77,10 +77,19 @@ endif
 xgblood/inference/_arrays.so: inference/arrays.c build/libxgblood_inference.$(EXT)
 	$(CC) -std=c11 -O3 -fPIC -Ibuild -I"$$($(PYTHON) -c 'import sysconfig;print(sysconfig.get_path("include"))')" $(ARRAY_LINK) $< -Lbuild -lxgblood_inference -o $@
 
-.PHONY: reproduce
-reproduce:
+.PHONY: bench-env reproduce reproduce-unseen verify-unseen
+bench-env:
 	uv venv --allow-existing --python 3.12 build/bench-env
 	uv pip install --python build/bench-env/bin/python -r requirements-extra-bench.txt
 	$(MAKE) inference PYTHON=build/bench-env/bin/python
+
+reproduce: bench-env
 	OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM_THREADS=1 \
 		build/bench-env/bin/python -m inference.replicate $(BENCH_ARGS)
+
+reproduce-unseen: bench-env
+	OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 \
+		build/bench-env/bin/python -m inference.unseen --run $(UNSEEN_SLOT)
+
+verify-unseen:
+	uv run --no-project --python 3.12 --with numpy==2.5.5 python -m inference.unseen

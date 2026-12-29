@@ -18,6 +18,8 @@
   <a href="docs/port.md">Docs</a>
 </p>
 
+Across ten new models, the geometric mean speedup for **one warm Python prediction was 6.11×** versus XGBoost 3.5.0. We froze the code before the [blind benchmark](#prediction-benchmarks). XGBoost won two of the 60 comparisons, both on large hotel pricing batches.
+
 ## Quickstart
 
 Build from source with [Blood 0.0.22](https://github.com/anomalyco/blood/tree/v0.0.22), a C compiler, Make, uv and Python 3.12 headers. We tested on Apple silicon and x86-64 Linux. On Linux, set `BLOOD_CC=clang` with Clang installed.
@@ -67,27 +69,31 @@ PY
 
 ## Prediction benchmarks
 
-On a **1,024-tree** flight delay model, warm single-row Python calls were **4.01–4.15× faster** across the three original Linux runs, before the deep-tree and sparse changes. We trained on January through October 2013 departures from New York City. All 53,991 predictions on November and December flights matched XGBoost in the first run.
+We froze [the predictor](https://github.com/context-dot-dev/xgblood/commit/d38f4b0f37162e11f842378e2bb0368398ac09af) after tuning on eight workloads. We then trained ten new XGBoost models on real datasets, including electricity demand, grant applications, loan grades, lecture rankings and pet names. **Predictions and raw margins matched exactly on 56,416 held-out rows.**
 
-Each Python call allocates its output. These [first-run medians](evidence/heldout/run1/flights) compare warm calls to XGBoost 3.5.0 `inplace_predict` and XGBlood `predict` on one logical CPU of a Linux VM (AMD EPYC 9V74).
+| Rows per call | Original blind speedup | Faster cases | Follow-up speedup | Faster cases |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 6.11× | 20/20 | 5.75× | 20/20 |
+| 32 | 4.04× | 20/20 | 4.18× | 20/20 |
+| 1,024 | 1.94× | 18/20 | 1.98× | 20/20 |
 
-| Rows | XGBoost 3.5 | XGBlood | Speedup |
-| ---: | ---: | ---: | ---: |
-| 1 | 148.37 µs | 35.78 µs | 4.15× |
-| 32 | 789.18 µs | 396.89 µs | 1.99× |
-| 1,024 | 17.97 ms | 12.41 ms | 1.45× |
+Each case pairs XGBoost 3.5.0 `Booster.inplace_predict` with XGBlood `plan.predict` at the same thread budget (one or four). We took the median of three p50 ratios per case on Linux VMs, then the geometric mean across cases. Timings include Python overhead and output allocation. Loading, preprocessing and the first sparse index build are outside the timer.
 
-**Native calls.** Calling the native APIs directly reduced the one-row advantage to **2.41×**. XGBlood took 34.54 µs, TL2cgen 75.93 µs, XGBoost 83.16 µs and Treelite GTIL 172.04 µs. These calls include different amounts of input handling.
+**Hotel pricing.** In the [original blind test](evidence/unseen/original), XGBlood took 1% longer on hotel pricing at 1,024 rows on one thread and 18% longer on four. We changed how wide models are stored and scored. The [follow-up](evidence/unseen/followup) used those same ten models, so it measures familiar workloads. At 1,024 rows hotel pricing reached 1.38× on one thread and 1.03× on four. The four-thread result was a near tie, with one slower repeat. The [eight earlier tuning workloads](docs/port.md#wide-model-follow-up) won 48/48 medians in the final run.
 
-**Cold start.** Launching Python, loading the JSON model and scoring the first row took 470 ms with XGBlood and 314 ms with XGBoost. Reuse the plan across requests. In this run, the extra startup cost took about 1,400 single-row calls to recover.
+**Cold start and native calls.** In an [earlier flight-delay experiment](docs/port.md#held-out-cpu-benchmarks), starting Python, loading a model and predicting the first row took 470 ms with XGBlood and 314 ms with XGBoost. Once warm, the single-row speedup was 4.15× in Python and 2.41× through the native APIs. The two APIs do different amounts of input handling.
 
-**Eight models on an M5 Max.** XGBlood had lower median latency in all 48 warm Python comparisons across three batch sizes and two thread budgets. At 1,024 rows with four threads, it was 2.98× faster on depth-12 trees and 2.36× faster on sparse reviews. See [all eight models and thread budgets](docs/port.md#eight-model-replication).
+### Reproduce the benchmarks
 
-**Linux replication.** On each of [three AMD EPYC VMs](docs/port.md#linux-replication-on-boat), all 48 median speedups exceeded 1×. XGBoost won one of the 432 individual comparisons, a four-thread batch of 1,024 diamond prices.
+From a checkout with the [build prerequisites](#quickstart), run any of these commands. The first run downloads dependencies and datasets.
 
-Run `make reproduce` from the checkout to build, train and compare eight CPU workloads against XGBoost 3.5.0. The first run downloads Python dependencies and datasets. Results go to `build/replication/run1.json`. Open [docs/index.html](docs/index.html) locally for the interactive charts and [video](docs/xgblood.mp4).
+```sh
+make verify-unseen                         # Audit the recorded ten-model runs from raw samples
+make reproduce-unseen                      # Train and time the ten models with this checkout
+make reproduce BENCH_ARGS="--repeat 3"     # Rerun the eight tuning workloads
+```
 
-[Linux results and repeat runs](docs/port.md#held-out-cpu-benchmarks) · [Native benchmark commands](docs/port.md#reproduce-the-held-out-runs) · [Raw samples](evidence/heldout) · [Earlier synthetic results](docs/port.md#prediction-benchmarks)
+[Methods, results and limitations](docs/port.md#ten-model-blind-benchmark) · [Wide model comparison](docs/port.md#wide-model-follow-up) · [Interactive charts and demo](docs/index.html) (open locally) · [Earlier synthetic results](docs/port.md#prediction-benchmarks)
 
 ## How it works
 

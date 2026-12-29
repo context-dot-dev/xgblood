@@ -1,0 +1,12 @@
+{
+  "modeldata/taxi": "f65a817c2116fa63ae3f1672e362dc807cb7b22331ca979a7a6dbb0111d783b3",
+  "modeldata/hotel_rates": "e7af5ba99d2f404737aa80dcc0d2e2fb1b18e2fabb40847bf88e2cb087855017",
+  "modeldata/grants_other": "5efcf81ffab92b8f0cba6a053d9736ac2becef361744fc1a5c03c9c5a14e0251",
+  "modeldata/check_times": "ca7d9b0114d19f1b355ed62a23f92955f96631c919bed3827d3a6e0fb2b72c94",
+  "openintro/loans_full_schema": "d754de8f563372cf8703494ecf8c739738f182534cd7cbbe0ebf641452774b3c",
+  "fpp2/elecdemand": "d44e5610787c48c4df3fa5eb396b38eb426f8469454fc4625ef418054d59d5ea",
+  "dplyr/storms": "24f5d420c017e60fd637aefa3c6c5ebd0395ed6ce3cbdad4cc0063da829e743a",
+  "plyr/baseball": "0dd7aa2238104e4f62bae473002c01a634c6e1fc12d32e66d7f7eefe27bece02",
+  "lme4/InstEval": "d9f6555d7e15eeceee211dae29a3a4dbbdfd878600e3d944d2c5563c9d0c598a",
+  "openintro/seattlepets": "a9b965fdcac1e241c610620042c45fde12e94986d4421f2e84be298c4a80170b"
+}
