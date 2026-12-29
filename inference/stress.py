@@ -1,0 +1,191 @@
+"""Exercise the file-to-prediction API, including simultaneous callers and bad inputs."""
+
+import faulthandler
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Barrier
+
+import numpy as np
+import xgboost as xgb
+from scipy.sparse import csr_matrix
+
+from xgblood.inference import load_model, prepare
+
+SEED = 30827
+WORKERS = 8
+CALLS = 64
+BATCHES = (1, 7, 8, 9, 1023, 1024, 1025, 2049)
+
+
+def malformed(raw):
+    for end in (0, 1, 2, 13, len(raw) // 2, len(raw) - 1):
+        yield f"truncated-{end}", raw[:end]
+    yield "trailing data", raw + b"junk"
+
+
+def corrupt_trees(raw):
+    for key, value in (
+        ("left_children", 0),
+        ("right_children", -1),
+        ("split_indices", 2**32),
+        ("default_left", 3),
+        ("parents", 1),
+        ("split_conditions", None),
+    ):
+        doc = json.loads(raw)
+        tree = doc["learner"]["gradient_booster"]["model"]["trees"][0]
+        tree[key][0] = value
+        yield key, json.dumps(doc).encode()
+    doc = json.loads(raw)
+    doc["version"] = [3]
+    yield "incomplete version", json.dumps(doc).encode()
+    doc = json.loads(raw)
+    doc["learner"]["gradient_booster"]["model"]["trees"][0]["split_indices"][0] = 3000
+    yield "out-of-bounds feature", json.dumps(doc).encode()
+    doc = json.loads(raw)
+    model = doc["learner"]["gradient_booster"]["model"]
+    tree = model["trees"][0]
+    leaf = tree["left_children"].index(-1)
+    tree["split_type"][leaf] = 1
+    tree.update(
+        categories=[0],
+        categories_nodes=[leaf],
+        categories_segments=[0],
+        categories_sizes=[1],
+    )
+    yield "categorical leaf", json.dumps(doc).encode()
+    doc = json.loads(raw)
+    tree = doc["learner"]["gradient_booster"]["model"]["trees"][0]
+    tree["split_type"] = [[0]] * len(tree["left_children"])
+    yield "nested split types", json.dumps(doc).encode()
+
+
+def check_invalid(folder, model, x, y):
+    rejected = []
+
+    def reject(name, fn, *args, **kwargs):
+        try:
+            fn(*args, **kwargs)
+        except (ValueError, TypeError):
+            rejected.append(name)
+        else:
+            raise AssertionError(f"Accepted {name}")
+
+    for fmt in ("json", "ubj"):
+        raw = model.save_raw(raw_format=fmt)
+        path = folder / f"bad.{fmt}"
+        for name, data in malformed(raw):
+            path.write_bytes(data)
+            reject(f"{fmt}/{name}", load_model, path)
+        if fmt == "json":
+            for name, data in corrupt_trees(raw):
+                path.write_bytes(data)
+                reject(f"{fmt}/{name}", load_model, path)
+
+    for name, params, labels in (
+        ("linear", {"booster": "gblinear"}, y),
+        ("vector", {"multi_strategy": "multi_output_tree"}, np.column_stack([y, y])),
+    ):
+        data = xgb.DMatrix(x, label=labels, nthread=1)
+        unsupported = xgb.train(dict(nthread=1, **params), data, 2)
+        reject(f"live/{name}", prepare, unsupported)
+        for fmt in ("json", "ubj"):
+            path = folder / f"{name}.{fmt}"
+            unsupported.save_model(path)
+            reject(f"{fmt}/{name}", load_model, path)
+
+    plan = prepare(model)
+    rows = x.copy()
+    reject("infinite", plan.predict, np.full_like(rows, np.inf))
+    reject("complex", plan.predict, rows + 1j)
+    reject("complex sparse", plan.predict, csr_matrix(rows + 1j))
+    reject("masked", plan.predict, np.ma.masked_less(rows, 0))
+    reject("wrong feature count", plan.predict, rows[:, :-1])
+    reject("wrong margin", plan.predict, rows, base_margin=np.zeros(len(rows) - 1))
+    reject("overlapping output", plan.predict, rows, out=rows.ravel()[: len(rows)])
+    reject("zero threads", prepare, model, threads=0)
+    reject("too many threads", prepare, model, threads=4097)
+    np.testing.assert_array_equal(rows, x)
+    return rejected
+
+
+def concurrent(folder, model, rows):
+    paths = [folder / "model.json", folder / "model.ubj"]
+    for path in paths:
+        model.save_model(path)
+    plans = [load_model(path, threads=2) for path in paths]
+    rows.flags.writeable = False
+    reference = [
+        model.inplace_predict(rows, predict_type=t) for t in ("value", "margin")
+    ]
+    barrier = Barrier(WORKERS)
+
+    def exercise(worker):
+        buffer = np.empty_like(reference[0])
+        barrier.wait(timeout=15)
+        worst = 0.0
+        for i in range(CALLS):
+            n = BATCHES[(i + worker) % len(BATCHES)]
+            raw = bool((i // len(BATCHES)) % 2)
+            fmt = (i // (2 * len(BATCHES))) % 2
+            plan = (
+                plans[fmt]
+                if i % (2 * len(BATCHES))
+                else load_model(paths[fmt], threads=2)
+            )
+            expected = reference[raw][worker : worker + n]
+            out = buffer[:n] if i < CALLS // 2 else None
+            got = plan.predict(rows[worker : worker + n], output_margin=raw, out=out)
+            assert out is None or got is out
+            np.testing.assert_allclose(
+                got, expected, rtol=1e-6, atol=1e-6, equal_nan=False
+            )
+            worst = max(worst, float(np.max(np.abs(got - expected))))
+        return worst
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return max(pool.map(exercise, range(WORKERS)))
+
+
+def main():
+    assert xgb.__version__.startswith("3.5.") and not xgb.build_info().get("BLOOD")
+    rng = np.random.default_rng(SEED)
+    x = rng.standard_normal((4096, 9), dtype=np.float32)
+    y = (x[:, 0] * x[:, 1] > x[:, 2]).astype(np.float32)
+    x[rng.random(x.shape) < 0.1] = np.nan
+    rows = rng.standard_normal((max(BATCHES) + WORKERS, x.shape[1]), dtype=np.float32)
+    rows[::7, 1] = np.nan
+    data = xgb.DMatrix(x, label=y, nthread=1)
+    model = xgb.train(
+        {"objective": "binary:logistic", "nthread": 1, "max_depth": 5}, data, 32
+    )
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        rejected = check_invalid(folder, model, x, y)
+        worst = concurrent(folder, model, rows)
+    report = {
+        "xgboost": xgb.__version__,
+        "seed": SEED,
+        "rejected": rejected,
+        "workers": WORKERS,
+        "calls": CALLS * WORKERS,
+        "batches": BATCHES,
+        "prediction_threads": 2,
+        "max_abs_error": worst,
+    }
+    path = Path("evidence/inference-stress.json")
+    path.write_text(json.dumps(report, indent=2) + "\n")
+    print(
+        len(rejected),
+        "invalid cases rejected,",
+        report["calls"],
+        "concurrent calls,",
+        path,
+    )
+
+
+if __name__ == "__main__":
+    faulthandler.dump_traceback_later(120, exit=True)
+    main()

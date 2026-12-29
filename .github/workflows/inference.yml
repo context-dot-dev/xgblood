@@ -58,6 +58,7 @@ jobs:
           .venv/bin/python -m inference.verify
           .venv/bin/python -m inference.interchange
           .venv/bin/python -m inference.columns
+          .venv/bin/python -m inference.stress
       - uses: actions/upload-artifact@v4
         with:
           name: xgblood-${{ matrix.os }}-cp312
@@ -66,4 +67,5 @@ jobs:
             evidence/inference-verify.json
             evidence/inference-interchange.json
             evidence/inference-columns.json
+            evidence/inference-stress.json
           if-no-files-found: error

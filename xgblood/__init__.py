@@ -84,14 +84,20 @@ def _column_names(x, expected=()):
 
 def _matrix(x, missing=None):
     if type(x) is not np.ndarray:
+        if np.ma.isMaskedArray(x):
+            raise ValueError("Replace masked values with NaN before prediction or training")
         if hasattr(x, "tocoo"):
             coo = x.tocoo(copy=True)
+            if np.iscomplexobj(coo.data):
+                raise ValueError("Expected real-valued features")
             coo.sum_duplicates()
             x = np.full(coo.shape, np.nan, dtype=np.float32)
             x[coo.row, coo.col] = coo.data
         else:
             x = np.asarray(x)
     if x.dtype != np.float32 or not x.flags.c_contiguous or not x.flags.aligned:
+        if np.iscomplexobj(x):
+            raise ValueError("Expected real-valued features")
         x = np.require(x, dtype=np.float32, requirements=["C", "A"])
     if missing is not None and not np.isnan(missing):
         x = x.copy()

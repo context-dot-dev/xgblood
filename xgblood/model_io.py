@@ -182,14 +182,7 @@ def _unpack_categories(tree, masks):
 
 
 def _pack_categories(tree, data, masks):
-    types = np.asarray(data["split_type"])
     nodes = data["categories_nodes"]
-    if (
-        types.shape != (len(tree),)
-        or not np.isin(types, (0, 1)).all()
-        or np.flatnonzero(types).tolist() != nodes
-    ):
-        raise ValueError("Invalid categorical split types")
     codes = data["categories"]
     offset = 0
     for node, start, length in zip(
@@ -244,7 +237,15 @@ def _read_tree(data, n_features, index, start, masks):
         ):
             raise ValueError("Invalid deleted parent")
         tree["feature"][deleted] = -parents[deleted].astype(np.int32) - 1
-    categorical = (np.asarray(data["split_type"]) == 1) & (tree["left"] != -1)
+    types = np.asarray(data["split_type"])
+    if (
+        types.shape != (n,)
+        or not np.isin(types, (0, 1)).all()
+        or np.flatnonzero(types).tolist() != data["categories_nodes"]
+        or np.any(types[tree["left"] == -1])
+    ):
+        raise ValueError("Invalid categorical split types")
+    categorical = types == 1
     tree["value"][categorical] = 0
     if _parents(tree, n_features) != data["parents"]:
         raise ValueError("Incorrect parent links")
@@ -271,7 +272,10 @@ def load(path):
 
 def upgrade(doc):
     """Normalize legacy scalar tree layouts before applying current structural checks."""
-    version = tuple(doc["version"][:2])
+    parts = doc["version"]
+    if len(parts) != 3 or any(type(part) is not int or part < 0 for part in parts):
+        raise ValueError("Invalid XGBoost version")
+    version = tuple(parts[:2])
     if version == (3, 5):
         return doc
     if not (1, 0) <= version < (3, 5):
