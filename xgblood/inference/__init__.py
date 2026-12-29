@@ -1,6 +1,7 @@
 """Reusable prediction plans for direct Blood boosters."""
 
 import ctypes as c
+import io
 import json
 import operator
 from functools import partial
@@ -80,6 +81,7 @@ class Predictor:
             or not x.flags.aligned
             or missing is not None
         ):
+            xb._column_names(x, self._model.feature_names)
             x = xb._matrix(x, missing)
         if x.ndim != 2 or x.shape[1] != self._cols:
             raise ValueError("Incorrect number of features")
@@ -140,7 +142,10 @@ def load_model(path, *, threads=1):
     if data.startswith(b"{L"):
         import ubjson
 
-        doc = ubjson.loadb(data, no_bytes=True)
+        stream = io.BytesIO(data)
+        doc = ubjson.load(stream, no_bytes=True)
+        if stream.tell() != len(data):
+            raise ValueError("Trailing data after UBJSON model")
     else:
         doc = json.loads(data)
     return prepare(xb.Booster(**xb.io.from_doc(doc)), threads=threads)

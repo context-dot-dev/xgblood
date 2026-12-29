@@ -1,0 +1,2 @@
+-r requirements-inference.txt
+rdatasets==0.2.10

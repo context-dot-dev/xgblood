@@ -182,14 +182,7 @@ def _unpack_categories(tree, masks):
 
 
 def _pack_categories(tree, data, masks):
-    types = np.asarray(data["split_type"])
     nodes = data["categories_nodes"]
-    if (
-        types.shape != (len(tree),)
-        or not np.isin(types, (0, 1)).all()
-        or np.flatnonzero(types).tolist() != nodes
-    ):
-        raise ValueError("Invalid categorical split types")
     codes = data["categories"]
     offset = 0
     for node, start, length in zip(
@@ -244,7 +237,20 @@ def _read_tree(data, n_features, index, start, masks):
         ):
             raise ValueError("Invalid deleted parent")
         tree["feature"][deleted] = -parents[deleted].astype(np.int32) - 1
-    categorical = (np.asarray(data["split_type"]) == 1) & (tree["left"] != -1)
+    types = np.asarray(data["split_type"])
+    if (
+        types.shape != (n,)
+        or not np.isin(types, (0, 1)).all()
+        or np.flatnonzero(types).tolist() != data["categories_nodes"]
+    ):
+        raise ValueError("Invalid categorical split types")
+    # Pruning keeps split metadata on the parent of two deleted children.
+    leaves = np.flatnonzero((types == 1) & (tree["left"] == -1))
+    if len(leaves):
+        counts = np.bincount(-tree["feature"][deleted] - 1, minlength=n)
+        if np.any(counts[leaves] != 2):
+            raise ValueError("Categorical split on an unpruned leaf")
+    categorical = (types == 1) & (tree["left"] != -1)
     tree["value"][categorical] = 0
     if _parents(tree, n_features) != data["parents"]:
         raise ValueError("Incorrect parent links")
@@ -271,7 +277,10 @@ def load(path):
 
 def upgrade(doc):
     """Normalize legacy scalar tree layouts before applying current structural checks."""
-    version = tuple(doc["version"][:2])
+    parts = doc["version"]
+    if len(parts) != 3 or any(type(part) is not int or part < 0 for part in parts):
+        raise ValueError("Invalid XGBoost version")
+    version = tuple(parts[:2])
     if version == (3, 5):
         return doc
     if not (1, 0) <= version < (3, 5):
@@ -363,6 +372,7 @@ def _model_layout(learner):
             not isinstance(items, list)
             or len(items) not in (0, n_features)
             or not all(isinstance(item, str) for item in items)
+            or (key == "feature_names" and len(set(items)) != len(items))
         ):
             raise ValueError("Invalid feature metadata")
     return n_features, base, alpha
@@ -415,6 +425,7 @@ def from_doc(doc):
             start += len(tree)
         # The C ABI only sees root indices. Metadata retains the JSON layout on export.
         metadata = {"parallel": parallel, "objective": learner["objective"], "score": param["base_score"]}
+        metadata["feature_names"] = tuple(learner.get("feature_names", ()))
         dtype = np.dtype(np.uint32, metadata=metadata)
         nodes = np.concatenate(arrays) if arrays else np.empty(0, dtype=NODE)
         if len(masks) > 1 or "c" in learner["feature_types"]:
@@ -448,7 +459,7 @@ def _objective_config(name, width):
 
 def save(path, nodes, roots, base, objective, n_features):
     doc = to_doc(nodes, roots, base, objective, n_features)
-    Path(path).write_text(json.dumps(doc, separators=(",", ":")))
+    Path(path).write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
 def to_doc(nodes, roots, base, objective, n_features):
@@ -516,7 +527,7 @@ def to_doc(nodes, roots, base, objective, n_features):
     }
     learner = {
         "attributes": {},
-        "feature_names": [],
+        "feature_names": list(metadata.get("feature_names", ())),
         "feature_types": list(encoding.get("types", ())),
         "gradient_booster": {"model": model, "name": "gbtree"},
         "learner_model_param": {

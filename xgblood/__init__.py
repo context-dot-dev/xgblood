@@ -11,7 +11,10 @@ import numpy as np
 from . import model_io as io
 
 _ext = "dylib" if sys.platform == "darwin" else "so"
-_lib = c.CDLL(str(Path(__file__).resolve().parents[1] / "build" / f"libxgblood.{_ext}"))
+_library = Path(__file__).resolve().with_name(f"libxgblood.{_ext}")
+if not _library.is_file():
+    _library = _library.parent.parent / "build" / _library.name
+_lib = c.CDLL(str(_library))
 _slice = [c.c_void_p, c.c_size_t]
 _Params = c.c_uint32 * 25
 _lib.xgb_logit.argtypes = _slice
@@ -64,16 +67,37 @@ def _check(ok):
         raise RuntimeError(msg or "Blood rejected the model or training inputs")
 
 
+def _column_names(x, expected=()):
+    columns = x.column_names if hasattr(type(x), "column_names") else getattr(x, "columns", None)
+    if columns is None:
+        return expected
+    if hasattr(columns, "levels"):  # pandas MultiIndex uses space-separated labels in XGBoost.
+        names = tuple(" ".join(map(str, key)) for key in columns)
+    else:
+        names = tuple(map(str, columns))
+    if len(set(names)) != len(names):
+        raise ValueError("Duplicate column names are not supported")
+    if expected and names != expected:
+        raise ValueError(f"feature_names mismatch: expected {expected}, got {names}")
+    return names
+
+
 def _matrix(x, missing=None):
     if type(x) is not np.ndarray:
+        if np.ma.isMaskedArray(x):
+            raise ValueError("Replace masked values with NaN before prediction or training")
         if hasattr(x, "tocoo"):
             coo = x.tocoo(copy=True)
+            if np.iscomplexobj(coo.data):
+                raise ValueError("Expected real-valued features")
             coo.sum_duplicates()
             x = np.full(coo.shape, np.nan, dtype=np.float32)
             x[coo.row, coo.col] = coo.data
         else:
             x = np.asarray(x)
     if x.dtype != np.float32 or not x.flags.c_contiguous or not x.flags.aligned:
+        if np.iscomplexobj(x):
+            raise ValueError("Expected real-valued features")
         x = np.require(x, dtype=np.float32, requirements=["C", "A"])
     if missing is not None and not np.isnan(missing):
         x = x.copy()
@@ -101,6 +125,10 @@ class Booster:
     n_features: int
     history: np.ndarray | None = None
     rng_state: bytes | None = None
+
+    @property
+    def feature_names(self):
+        return (self.roots.dtype.metadata or {}).get("feature_names", ())
 
     @property
     def best_iteration(self):
@@ -140,6 +168,8 @@ class Booster:
         missing=None,
         base_margin=None,
     ):
+        if type(x) is not np.ndarray:
+            _column_names(x, self.feature_names)
         x = _matrix(x, missing)
         if (
             x.shape[1] != self.n_features
@@ -349,6 +379,7 @@ def train(
         return train_special({k: v for k, v in locals().items() if k != "train_special"})
     if loss_params or any(v is not None for v in (group, qid, label_lower_bound, label_upper_bound)):
         raise ValueError("Unsupported objective parameters")
+    names = _column_names(x, xgb_model.feature_names if xgb_model is not None else ())
     x = _matrix(x, missing)
     n, d = x.shape
     y = np.require([] if y is None and not n else y, dtype=np.float32, requirements=["C", "A"])
@@ -513,6 +544,7 @@ def train(
     metric = 0
     if eval_set is not None:
         valid, labels = eval_set
+        _column_names(valid, names)
         valid = _matrix(valid, missing)
         labels = np.require(labels, dtype=np.float32, requirements=["C", "A"])
         if (
@@ -636,10 +668,11 @@ def train(
         nodes = np.concatenate((xgb_model.nodes, nodes))
     if loss in (11, 12):
         spec = {"name": objective, f"{kind}_loss_param": {f"{kind}_alpha": json.dumps(levels.tolist())}}
-    elif num_parallel_tree > 1:
+    elif num_parallel_tree > 1 or names:
         spec = io._objective_config(objective, num_class)
-    if loss in (11, 12) or num_parallel_tree > 1:
-        roots = roots.view(np.dtype(np.uint32, metadata={"objective": spec, "parallel": num_parallel_tree}))
+    if loss in (11, 12) or num_parallel_tree > 1 or names:
+        metadata = {"objective": spec, "parallel": num_parallel_tree, "feature_names": names}
+        roots = roots.view(np.dtype(np.uint32, metadata=metadata))
     if masks.size:
         nodes = io.with_masks(nodes, masks[: masks[0]].copy(), feature_types)
     return Booster(nodes, roots, base, objective, d, history if len(history) else None, rng.tobytes())

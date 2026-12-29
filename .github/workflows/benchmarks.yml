@@ -1,0 +1,78 @@
+name: Held-out CPU benchmarks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/benchmarks.yml'
+      - 'inference/*workloads.py'
+      - 'inference/replicate.py'
+      - 'inference/packed.blood'
+      - 'inference/arrays.c'
+      - 'xgblood/inference/**'
+      - 'requirements-extra-bench.txt'
+      - 'inference/serving.py'
+      - 'inference/native_*'
+      - 'inference/latency.py'
+      - 'requirements-inference.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [visits, diamonds, flights]
+        include:
+          - {case: movies, extended: true}
+          - {case: birds, extended: true}
+          - {case: movielens, extended: true}
+          - {case: reviews, extended: true}
+          - {case: births, extended: true}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      BLOOD_CC: clang
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/checkout@v4
+        with:
+          repository: anomalyco/blood
+          ref: 0d07ddcf89721ce27cff19f8a346029fc0f28937
+          sparse-checkout: tools/install
+          path: .work/blood
+          persist-credentials: false
+      - name: Install toolchain
+        run: |
+          sh .work/blood/tools/install/install.sh --version 0.0.22
+          python -m pip install uv
+      - name: Compare one and four thread budgets
+        if: matrix.extended
+        run: make reproduce BENCH_ARGS="--cases ${{ matrix.case }}"
+      - name: Compare Python and native APIs on one logical CPU
+        if: ${{ !matrix.extended }}
+        run: |
+          uv venv --python 3.12
+          uv pip install -r requirements-inference.txt
+          make inference
+          .venv/bin/python -m inference.workloads ${{ matrix.case }} build/case
+          cpu=$(python -c 'import os; print(min(os.sched_getaffinity(0)))')
+          taskset -c "$cpu" .venv/bin/python -m inference.serving build/case --output build/python.json
+          taskset -c "$cpu" .venv/bin/python -m inference.native_bench --data build/case --output build/native.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-${{ matrix.case }}
+          path: |
+            build/python.json
+            build/native.json
+            build/replication/run1.json
+          if-no-files-found: error
