@@ -1,1 +1,1 @@
-include Makefile src/*.blood inference/packed.blood inference/sparse.blood
+include Makefile src/*.blood

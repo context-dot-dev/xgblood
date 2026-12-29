@@ -1,8 +1,4 @@
-"""XGBoost 3.5 JSON interchange for positional gbtree prediction.
-
-DART weights are folded into leaf scores. Training state, feature names and
-user attributes are not preserved on export.
-"""
+"""Validate XGBoost tree models and convert them to Blood prediction buffers."""
 
 import copy
 import json
@@ -63,7 +59,7 @@ def _margin(score, objective):
     if link == 1:
         if ((score < 0) | (score > 1)).any():
             raise ValueError("Invalid logistic base score")
-        from . import _lib, _slice_of
+        from ._model import _lib, _slice_of
 
         # NumPy's SIMD log and the training runtime's logf can round differently.
         margin = np.array(score, dtype=np.float32, order="C", copy=True)
@@ -85,30 +81,16 @@ def _margin(score, objective):
     return score
 
 
-def _base_score(base, objective):
-    margin = base.astype(np.float64)
-    link = OBJECTIVES[objective]
-    if link == 1:
-        margin = 1 / (1 + np.exp(-margin))
-    elif link == 3:
-        margin = np.exp(margin)
-    elif link == 5:
-        margin = np.expm1(margin)
-    elif link == 6:
-        margin[1:] = np.logaddexp(0, margin[1:]) + 1e-6
-        margin = margin.cumsum()
-    score = margin.astype(np.float32)
-    if not np.allclose(_margin(score, objective), base, rtol=1e-6, atol=1e-6):
-        raise ValueError("Base margin not representable in the XGBoost model")
-    return json.dumps(score.tolist(), separators=(",", ":"))
-
-
 def _parents(tree, n_features):
     """Validate relative tree indices before handing them to the predictor."""
     n = len(tree)
     left, right = tree["left"], tree["right"]
     branch = left != -1
-    if not n or (right[~branch] != -1).any() or (left[branch] <= np.flatnonzero(branch)).any():
+    if (
+        not n
+        or (right[~branch] != -1).any()
+        or (left[branch] <= np.flatnonzero(branch)).any()
+    ):
         raise ValueError("Invalid child or leaf")
     children = np.column_stack((left[branch], right[branch]))
     if (children >= n).any() or (right[branch] != left[branch] + 1).any():
@@ -129,55 +111,17 @@ def _parents(tree, n_features):
     parents = np.full(n, _ROOT, dtype=np.int32)
     parents[children] = np.flatnonzero(branch)[:, None]
     parents[deleted] = -tree["feature"][deleted] - 1
-    if (parents[deleted] >= np.flatnonzero(deleted)).any() or branch[parents[deleted]].any():
+    if (parents[deleted] >= np.flatnonzero(deleted)).any() or branch[
+        parents[deleted]
+    ].any():
         raise ValueError("Invalid deleted parent")
     return parents.tolist()
 
 
-def cardinalities(x, types):
-    sizes = np.zeros(x.shape[1], dtype=np.uint32)
-    for i, kind in enumerate(types):
-        if kind == "c":
-            column = x[:, i]
-            values = column[~np.isnan(column)]
-            if values.size and (
-                values.min() < 0 or values.max() >= 16777216 or not np.equal(values, np.floor(values)).all()
-            ):
-                raise ValueError(
-                    "Invalid categorical value detected. Categorical value should be non-negative "
-                    "and less than 16777216."
-                )
-            sizes[i] = 1 + int(values.max()) if values.size else 1
-    if sizes.sum() + x.size >= 2**32:
-        raise ValueError("Too many categorical bins")
-    return sizes
-
-
 def with_masks(nodes, masks, feature_types):
     masks.flags.writeable = False
-    return nodes.view(np.dtype(NODE, metadata={"masks": masks, "types": tuple(feature_types)}))
-
-
-def _unpack_categories(tree, masks):
-    nodes = np.flatnonzero(tree["default_left"] > 1)
-    indices, segments, sizes = [], [], []
-    for node in nodes:
-        start = int(tree["default_left"][node]) >> 1
-        length = int(masks[start])
-        words = masks[start + 1 : start + length + 1]
-        codes = np.flatnonzero(np.unpackbits(words.view(np.uint8), bitorder="little"))
-        segments.append(len(indices))
-        sizes.append(len(codes))
-        indices.extend(codes.tolist())
-    tree["default_left"] &= 1
-    split_type = np.zeros(len(tree), np.uint8)
-    split_type[nodes] = 1
-    return dict(
-        categories=indices,
-        categories_nodes=nodes.tolist(),
-        categories_segments=segments,
-        categories_sizes=sizes,
-        split_type=split_type.tolist(),
+    return nodes.view(
+        np.dtype(NODE, metadata={"masks": masks, "types": tuple(feature_types)})
     )
 
 
@@ -191,7 +135,11 @@ def _pack_categories(tree, data, masks):
         if offset != start or length <= 0 or start + length > len(codes):
             raise ValueError("Invalid category segment")
         segment = np.asarray(codes[start : start + length])
-        if segment.dtype.kind not in "iu" or segment.min() < 0 or segment.max() >= 16777216:
+        if (
+            segment.dtype.kind not in "iu"
+            or segment.min() < 0
+            or segment.max() >= 16777216
+        ):
             raise ValueError("Invalid categorical value")
         words = np.zeros(1 + int(segment.max()) // 32, dtype=np.uint32)
         np.bitwise_or.at(words, segment // 32, (1 << (segment % 32)).astype(np.uint32))
@@ -205,7 +153,11 @@ def _pack_categories(tree, data, masks):
 
 def _read_tree(data, n_features, index, start, masks):
     param = data["tree_param"]
-    if param["size_leaf_vector"] != "1" or int(param["num_feature"]) != n_features or data["id"] != index:
+    if (
+        param["size_leaf_vector"] != "1"
+        or int(param["num_feature"]) != n_features
+        or data["id"] != index
+    ):
         raise ValueError("Expected an ordered scalar-leaf tree")
     n = len(data["left_children"])
     if not n or n != int(param["num_nodes"]) or start + n > _ROOT:
@@ -233,7 +185,9 @@ def _read_tree(data, n_features, index, start, masks):
         if (
             parents.shape != (n,)
             or parents.dtype.kind not in "iu"
-            or ((parents[deleted] < 0) | (parents[deleted] >= np.flatnonzero(deleted))).any()
+            or (
+                (parents[deleted] < 0) | (parents[deleted] >= np.flatnonzero(deleted))
+            ).any()
         ):
             raise ValueError("Invalid deleted parent")
         tree["feature"][deleted] = -parents[deleted].astype(np.int32) - 1
@@ -259,15 +213,6 @@ def _read_tree(data, n_features, index, start, masks):
     for side in ("left", "right"):
         tree[side][tree[side] >= 0] += start
     return tree
-
-
-def leaf_order(out, roots, width):
-    """Undo the output interleaving for parallel trees in multi-output forests."""
-    parallel = (roots.dtype.metadata or {}).get("parallel", 1)
-    if parallel == 1 or width == 1:
-        return out
-    groups = len(roots) // (width * parallel)
-    return out.reshape(len(out), groups, parallel, width).swapaxes(2, 3).reshape(out.shape)
 
 
 def load(path):
@@ -297,7 +242,9 @@ def upgrade(doc):
     if version < (3, 1) and not param["base_score"].startswith("["):
         if learner["gradient_booster"]["name"] == "gbtree":
             trees = learner["gradient_booster"]["model"]["trees"]
-            if not trees or width > max(len(trees), len(trees[0].get("base_weights", []))):
+            if not trees or width > max(
+                len(trees), len(trees[0].get("base_weights", []))
+            ):
                 raise ValueError("Invalid output dimension")
         param["base_score"] = json.dumps([float(param["base_score"])] * width)
     if learner["gradient_booster"]["name"] == "gbtree":
@@ -314,14 +261,21 @@ def upgrade(doc):
         stride = int(spec["num_parallel_tree"]) * width
         if stride <= 0:
             raise ValueError("Invalid model dimensions")
-        model.setdefault("iteration_indptr", list(range(0, len(model["trees"]) + 1, stride)))
+        model.setdefault(
+            "iteration_indptr", list(range(0, len(model["trees"]) + 1, stride))
+        )
         for tree in model["trees"]:
             tree_param = tree["tree_param"]
             if tree_param.get("size_leaf_vector") == "0":
                 tree_param["size_leaf_vector"] = "1"
             tree_param.setdefault("num_deleted", "0")
             tree.setdefault("split_type", [0] * len(tree["left_children"]))
-            for field in ("categories", "categories_nodes", "categories_segments", "categories_sizes"):
+            for field in (
+                "categories",
+                "categories_nodes",
+                "categories_segments",
+                "categories_sizes",
+            ):
                 tree.setdefault(field, [])
             if np.asarray(tree["default_left"]).dtype.kind == "b":
                 tree["default_left"] = list(map(int, tree["default_left"]))
@@ -378,20 +332,21 @@ def _model_layout(learner):
     return n_features, base, alpha
 
 
-def from_doc(doc):
+def from_doc(doc, *, early_stopping=True):
     try:
         doc = upgrade(doc)
         learner = doc["learner"]
         booster = learner["gradient_booster"]
         objective = learner["objective"]["name"]
         if booster["name"] != "gbtree" or objective not in OBJECTIVES:
-            raise ValueError(f"Unsupported booster or objective: {booster['name']}, {objective}")
+            raise ValueError(
+                f"Unsupported booster or objective: {booster['name']}, {objective}"
+            )
         model = booster["model"]
         spec = model["gbtree_model_param"]
         parallel = int(spec["num_parallel_tree"])
         if parallel < 1:
             raise ValueError("Expected a forest with a positive parallel tree count")
-        param = learner["learner_model_param"]
         n_features, base, _ = _model_layout(learner)
         width = len(base)
         trees = model["trees"]
@@ -402,13 +357,32 @@ def from_doc(doc):
             or count % stride
             or len(model["tree_info"]) != count
             or count
-            and model["tree_info"] != np.repeat(np.arange(width), parallel).tolist() * (count // stride)
+            and model["tree_info"]
+            != np.repeat(np.arange(width), parallel).tolist() * (count // stride)
             or model["iteration_indptr"] != list(range(0, count + 1, stride))
         ):
             raise ValueError("Incorrect tree groups or iteration boundaries")
-        weights = np.asarray(model.get("weight_drop", booster.get("weight_drop", [])), dtype=np.float32)
-        if weights.shape not in ((0,), (count,)) or not np.isfinite(weights).all() or (weights < 0).any():
+        weights = np.asarray(
+            model.get("weight_drop", booster.get("weight_drop", [])), dtype=np.float32
+        )
+        if (
+            weights.shape not in ((0,), (count,))
+            or not np.isfinite(weights).all()
+            or (weights < 0).any()
+        ):
             raise ValueError("Invalid dropout weights")
+        attributes = learner.get("attributes", {})
+        if early_stopping and "best_iteration" in attributes:
+            best = attributes["best_iteration"]
+            if (
+                not isinstance(best, str)
+                or not best.isascii()
+                or not best.isdecimal()
+                or len(best) > 10
+                or int(best) >= count // stride
+            ):
+                raise ValueError("Invalid best_iteration for this model")
+            count = (int(best) + 1) * stride
         # XGBoost groups parallel trees by output. Blood cycles outputs at each tree.
         order = np.arange(count).reshape(-1, width, parallel).swapaxes(1, 2).ravel()
         arrays, roots, masks = [], [], [1]
@@ -423,120 +397,21 @@ def from_doc(doc):
                     raise ValueError("Invalid weighted leaf value")
             arrays.append(tree)
             start += len(tree)
-        # The C ABI only sees root indices. Metadata retains the JSON layout on export.
-        metadata = {"parallel": parallel, "objective": learner["objective"], "score": param["base_score"]}
+        metadata = {"parallel": parallel}
         metadata["feature_names"] = tuple(learner.get("feature_names", ()))
         dtype = np.dtype(np.uint32, metadata=metadata)
         nodes = np.concatenate(arrays) if arrays else np.empty(0, dtype=NODE)
         if len(masks) > 1 or "c" in learner["feature_types"]:
             masks[0] = len(masks)
-            nodes = with_masks(nodes, np.array(masks, np.uint32), learner["feature_types"])
-        return dict(
-            nodes=nodes,
-            roots=np.asarray(roots, dtype=dtype),
-            base=base,
-            objective=objective,
-            n_features=n_features,
-        )
+            nodes = with_masks(
+                nodes, np.array(masks, np.uint32), learner["feature_types"]
+            )
+        return {
+            "nodes": nodes,
+            "roots": np.asarray(roots, dtype=dtype),
+            "base": base,
+            "objective": objective,
+            "n_features": n_features,
+        }
     except (AttributeError, KeyError, TypeError, OverflowError) as exc:
         raise ValueError("Malformed XGBoost JSON") from exc
-
-
-def _objective_config(name, width):
-    config = {"name": name}
-    if name in ("binary:logistic", "binary:logitraw", "reg:logistic"):
-        config["reg_loss_param"] = {"scale_pos_weight": "1"}
-    elif name.startswith("multi:"):
-        config["softmax_multiclass_param"] = {"num_class": str(width)}
-    elif name == "reg:tweedie":
-        config["tweedie_regression_param"] = {"tweedie_variance_power": "1.5"}
-    elif name == "reg:pseudohubererror":
-        config["pseudo_huber_param"] = {"huber_slope": "1"}
-    elif name == "survival:aft":
-        config["aft_loss_param"] = {"aft_loss_distribution": "normal", "aft_loss_distribution_scale": "1"}
-    return config
-
-
-def save(path, nodes, roots, base, objective, n_features):
-    doc = to_doc(nodes, roots, base, objective, n_features)
-    Path(path).write_text(json.dumps(doc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-
-
-def to_doc(nodes, roots, base, objective, n_features):
-    if objective not in OBJECTIVES or not 0 < n_features <= _ROOT:
-        raise ValueError("Unsupported objective or number of features")
-    width = len(base)
-    multi = OBJECTIVES[objective] == 2
-    count = len(roots)
-    if (
-        not width
-        or base.shape != (width,)
-        or (multi and width < 2)
-        or count % width
-        or bool(count) != bool(len(nodes))
-        or count
-        and (roots[0] != 0 or roots[-1] >= len(nodes))
-        or (roots[1:] <= roots[:-1]).any()
-        or nodes.dtype != NODE
-    ):
-        raise ValueError("Invalid model layout")
-    metadata = roots.dtype.metadata or {}
-    if metadata and metadata["objective"]["name"] != objective:
-        raise ValueError("Cannot export an imported model with a different objective")
-    parallel = metadata.get("parallel", 1)
-    stride = width * parallel
-    order = np.arange(count).reshape(-1, parallel, width).swapaxes(1, 2).ravel()
-    trees = []
-    encoding = nodes.dtype.metadata or {}
-    for i, index in enumerate(order):
-        start = int(roots[index])
-        end = int(roots[index + 1]) if index + 1 < count else len(nodes)
-        tree = nodes[start:end].copy()
-        for side in ("left", "right"):
-            active = tree[side] != -1
-            if (tree[side][active] < start).any():
-                raise ValueError("Child references a different tree")
-            tree[side][active] -= start
-        cats = _unpack_categories(tree, encoding.get("masks"))
-        categorical = (np.asarray(cats["split_type"]) == 1) & (tree["left"] != -1)
-        tree["value"][categorical] = 0
-        parents = _parents(tree, n_features)
-        tree["value"][categorical] = np.nan
-        deleted = tree["feature"] < 0
-        tree["feature"][deleted] = _ROOT
-        trees.append(
-            {
-                "id": i,
-                "parents": parents,
-                "tree_param": {
-                    "num_deleted": str(deleted.sum()),
-                    "num_feature": str(n_features),
-                    "num_nodes": str(len(tree)),
-                    "size_leaf_vector": "1",
-                },
-                **cats,
-                **{key: tree[field].tolist() for field, key in _FIELDS.items()},
-            }
-        )
-    model = {
-        "cats": {"enc": [], "feature_segments": [], "sorted_idx": []},
-        "gbtree_model_param": {"num_parallel_tree": str(parallel), "num_trees": str(count)},
-        "iteration_indptr": list(range(0, count + 1, stride)),
-        "tree_info": np.repeat(np.arange(width), parallel).tolist() * (count // stride),
-        "trees": trees,
-    }
-    learner = {
-        "attributes": {},
-        "feature_names": list(metadata.get("feature_names", ())),
-        "feature_types": list(encoding.get("types", ())),
-        "gradient_booster": {"model": model, "name": "gbtree"},
-        "learner_model_param": {
-            "base_score": metadata.get("score") or _base_score(base, objective),
-            "boost_from_average": "0",
-            "num_feature": str(n_features),
-            "num_class": str(width if multi else 0),
-            "num_target": str(1 if multi else width),
-        },
-        "objective": metadata.get("objective") or _objective_config(objective, width),
-    }
-    return {"learner": learner, "version": [3, 5, 0]}

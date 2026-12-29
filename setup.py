@@ -1,4 +1,4 @@
-"""Build the two Blood libraries and the CPython buffer extension for a wheel."""
+"""Build the Blood predictor and the CPython buffer extension for a wheel."""
 
 import os
 import platform
@@ -31,11 +31,10 @@ class HostWheel(bdist_wheel):
 
 class BuildBlood(build_ext):
     def run(self):
-        libraries = [f"build/{name}.{suffix}" for name in ("libxgblood", "libxgblood_inference")]
-        subprocess.run(["make", "-B", *libraries], check=True)
+        library = f"build/libxgblood_inference.{suffix}"
+        subprocess.run(["make", "-B", library], check=True)
         super().run()
-        for library in libraries:
-            self.copy_file(library, str(Path(self.build_lib) / "xgblood"))
+        self.copy_file(library, str(Path(self.build_lib) / "xgblood"))
 
 
 setup(

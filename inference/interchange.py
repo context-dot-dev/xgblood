@@ -7,9 +7,9 @@ from pathlib import Path
 import numpy as np
 import xgboost as xgb
 
-from benchmark import equal, probes
-from e2e_interchange import fixtures, oracle
 from xgblood.inference import load_model, prepare
+
+from .fixtures import equal, fixtures, oracle, probes
 
 
 def main():
@@ -50,7 +50,7 @@ def main():
                 )
                 errors["margin" if raw else "prediction"] = equal(expected, current)
             results[name] = {"rows": len(rows), "max_abs_error": errors}
-    target = Path(__file__).resolve().parents[1] / "evidence/inference-interchange.json"
+    target = Path(__file__).resolve().parents[1] / "build/inference-interchange.json"
     target.write_text(
         json.dumps({"xgboost": xgb.__version__, "cases": results}, indent=2) + "\n"
     )

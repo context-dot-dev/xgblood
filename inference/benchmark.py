@@ -13,7 +13,7 @@ from time import perf_counter_ns
 import numpy as np
 import xgboost as xgb
 
-import xgblood
+from xgblood import _model as xgblood
 from xgblood.inference import prepare
 
 ROOT = Path(__file__).resolve().parents[1]

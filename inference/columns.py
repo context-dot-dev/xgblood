@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-import xgblood
 from xgblood.inference import load_model, prepare
 
 
@@ -69,43 +68,20 @@ def main():
             expected = booster.inplace_predict(rows)
             booster.save_model(file)
             booster.save_model(ubj)
-            direct = xgblood.load_model(file)
             plans = {
                 "live": prepare(booster),
                 "json": load_model(file),
                 "ubjson": load_model(ubj),
-                "direct": direct,
-                "prepared_direct": prepare(direct),
             }
-            direct.save_model(file)
-            plans["reexport"] = load_model(file)
             checks = [check(plan, rows, expected, named) for plan in plans.values()]
             assert all(result == checks[0] for result in checks)
-            native = xgblood.train(features, labels, num_boost_round=8)
-            reject(xgblood.train, x=train.iloc[:, [0, 0, 2]], y=labels)
-            if named:
-                wrong = train.iloc[:, [1, 0, 2]]
-                reject(xgblood.train, x=wrong, y=labels, xgb_model=native)
-                reject(xgblood.train, x=train, y=labels, eval_set=(wrong, labels))
-            native = xgblood.train(
-                data[:896], labels, num_boost_round=1, xgb_model=native
-            )
-            native.save_model(file)
-            back = xgb.Booster(model_file=file, params={"nthread": 1})
-            assert back.feature_names == booster.feature_names
-            results[name] = {
-                "sources": list(plans),
-                "imported": checks[0],
-                "trained": check(
-                    prepare(native), rows, back.inplace_predict(rows), named
-                ),
-            }
+            results[name] = {"sources": list(plans), "imported": checks[0]}
             invalid = json.loads(file.read_bytes())
             invalid["learner"]["feature_names"] = ["a", "a", "b"]
             file.write_text(json.dumps(invalid))
             reject(load_model, path=file)
     report = {"pandas": pd.__version__, "xgboost": xgb.__version__, "cases": results}
-    target = Path(__file__).resolve().parents[1] / "evidence/inference-columns.json"
+    target = Path(__file__).resolve().parents[1] / "build/inference-columns.json"
     target.write_text(json.dumps(report, indent=2) + "\n")
     print(len(results), "column layouts verified", target)
 

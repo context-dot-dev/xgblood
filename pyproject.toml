@@ -9,7 +9,10 @@ description = "CPU prediction for XGBoost tree ensembles in Blood"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "XGBOOST-LICENSE", "BLOOD-LICENSE"]
-dependencies = ["numpy>=2", "py-ubjson>=0.16.1"]
+dependencies = ["numpy>=2"]
+
+[project.scripts]
+xgblood = "xgblood.cli:main"
 
 [tool.setuptools]
 packages = ["xgblood", "xgblood.inference"]

@@ -99,7 +99,7 @@ def machine():
                             Path("/proc/cpuinfo").read_text().splitlines()
                             if line.startswith("model name")), platform.machine())
         info["affinity"] = sorted(os.sched_getaffinity(0))
-    libs = [xgb.core._LIB._name, inference._lib._name, inference.xb._lib._name, inference._arrays.__file__]
+    libs = [xgb.core._LIB._name, inference._lib._name, inference._arrays.__file__]
     info["binaries"] = {Path(f).name: workloads.digest(Path(f)) for f in libs}
     return info
 

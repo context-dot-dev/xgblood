@@ -272,7 +272,7 @@ def main():
         },
         "max_abs_error": max(worst, *errors.values()),
     }
-    path = Path("evidence/inference-stress.json")
+    path = Path("build/inference-stress.json")
     path.write_text(json.dumps(report, indent=2) + "\n")
     print(
         len(rejected),
