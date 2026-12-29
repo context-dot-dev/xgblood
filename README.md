@@ -10,15 +10,27 @@
 </p>
 
 <p align="center">
+  <a href="docs/xgblood.mp4">28-second demo</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#prediction-benchmarks">Benchmarks</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="docs/port.md#release-notes">Release notes</a> ·
   <a href="docs/port.md">Docs</a>
 </p>
 
 ## Quickstart
 
-Load an XGBoost JSON or UBJSON file once and reuse the plan across requests. Pass a 2D float32 array with columns in training order.
+Build from source with [Blood 0.0.22](https://github.com/anomalyco/blood/tree/v0.0.22), a C compiler, Make, uv and Python 3.12 headers. We tested on Apple silicon and x86-64 Linux. On Linux, set `BLOOD_CC=clang` with Clang installed.
+
+```sh
+git clone https://github.com/context-dot-dev/xgblood.git
+cd xgblood
+uv venv --python 3.12
+uv pip install numpy==2.5.5 py-ubjson==0.16.1
+make inference
+```
+
+Run Python from the checkout with `.venv/bin/python`. Load an XGBoost JSON or UBJSON file once and reuse the plan across requests. Pass a 2D float32 array with columns in training order.
 
 ```python
 from xgblood.inference import load_model
@@ -27,33 +39,13 @@ plan = load_model("model.ubj", threads=4)
 scores = plan.predict(rows)
 ```
 
-Download a **CPython 3.12** wheel from the [verified builds](https://github.com/context-dot-dev/xgblood/actions/runs/52383183225). Choose macOS 15+ on Apple Silicon or Linux x86-64 with glibc 2.36+. Extract the artifact outside the checkout and run these commands there. The wheel includes the Blood libraries.
-
-```sh
-uv venv --python 3.12
-uv pip install ./dist/xgblood-*.whl
-```
-
-<details>
-<summary><b>Build from source</b></summary>
-
-Build from the repository root with [Blood 0.0.22](https://github.com/anomalyco/blood/tree/v0.0.22), a C compiler, Make, uv and Python 3.12 headers. On Linux we used Clang 16 (`export BLOOD_CC=clang-16`).
-
-```sh
-uv venv --python 3.12
-uv pip install -r requirements.txt
-uv pip install py-ubjson==0.16.1
-make inference
-```
-
-</details>
-
 <details>
 <summary><b>Try it without a model file</b></summary>
 
-This example trains a small classifier and checks predictions on 96 held-out rows. If you installed a wheel, run `uv pip install xgboost==3.5.0` first. Only the training and reference prediction need XGBoost.
+This example trains a small classifier and checks predictions on 96 held-out rows. Only training and the reference prediction need XGBoost.
 
 ```sh
+uv pip install xgboost==3.5.0
 .venv/bin/python - <<'PY'
 import numpy as np
 import xgboost as xgb
@@ -75,7 +67,7 @@ PY
 
 ## Prediction benchmarks
 
-We trained **1,024 trees** to predict whether a flight would arrive more than 15 minutes late. We trained on January through October 2013 departures from New York City and timed predictions on 53,991 November and December flights.
+On a **1,024-tree** flight delay model, warm single-row Python calls were **4.01–4.15× faster** across three Linux runs. We trained on January through October 2013 departures from New York City. All 53,991 predictions on November and December flights matched XGBoost in the first run.
 
 Each Python call allocates its output. These [first-run medians](evidence/heldout/run1/flights) compare warm calls to XGBoost 3.5.0 `inplace_predict` and XGBlood `predict` on one logical CPU of a Linux VM (AMD EPYC 9V74).
 
@@ -89,7 +81,11 @@ Each Python call allocates its output. These [first-run medians](evidence/heldou
 
 **Cold start.** Launching Python, loading the JSON model and scoring the first row took 470 ms with XGBlood and 314 ms with XGBoost. Reuse the plan across requests. In this run, the extra startup cost took about 1,400 single-row calls to recover.
 
-[Three workloads and repeat runs](docs/port.md#held-out-cpu-benchmarks) · [Reproduce](docs/port.md#reproduce-the-held-out-runs) · [Raw samples](evidence/heldout) · [Earlier synthetic results](docs/port.md#prediction-benchmarks)
+**Where XGBoost wins.** On an M5 Max, XGBlood won all eight single-row comparisons. At 1,024 rows with four threads, XGBoost took about two thirds of XGBlood’s time on depth-12 movie trees and 38% on sparse text. XGBlood densifies sparse batches. See [all eight models and thread budgets](docs/port.md#eight-model-replication).
+
+Run `make reproduce` from the checkout to build, train and compare eight CPU workloads against XGBoost 3.5.0. The first run downloads Python dependencies and datasets. Results go to `build/replication/run1.json`. Open [docs/index.html](docs/index.html) locally for the interactive charts and [video](docs/xgblood.mp4).
+
+[Linux results and repeat runs](docs/port.md#held-out-cpu-benchmarks) · [Native benchmark commands](docs/port.md#reproduce-the-held-out-runs) · [Raw samples](evidence/heldout) · [Earlier synthetic results](docs/port.md#prediction-benchmarks)
 
 ## How it works
 
@@ -106,4 +102,4 @@ With `threads=4`, batches of at least 1,024 rows can use four workers. Smaller b
 
 ## License and credits
 
-Built by [Context.dev](https://context.dev) with [Blood](https://blood-lang.org). XGBlood adapts algorithms from [XGBoost](https://github.com/dmlc/xgboost/tree/v3.5.0). XGBlood uses the [Apache 2.0 license](LICENSE). The [XGBoost](XGBOOST-LICENSE) and [Blood](BLOOD-LICENSE) notices ship with the wheels.
+Built by [Context.dev](https://context.dev) with [Blood](https://blood-lang.org). XGBlood adapts algorithms from [XGBoost](https://github.com/dmlc/xgboost/tree/v3.5.0). XGBlood uses the [Apache 2.0 license](LICENSE). See the [XGBoost](XGBOOST-LICENSE) and [Blood](BLOOD-LICENSE) notices.

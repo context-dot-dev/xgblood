@@ -9,6 +9,16 @@ Run commands from the repository root. In addition to the [prepared CPU predicto
 
 The [coverage report](../evidence/native-coverage-linux.json) separates CPU, CUDA and SYCL builds. The native API, direct API and private C++ bridge share the Blood kernels. The C++ bridge, host utilities, device runtimes and language bindings still contain substantial non-Blood code. No benchmark reached the 1,000× goal.
 
+## Release notes
+
+This source release focuses on repeated CPU prediction with saved XGBoost tree models. [Build locally](../README.md#quickstart) and open [index.html](index.html) from the checkout for an interactive comparison and a [short demo](xgblood.mp4). No package registry is required for XGBlood itself. CI builds wheels for isolated install checks only.
+
+* **Input changes.** Named models reject reordered or mislabeled DataFrame columns. Unnamed inputs remain positional. Complex and masked feature arrays now raise an error during prediction and direct training. Convert masked entries to NaN first.
+* **Loading and concurrency.** The prepared loader checks tree structure, categorical splits, version fields and trailing UBJSON data. [The stress run](../evidence/inference-stress.json) rejected 39 malformed models or unsupported inputs and exercised 512 calls from eight workers, sharing plans and reloading files. Use a separate output per concurrent call. These checks do not make untrusted models safe to load.
+* **Scope.** This is a partial port. The prepared interface excludes linear boosters and vector leaves. There are still [three hardware-dependent GPU tests](https://github.com/context-dot-dev/xgblood/issues/1) and [substantial compatibility code](#coverage-and-limits). No training or GPU speedup is implied by the CPU inference measurements.
+
+To repeat the stress run after the quickstart, install `uv pip install -r requirements-inference.txt` and run `.venv/bin/python -m inference.stress`. The script replaces `evidence/inference-stress.json` with the local result.
+
 ## Run an existing model
 
 For repeated CPU predictions, run `make inference` after installing the build prerequisites and Python headers. This builds a [Blood scorer](../inference/packed.blood) and a small [CPython buffer bridge](../inference/arrays.c). The Linux run used `BLOOD_CC=clang-16 make inference`. UBJSON input also requires `py-ubjson`. The original APIs remain available.
@@ -103,7 +113,30 @@ Medians across seven fresh Python processes per engine in the first run. Startup
 
 We do not flush the page cache or simulate a service queue. The flight example’s estimated break-even point divides the difference in median startup times by the difference in median one-row warm latencies. This assumes sequential calls of the same size.
 
-### Reproduce the held-out runs
+## Eight-model replication
+
+With the [build prerequisites](../README.md#quickstart) installed, run **`make reproduce`**. This creates a separate Python environment under `build/`, trains the eight ensembles from checksum-verified package data and measures both APIs at one and four threads. To run the three repeats below, use `make reproduce BENCH_ARGS="--repeat 3"`. For just the flight comparison, use `make reproduce BENCH_ARGS="--cases flights"`. Results and raw nanosecond samples are in `build/replication/run*.json`. Each invocation starts numbering at 1.
+
+The three [recorded runs](../evidence/replication) used one physical Apple M5 Max workstation, 18 CPU cores, macOS, CPython 3.12.14, Blood 0.0.22 and XGBoost 3.5.0. The benchmark ran directly on the host. Other project tests and video rendering finished before the recorded runs. Ordinary background tasks remained active. Cores were neither pinned nor reserved. This repeats the paired Python comparison on a second architecture with a separate build, locally trained models and fewer samples per block. Compiler and platform differences can change model hashes. Each pair uses exactly the same model and inputs.
+
+Each cell is the median of three ratios of warm Python p50 times, XGBoost divided by XGBlood. Values **below 1** favor XGBoost. Each triple covers **1 / 32 / 1,024 rows**, with output allocation included.
+
+| Workload | Trees | Depth reached | Test rows | 1 thread | 4 threads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NYC flights | 1,024 | 6 | 53,991 | 3.33 / 1.95 / 1.35 | 3.36 / 1.97 / 1.41 |
+| Diamonds | 256 | 7 | 10,788 | 5.73 / 3.51 / 1.80 | 5.44 / 3.51 / 1.97 |
+| Visits | 128 | 5 | 4,038 | 12.35 / 4.23 / 1.87 | 12.64 / 4.29 / 2.25 |
+| Film ratings | 512 | 12 | 11,757 | 1.41 / **0.88** / **0.67** | 1.45 / **0.90** / **0.67** |
+| Bird strikes | 1,024 | 6 | 3,249 | 3.09 / 1.53 / 1.13 | 3.11 / 1.62 / 1.21 |
+| MovieLens ranking | 512 | 6 | 18,226 | 4.77 / 2.13 / 1.26 | 4.84 / 2.16 / 1.32 |
+| Sparse reviews | 768 | 6 | 1,333 | 1.80 / **0.93** / **0.51** | 1.79 / **0.96** / **0.38** |
+| Birth counts | 768 | 7 | 37,281 | 3.29 / 3.15 / 1.72 | 3.44 / 3.15 / 1.95 |
+
+[The five additional datasets](../inference/extra_workloads.py) come from rdatasets 0.2.10. Film ratings and four-class bird strike reports use random 20% record splits. Some feature vectors repeat. MovieLens holds out 134 users and measures relevance scores, excluding retrieval and sorting. For reviews, identical texts stay together and the training set determines the 8,192-feature TF-IDF vocabulary. Both APIs receive CSR slices with absent entries treated as missing. Vectorization and slicing are outside the timer. XGBlood converts each slice to dense inside the timer. The count model trains on 1969–1986 state birth records and holds out 1987–1988.
+
+[The harness](../inference/replicate.py) checks every held-out prediction and raw margin against XGBoost with absolute and relative tolerances of 1e-6. The maximum observed difference was zero. It also checks each timed prediction. One warm-up block precedes 21 measured blocks, with 31, 11 and 5 calls per block by increasing batch size. Both engines receive the same randomly selected contiguous slices. Engine order varies by block and thread budget order alternates across repeats. The four-thread setting is a budget. XGBlood uses one thread below 1,024 rows. The 1,024-row p99 has only 105 observations per engine and thread budget in each run and is unsuitable for estimating production tail latency.
+
+## Reproduce the held-out runs
 
 The [benchmark workflow](../.github/workflows/benchmarks.yml) builds each case on a separate VM. For a local Linux x86-64 run, install Blood 0.0.22, Clang, Make, GCC, uv and Python 3.12 with headers. Run from the checkout root. Set `BLOOD_CC=clang-16` if the system Clang is too old.
 
