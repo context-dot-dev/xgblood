@@ -4,6 +4,12 @@
   "description": "Run the XGBlood Python CLI to verify and benchmark XGBoost predictions",
   "license": "Apache-2.0",
   "homepage": "https://xgblood.context.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/context-dot-dev/xgblood.git",
+    "directory": "npm"
+  },
+  "bugs": {"url": "https://xgblood.context.dev/#support"},
   "bin": {"xgblood": "cli.cjs"},
   "files": ["cli.cjs"],
   "engines": {"node": ">=20"}

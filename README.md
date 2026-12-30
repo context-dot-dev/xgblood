@@ -18,7 +18,7 @@ XGBlood loads a saved XGBoost tree ensemble and prepares it once for repeated pr
 
 ## Quickstart
 
-Use **CPython 3.12** on Apple silicon with macOS 15+ or x86-64 Linux with glibc 2.34+. Once published to [PyPI](https://pypi.org/project/xgblood/), install the serving wheel in a fresh environment.
+Use **CPython 3.12** on Apple silicon with macOS 15+ or x86-64 Linux with glibc 2.34+. Install the serving wheel from [PyPI](https://pypi.org/project/xgblood/) in a fresh environment.
 
 ```sh
 python3.12 -m venv .venv
@@ -26,7 +26,7 @@ python3.12 -m venv .venv
 python -m pip install xgblood==0.1.0
 ```
 
-Until publication, repository members can download the matching [GitHub release wheel](https://github.com/context-dot-dev/xgblood/releases/tag/v0.1.0) and substitute `python -m pip install ./xgblood-*.whl` for the last command. Registry builds are tested separately, not the binaries used for the archived measurements.
+Repository members can download the matching [GitHub release wheel](https://github.com/context-dot-dev/xgblood/releases/tag/v0.1.0) and substitute `python -m pip install ./xgblood-*.whl` for the last command. Registry builds are tested separately, not the binaries used for the archived measurements.
 
 No compiler or XGBoost installation is needed for serving. You can also [build from source](#build-from-source).
 
@@ -41,14 +41,14 @@ Pass a 2D array in training column order. For the fastest dense path use C-conti
 
 ## Check your model
 
-After publication, install the comparison extra with `python -m pip install 'xgblood[verify]==0.1.0'` (on macOS first run `brew install libomp`). In an environment with XGBoost installed, save representative, preprocessed rows with `np.save("test.npy", rows)`. Use the same feature order and missing values you use in production. Both commands run locally.
+Install the comparison extra with `python -m pip install 'xgblood[verify]==0.1.0'` (on macOS first run `brew install libomp`). In an environment with XGBoost installed, save representative, preprocessed rows with `np.save("test.npy", rows)`. Use the same feature order and missing values you use in production. Both commands run locally.
 
 ```sh
 xgblood verify model.json --data test.npy
 xgblood bench model.json --data test.npy
 ```
 
-After npm publication, Node 20+ users can run the same commands via the [launcher](npm/README.md). Help needs no Python installation. For verify and bench, activate a matching Python environment or install [uv](https://docs.astral.sh/uv/). When no compatible install is found, uv can download CPython 3.12 and `xgblood[verify]==0.1.0` with its dependencies into an isolated environment. Set `XGBLOOD_PYTHON` to an absolute Python executable path to disable automatic setup. No GitHub login is needed.
+Node 20+ users can run the same commands via the [launcher](npm/README.md). Help needs no Python installation. For verify and bench, activate a matching Python environment or install [uv](https://docs.astral.sh/uv/). When no compatible install is found, uv can download CPython 3.12 and `xgblood[verify]==0.1.0` with its dependencies into an isolated environment. Set `XGBLOOD_PYTHON` to an absolute Python executable path to disable automatic setup. No GitHub login is needed.
 
 ```sh
 npx xgblood@0.1.0 --help
