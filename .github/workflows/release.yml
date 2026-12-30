@@ -68,7 +68,7 @@ jobs:
           merge-multiple: true
           path: dist
       - run: test "$(find dist -name '*.whl' | wc -l)" -eq 2
-      - uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           attestations: false
   npm:
