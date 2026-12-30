@@ -21,3 +21,5 @@ node_modules/
 /*.ubj
 /*.npy
 /*.npz
+/packages/
+/tarball/
