@@ -1,9 +1,9 @@
 # [![XGBlood by Context.dev](docs/banner.svg)](https://xgblood.context.dev)
 
 <p align="center">
-  <b>Serve your XGBoost trees on CPU without retraining.</b><br>
-  <a href="#prediction-benchmarks"><b>5.54× faster than XGBoost</b></a> for one row per call on the original GitHub v0.1.0 Linux wheel.<br>
-  Geometric mean across ten models in warm Python calls. Cold starts can be slower.
+  <b>Train with XGBoost. Predict with Blood.</b><br>
+  Run saved trees on CPU without retraining.<br>
+  <a href="#prediction-benchmarks">5.54× faster than XGBoost for warm single-row calls</a> across ten models (original GitHub v0.1.0 Linux wheel).
 </p>
 
 <p align="center">
@@ -22,10 +22,11 @@
 </p>
 
 <p align="center">
+  <a href="https://xgblood.context.dev">Website</a> ·
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#check-your-model">Check your model</a> ·
+  <a href="#check-your-model">Verify</a> ·
   <a href="#prediction-benchmarks">Benchmarks</a> ·
-  <a href="#supported-models">Supported models</a> ·
+  <a href="#supported-models">Models</a> ·
   <a href="docs/xgblood.mp4">28-second demo</a> ·
   <a href="docs/port.md">Docs</a>
 </p>
@@ -38,11 +39,24 @@
 pip install xgblood
 ```
 
-**Node 20+** · Explore the CLI without Python.
+**Node.js 20+** · Explore the CLI without Python.
 
 ```sh
 npx xgblood --help
 ```
+
+### Serve predictions
+
+Use your own trusted `model.json` or `model.ubj` and a 2D array of `rows` in training column order.
+
+```python
+from xgblood import load_model
+
+plan = load_model("model.json")
+scores = plan.predict(rows)
+```
+
+Reuse the plan across requests. For the fastest dense path, pass C-contiguous NumPy `float32` rows. Serving needs no compiler or XGBoost installation. If you have a fitted estimator or Booster in memory, use `from xgblood import prepare` and `plan = prepare(model)`.
 
 ### Try it without your own model
 
@@ -69,22 +83,6 @@ PY
 xgblood bench model.json --data test.npy
 ```
 
-### Serve predictions
-
-The base package needs no compiler or XGBoost installation. Load a trusted model once and reuse the plan across requests. This example uses the files from the classifier above.
-
-```python
-import numpy as np
-from xgblood import load_model
-
-plan = load_model("model.json")  # or model.ubj
-rows = np.load("test.npy")
-scores = plan.predict(rows)
-print(scores[:5])
-```
-
-Pass a 2D array in training column order. For the fastest dense path use C-contiguous NumPy `float32`. Keep the plan between requests. If you already have a fitted XGBoost estimator or Booster in memory, use `from xgblood import prepare` and `plan = prepare(model)`.
-
 ## Check your model
 
 Use the [comparison extra](#try-it-without-your-own-model) and save representative, preprocessed rows with `np.save("test.npy", rows)`. Use the same feature order and missing values you use in production. Both commands run locally.
@@ -94,7 +92,7 @@ xgblood verify model.json --data test.npy
 xgblood bench model.json --data test.npy
 ```
 
-Node 20+ users can run the same commands via the [launcher](npm/README.md). Help needs no Python installation. For verify and bench, activate a CPython 3.12 environment with `xgblood[verify]==0.1.0` or install [uv](https://docs.astral.sh/uv/). When no compatible install is found, uv can download CPython 3.12 and `xgblood[verify]==0.1.0` with its dependencies into an isolated environment. Set `XGBLOOD_PYTHON` to an absolute Python executable path to disable automatic setup. On macOS, run `brew install libomp` first.
+Node.js 20+ users can run the same commands via the [launcher](npm/README.md). Help needs no Python installation. For verify and bench, activate a CPython 3.12 environment with `xgblood[verify]==0.1.0` or install [uv](https://docs.astral.sh/uv/). When no compatible install is found, uv can download CPython 3.12 and `xgblood[verify]==0.1.0` with its dependencies into an isolated environment. Set `XGBLOOD_PYTHON` to an absolute Python executable path to disable automatic setup. On macOS, run `brew install libomp` first.
 
 ```sh
 npx xgblood verify model.json --data test.npy
@@ -113,7 +111,7 @@ npx xgblood bench model.json --data test.npy
 
 ## Prediction benchmarks
 
-The final column reports the original [GitHub v0.1.0 Linux wheel](https://github.com/context-dot-dev/xgblood/releases/tag/v0.1.0). Registry builds are tested separately and fall outside these measurements.
+The 5.54× single-row speedup is the geometric mean across ten models for warm Python calls. Cold starts can be slower, as the flight-delay experiment below illustrates. The final column reports the original [GitHub v0.1.0 Linux wheel](https://github.com/context-dot-dev/xgblood/releases/tag/v0.1.0). Registry builds are tested separately and fall outside these measurements.
 
 We froze [the predictor](https://github.com/context-dot-dev/xgblood/commit/d38f4b0f37162e11f842378e2bb0368398ac09af) after tuning on eight workloads. We then trained ten new XGBoost models on real datasets, including electricity demand, grant applications, loan grades, lecture rankings and pet names. **Predictions and raw margins matched exactly on 56,416 held-out rows.**
 
