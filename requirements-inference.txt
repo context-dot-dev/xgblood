@@ -6,6 +6,6 @@ xgboost-cpu==3.5.0 ; sys_platform == 'linux'
 xgboost==3.5.0 ; sys_platform == 'darwin'
 nycflights13==0.0.3
 plotnine==0.15.3
-statsmodels==0.14.6
+statsmodels==0.15.0
 treelite==4.8.1 ; sys_platform == 'linux'
 tl2cgen==1.0.0 ; sys_platform == 'linux'
