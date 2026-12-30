@@ -1,0 +1,26 @@
+name: Bug report
+description: Submit a sanitized bug report
+body:
+  - type: markdown
+    attributes:
+      value: "No private data, model files, sensitive logs or credentials. Follow SECURITY.md for vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "XGBlood version and installation method"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "OS, CPU and Python version"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Minimal synthetic reproduction"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Expected and actual behavior"
+    validations:
+      required: true
