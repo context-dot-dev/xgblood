@@ -9,3 +9,15 @@ cachedir/
 /xgblood/inference/_arrays.so
 /dist/
 /xgblood.egg-info/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+*.tgz
+*.whl
+/model*.json
+/*.ubj
+/*.npy
+/*.npz
