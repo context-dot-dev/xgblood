@@ -15,4 +15,4 @@ npx xgblood@0.1.0 bench model.json --data test.npy
 
 Set XGBLOOD_PYTHON to an absolute Python executable path if needed.
 Isolated imports ignore user site packages. Use only trusted models and
-2D NumPy rows in training order. [Try generated data](https://github.com/context-dot-dev/xgblood#check-your-model).
+2D NumPy rows in training order. [Try generated data](https://xgblood.context.dev/#example).

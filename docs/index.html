@@ -3,7 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Run existing XGBoost tree models on the CPU with Blood. Compare warm prediction times, see the tradeoffs and reproduce the benchmarks.">
+  <meta name="description" content="Run existing XGBoost tree models on the CPU with Blood. Compare warm prediction times, see the tradeoffs and try a working example.">
+  <link rel="canonical" href="https://xgblood.context.dev/">
+  <link rel="icon" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="XGBlood by Context.dev">
+  <meta property="og:description" content="Train with XGBoost. Predict with Blood. Compare CPU predictions and warm latency on your own rows.">
+  <meta property="og:url" content="https://xgblood.context.dev/">
+  <meta property="og:image" content="https://xgblood.context.dev/share.png">
+  <meta property="og:image:alt" content="XGBlood — CPU prediction for XGBoost tree models">
+  <meta name="twitter:card" content="summary_large_image">
   <title>XGBlood · Context.dev</title>
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
@@ -14,7 +23,7 @@
     <nav aria-label="Main">
       <a href="#unseen">Benchmarks</a>
       <a href="#build">Install</a>
-      <a href="https://github.com/context-dot-dev/xgblood">GitHub ↗</a>
+      <a href="https://pypi.org/project/xgblood/">PyPI ↗</a>
     </nav>
   </header>
   <main>
@@ -35,7 +44,7 @@
     </section>
     <section id="unseen" aria-labelledby="unseen-title">
       <h2 id="unseen-title">Ten real-world models</h2>
-      <p>On December 29, 2026, we froze <a href="https://github.com/context-dot-dev/xgblood/commit/d38f4b0f37162e11f842378e2bb0368398ac09af">XGBlood</a> after tuning on eight workloads. We then trained ten new XGBoost models on real datasets we chose for the benchmark. Predictions and raw margins matched exactly on 56,416 held-out rows.</p>
+      <p>On December 29, 2026, we froze <span title="Commit d38f4b0f37162e11f842378e2bb0368398ac09af">XGBlood (d38f4b0)</span> after tuning on eight workloads. We then trained ten new XGBoost models on real datasets we chose for the benchmark. Predictions and raw margins matched exactly on 56,416 held-out rows.</p>
       <div class="filters">
         <label>Run <select id="run"><option value="final">v0.1.0 wheel</option><option value="release">Earlier draft</option><option value="original">Original blind test</option><option value="followup">Follow-up</option></select></label>
         <label>Threads <select id="budget"><option>1</option><option selected>4</option></select></label>
@@ -54,9 +63,8 @@
         </table>
       </div>
       <p>Each cell shows the median of three latency ratios, one per Boat VM. Across both thread budgets, the original geometric means were <b>6.11×</b> for one row, <b>4.04×</b> for 32 and <b>1.94×</b> for 1,024. Excluding the two sparse models (lecture ranking and pet names), the last figure was <b>1.52×</b>.</p>
-      <p>We optimized wide batches on a separate synthetic workload before repeating the same ten tests. The follow-up geometric means were <b>5.75×</b>, <b>4.18×</b> and <b>1.98×</b>. For the release wheel, we measured <b>5.54×</b>, <b>3.89×</b> and <b>2.13×</b>. All runs used unpinned Linux VMs. Hardware and load varied between runs.</p>
+      <p>We optimized wide batches on a separate synthetic workload before repeating the same ten tests. The follow-up geometric means were <b>5.75×</b>, <b>4.18×</b> and <b>1.98×</b>. For the original v0.1.0 Linux wheel (not the registry rebuild), we measured <b>5.54×</b>, <b>3.89×</b> and <b>2.13×</b>. All runs used unpinned Linux VMs. Hardware and load varied between runs.</p>
       <p>We timed <code>Booster.inplace_predict</code> and <code>plan.predict</code> on identical inputs. The timer includes Python overhead, validation and output allocation. We prepared the inputs, loaded the models and built the sparse index before timing. XGBlood uses one thread below 1,024 rows.</p>
-      <a href="https://github.com/context-dot-dev/xgblood/tree/main/evidence/unseen">Inspect the protocol and raw samples ↗</a>
     </section>
     <section id="compare" aria-labelledby="compare-title">
       <div class="heading">
@@ -73,7 +81,6 @@
       <p>This earlier experiment and the demo predate the batch optimizations. We trained 1,024 trees to predict flight delays and held out the last two months of 2013. XGBlood matched all 53,991 predictions. The bars show median warm calls on one thread on a Linux VM.</p>
       <p id="cost"></p>
       <p>Starting Python, loading the model and scoring the first row took <b>470 ms</b> with XGBlood and <b>314 ms</b> with XGBoost. Reusing the same plan pays off after about 1,400 single-row calls in this run.</p>
-      <a href="https://github.com/context-dot-dev/xgblood/blob/main/docs/port.md#held-out-cpu-benchmarks">See the raw timings and methods ↗</a>
     </section>
     <section id="replication">
       <h2>The eight tuning workloads</h2>
@@ -87,25 +94,48 @@
         <tbody id="measurements"></tbody>
       </table>
       <p>The movie model uses depth-12 trees. The reviews model scores 8,192 text features directly from sparse rows. Both run on one thread below 1,024 rows, even with a larger thread budget.</p>
-      <p>In the <a href="https://github.com/context-dot-dev/xgblood/blob/main/docs/port.md#wide-model-follow-up">Linux follow-up</a>, XGBlood won all 48 comparisons by median. An earlier pilot won 46, losing on MovieLens and birth counts at 1,024 rows with four threads.</p>
-      <a href="https://github.com/context-dot-dev/xgblood/tree/main/evidence/replication">Inspect the eight workloads ↗</a>
+      <p>In the Linux follow-up, XGBlood won all 48 comparisons by median. An earlier pilot won 46, losing on MovieLens and birth counts at 1,024 rows with four threads.</p>
     </section>
     <section id="build">
       <h2>Run your model</h2>
-      <p>Download the <a href="https://github.com/context-dot-dev/xgblood/releases">Python 3.12 wheel</a> for Apple silicon (macOS 15+) or Linux x86-64 (glibc 2.34+). Install it from your downloads folder. The wheel includes the Blood runtime and needs only NumPy.</p>
-      <pre><code>python3.12 -m pip install ./xgblood-*.whl</code></pre>
-      <p>Load a JSON or UBJSON model once. Pass a 2D array in training column order. The plan honors saved early stopping.</p>
-      <pre><code>from xgblood import load_model
+      <p>Use CPython 3.12 on Apple silicon (macOS 15+) or Linux x86-64 (glibc 2.34+). The <a href="https://pypi.org/project/xgblood/">PyPI wheel</a> includes the Blood runtime. Serving needs only NumPy.</p>
+      <pre><code>python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install xgblood==0.1.0</code></pre>
+      <h3 id="example">Try a generated model</h3>
+      <p>In the same environment, add XGBoost 3.5.0 for comparison. On macOS run <code>brew install libomp</code> first. Use an empty working directory to avoid replacing files.</p>
+      <pre><code>python -m pip install 'xgblood[verify]==0.1.0'
+python - &lt;&lt;'PY'
+import numpy as np
+import xgboost as xgb
 
+x = np.random.default_rng(42).standard_normal((8192, 8), dtype=np.float32)
+train, rows = x[:4096], x[4096:]
+data = xgb.DMatrix(train, label=train[:, 0] &gt; train[:, 1], nthread=1)
+model = xgb.train({&quot;objective&quot;: &quot;binary:logistic&quot;, &quot;nthread&quot;: 1}, data, 32)
+model.save_model(&quot;model.json&quot;)
+np.save(&quot;test.npy&quot;, rows)
+PY
+xgblood verify model.json --data test.npy
+xgblood bench model.json --data test.npy</code></pre>
+      <p>Prefer npx? With Node 20+ and the same Python environment active, the launcher runs the installed CLI locally. It does not install Python dependencies.</p>
+      <pre><code>npx xgblood@0.1.0 --help
+npx xgblood@0.1.0 verify model.json --data test.npy
+npx xgblood@0.1.0 bench model.json --data test.npy</code></pre>
+      <h3>Serve predictions</h3>
+      <p>Only load trusted scalar-leaf tree ensembles. Training, linear boosters, vector leaves and GPU inference are not supported. Load JSON or UBJSON once and reuse the plan. Saved early stopping applies by default.</p>
+      <pre><code>import numpy as np
+from xgblood import load_model
+
+rows = np.load("test.npy")
 plan = load_model("model.json")
 scores = plan.predict(rows)</code></pre>
-      <p>Have XGBoost installed? Save your preprocessed rows with <code>np.save("test.npy", rows)</code>. Compare predictions and raw margins on every row before timing. All files stay on your machine.</p>
+      <p>For your own model, keep columns in training order. Save your preprocessed rows with <code>np.save("test.npy", rows)</code>. Compare predictions and raw margins on every row before timing. All files stay on your machine.</p>
       <pre><code>xgblood bench model.json --data test.npy</code></pre>
       <p>For a correctness check alone, use <code>xgblood verify</code> with the same arguments. Add <code>--all-trees</code> to ignore early stopping or <code>--missing -999</code> for a custom missing value. Sparse inputs use SciPy CSR files saved as <code>.npz</code>.</p>
-      <a href="https://github.com/context-dot-dev/xgblood#check-your-model">Try a complete example ↗</a>
     </section>
   </main>
-  <footer><a href="https://context.dev">Context.dev ↗</a> <a href="https://github.com/context-dot-dev/xgblood/blob/main/LICENSE">Apache 2.0</a></footer>
+  <footer id="support"><a href="https://context.dev">Contact Context for help ↗</a><a href="https://context.dev">Context.dev ↗</a> <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></footer>
   <dialog aria-label="XGBlood demo">
     <button id="close" aria-label="Close video">Close ×</button>
     <video controls playsinline preload="none" src="xgblood.mp4" aria-label="Load the flight delay model and compare median prediction times"></video>

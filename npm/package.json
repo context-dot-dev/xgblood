@@ -3,11 +3,6 @@
   "version": "0.1.0",
   "description": "Run the installed XGBlood Python CLI to verify and benchmark XGBoost predictions",
   "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/context-dot-dev/xgblood.git",
-    "directory": "npm"
-  },
   "homepage": "https://xgblood.context.dev",
   "bin": {"xgblood": "cli.cjs"},
   "files": ["cli.cjs"],

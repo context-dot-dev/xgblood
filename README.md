@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://xgblood.context.dev">Website</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#check-your-model">Benchmark your model</a> ·
   <a href="#prediction-benchmarks">Results</a> ·
@@ -13,15 +14,19 @@
   <a href="docs/port.md">Docs</a>
 </p>
 
-XGBlood loads a saved XGBoost tree ensemble and prepares it once for repeated predictions. The Linux wheel was **5.54× faster for one row** across ten models (geometric mean of warm Python calls). [See all batch sizes](#prediction-benchmarks).
+XGBlood loads a saved XGBoost tree ensemble and prepares it once for repeated predictions. The original GitHub v0.1.0 Linux wheel was **5.54× faster for one row** across ten models (geometric mean of warm Python calls). [See all batch sizes](#prediction-benchmarks).
 
 ## Quickstart
 
-Download the **CPython 3.12** wheel for your platform from [GitHub Releases](https://github.com/context-dot-dev/xgblood/releases). Choose `macosx` for Apple silicon on macOS 15+ or `manylinux` for x86-64 Linux with glibc 2.34+. From the directory containing that one wheel, run
+Use **CPython 3.12** on Apple silicon with macOS 15+ or x86-64 Linux with glibc 2.34+. Once published to [PyPI](https://pypi.org/project/xgblood/), install the serving wheel in a fresh environment.
 
 ```sh
-python3.12 -m pip install ./xgblood-*.whl
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install xgblood==0.1.0
 ```
+
+Until publication, repository members can download the matching [GitHub release wheel](https://github.com/context-dot-dev/xgblood/releases/tag/v0.1.0) and substitute `python -m pip install ./xgblood-*.whl` for the last command. Registry builds are tested separately, not the binaries used for the archived measurements.
 
 No compiler or XGBoost installation is needed for serving. You can also [build from source](#build-from-source).
 
@@ -36,11 +41,19 @@ Pass a 2D array in training column order. For the fastest dense path use C-conti
 
 ## Check your model
 
-In an environment with XGBoost installed, save representative, preprocessed rows with `np.save("test.npy", rows)`. Use the same feature order and missing values you use in production. Both commands run locally.
+After publication, install the comparison extra with `python -m pip install 'xgblood[verify]==0.1.0'` (on macOS first run `brew install libomp`). In an environment with XGBoost installed, save representative, preprocessed rows with `np.save("test.npy", rows)`. Use the same feature order and missing values you use in production. Both commands run locally.
 
 ```sh
 xgblood verify model.json --data test.npy
 xgblood bench model.json --data test.npy
+```
+
+After npm publication, Node 20+ users can run the same commands via the [launcher](npm/README.md). It needs the matching Python package in the active virtual environment, not a GitHub login.
+
+```sh
+npx xgblood@0.1.0 --help
+npx xgblood@0.1.0 verify model.json --data test.npy
+npx xgblood@0.1.0 bench model.json --data test.npy
 ```
 
 **Bench includes verification.** Both commands compare predictions and raw margins with XGBoost on every row. A mismatch outside `rtol=atol=1e-6` stops the command before it reports a speedup. Bench also times 40 paired warm calls per batch size at 1, 32 and 1,024 rows, capped to the input size. Values below 1× mean XGBoost was faster.
@@ -56,10 +69,10 @@ xgblood bench model.json --data test.npy
 <details>
 <summary><b>Try it without your own model</b></summary>
 
-After installing the wheel, run this in the same Python 3.12 environment. On Linux you can use `xgboost-cpu` in place of `xgboost`.
+After installing the wheel, run this in a fresh directory with the same environment active. Skip the install line if you installed the comparison extra.
 
 ```sh
-python3.12 -m pip install xgboost==3.5.0
+python -m pip install "xgboost-cpu==3.5.0 ; sys_platform == 'linux'" "xgboost==3.5.0 ; sys_platform == 'darwin'"
 python3.12 - <<'PY'
 import numpy as np
 import xgboost as xgb
@@ -127,6 +140,8 @@ make verify
 ```
 
 The [Python API](xgblood/inference/__init__.py) loads models, the [C extension](inference/arrays.c) checks buffers and the [Blood kernels](src) score rows. See [how it works](docs/port.md#run-an-existing-model) and [wheel builds](docs/port.md#build-and-verify).
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Third-party notices](THIRD-PARTY.md)
 
 ## License and credits
 

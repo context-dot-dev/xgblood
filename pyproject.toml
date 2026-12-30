@@ -28,6 +28,5 @@ verify = [
 
 [project.urls]
 Homepage = "https://xgblood.context.dev"
-Repository = "https://github.com/context-dot-dev/xgblood"
-Documentation = "https://github.com/context-dot-dev/xgblood/blob/main/docs/port.md"
-Issues = "https://github.com/context-dot-dev/xgblood/issues"
+Documentation = "https://xgblood.context.dev/#build"
+Support = "https://xgblood.context.dev/#support"

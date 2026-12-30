@@ -13,4 +13,4 @@ scores = plan.predict(np.load("test.npy"))  # 2D float32 in training column orde
 
 Serving needs only NumPy. Install `xgblood[verify]` to compare with XGBoost
 3.5.0 using `xgblood bench model.ubj --data test.npy`. On macOS install
-libomp for XGBoost. See [examples and limitations](https://github.com/context-dot-dev/xgblood#quickstart).
+libomp for XGBoost. See [examples and limitations](https://xgblood.context.dev/#build).

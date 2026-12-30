@@ -69,6 +69,8 @@ jobs:
           path: dist
       - run: test "$(find dist -name '*.whl' | wc -l)" -eq 2
       - uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc
+        with:
+          attestations: false
   npm:
     needs: [build, pypi]
     if: always() && !cancelled() && needs.build.result == 'success' && (inputs.target == 'npm' || (inputs.target == 'both' && needs.pypi.result == 'success'))
@@ -85,4 +87,4 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.22.1'
-      - run: npm publish dist/*.tgz --ignore-scripts --access public --provenance
+      - run: npm publish dist/*.tgz --ignore-scripts --access public --provenance=false
