@@ -3,6 +3,9 @@ description: Verify native code, evidence and installed packages
 runs:
   using: composite
   steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: bash ci/scan.sh
     - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
       with:
         node-version: '24.22.1'
