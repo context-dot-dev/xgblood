@@ -48,7 +48,7 @@ xgblood verify model.json --data test.npy
 xgblood bench model.json --data test.npy
 ```
 
-After npm publication, Node 20+ users can run the same commands via the [launcher](npm/README.md). It needs the matching Python package in the active virtual environment, not a GitHub login.
+After npm publication, Node 20+ users can run the same commands via the [launcher](npm/README.md). Help needs no Python installation. For verify and bench, activate a matching Python environment or install [uv](https://docs.astral.sh/uv/). When no compatible install is found, uv can download CPython 3.12 and `xgblood[verify]==0.1.0` with its dependencies into an isolated environment. Set `XGBLOOD_PYTHON` to an absolute Python executable path to disable automatic setup. No GitHub login is needed.
 
 ```sh
 npx xgblood@0.1.0 --help

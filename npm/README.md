@@ -1,8 +1,14 @@
 # XGBlood CLI
 
-This Node 20+ launcher runs the matching installed Python package locally.
-It does not install Python, train models or upload files. Use CPython 3.12
-on Linux x64 (glibc 2.34+) or macOS 15+ arm64 (brew install libomp).
+Node 20+ can run `npx xgblood@0.1.0 --help` without Python.
+For verification and timing, use Linux x64 (glibc 2.34+) or macOS 15+
+arm64 (brew install libomp). Models and rows stay local.
+
+With [uv](https://docs.astral.sh/uv/) on PATH you can skip the first three
+commands. The launcher checks python3.12 for a matching XGBlood install
+with comparison dependencies. If missing, uv can download CPython 3.12,
+`xgblood[verify]==0.1.0` and binary dependencies into an isolated environment.
+Set XGBLOOD_PYTHON to disable automatic setup.
 
 ```sh
 python3.12 -m venv .venv

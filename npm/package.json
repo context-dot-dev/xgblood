@@ -1,7 +1,7 @@
 {
   "name": "xgblood",
   "version": "0.1.0",
-  "description": "Run the installed XGBlood Python CLI to verify and benchmark XGBoost predictions",
+  "description": "Run the XGBlood Python CLI to verify and benchmark XGBoost predictions",
   "license": "Apache-2.0",
   "homepage": "https://xgblood.context.dev",
   "bin": {"xgblood": "cli.cjs"},

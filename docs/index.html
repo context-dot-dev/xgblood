@@ -118,7 +118,7 @@ np.save(&quot;test.npy&quot;, rows)
 PY
 xgblood verify model.json --data test.npy
 xgblood bench model.json --data test.npy</code></pre>
-      <p>Prefer npx? With Node 20+ and the same Python environment active, the launcher runs the installed CLI locally. It does not install Python dependencies.</p>
+      <p>Prefer npx? Help needs only Node 20+. For verify and bench, use the active comparison environment or install <a href="https://docs.astral.sh/uv/">uv</a>. Without a matching installation, uv can download Python 3.12, XGBlood 0.1.0 and verification dependencies into an isolated environment. Set <code>XGBLOOD_PYTHON</code> to a Python executable to disable automatic setup. On macOS install libomp first.</p>
       <pre><code>npx xgblood@0.1.0 --help
 npx xgblood@0.1.0 verify model.json --data test.npy
 npx xgblood@0.1.0 bench model.json --data test.npy</code></pre>
@@ -135,7 +135,7 @@ scores = plan.predict(rows)</code></pre>
       <p>For a correctness check alone, use <code>xgblood verify</code> with the same arguments. Add <code>--all-trees</code> to ignore early stopping or <code>--missing -999</code> for a custom missing value. Sparse inputs use SciPy CSR files saved as <code>.npz</code>.</p>
     </section>
   </main>
-  <footer id="support"><a href="https://context.dev">Contact Context for help ↗</a><a href="https://context.dev">Context.dev ↗</a> <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></footer>
+  <footer id="support"><a href="https://context.dev">Contact Context for help ↗</a> <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></footer>
   <dialog aria-label="XGBlood demo">
     <button id="close" aria-label="Close video">Close ×</button>
     <video controls playsinline preload="none" src="xgblood.mp4" aria-label="Load the flight delay model and compare median prediction times"></video>
