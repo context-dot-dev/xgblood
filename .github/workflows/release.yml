@@ -1,0 +1,90 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing vX.Y.Z tag (v0.1.0 rebuilds from main)
+        required: true
+        type: string
+      target:
+        description: Registries missing this version
+        type: choice
+        options: [both, pypi, npm]
+        required: true
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  build:
+    if: github.repository == 'context-dot-dev/xgblood' && github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        os: [linux, macos]
+    runs-on: ${{ matrix.os == 'macos' && 'macos-15' || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      BENCH: 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require matching tag at dispatch commit except first registry bootstrap
+        shell: bash
+        run: |
+          set -eu
+          [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tagged=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          if [[ $RELEASE_TAG == v0.1.0 ]]; then
+            git diff --exit-code "$tagged" HEAD -- src inference/arrays.c xgblood
+          else
+            test "$tagged" = "$GITHUB_SHA"
+          fi
+      - uses: ./.github/actions/check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wheel-${{ matrix.os }}
+          path: packages/*.whl
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: matrix.os == 'linux'
+        with:
+          name: launcher
+          path: tarball/*.tgz
+          if-no-files-found: error
+  pypi:
+    needs: build
+    if: inputs.target != 'npm'
+    environment: pypi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: wheel-*
+          merge-multiple: true
+          path: dist
+      - run: test "$(find dist -name '*.whl' | wc -l)" -eq 2
+      - uses: pypa/gh-action-pypi-publish@76f52bc884231f62b9a034ebfe128415bbaabdfc
+        with:
+          attestations: false
+  npm:
+    needs: [build, pypi]
+    if: always() && !cancelled() && needs.build.result == 'success' && (inputs.target == 'npm' || (inputs.target == 'both' && needs.pypi.result == 'success'))
+    environment: npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: launcher
+          path: dist
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.22.1'
+      - run: npm publish dist/*.tgz --ignore-scripts --access public --provenance=false

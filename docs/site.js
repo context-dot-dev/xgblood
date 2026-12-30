@@ -166,3 +166,24 @@ byId("play").onclick = () => {
 }
 byId("close").onclick = () => dialog.close()
 dialog.onclose = () => video.pause()
+
+for (const block of document.querySelectorAll("pre")) {
+  const button = document.createElement("button")
+  button.className = "copy"
+  button.textContent = "Copy"
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(block.textContent)
+      button.textContent = "Copied"
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(block)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      button.textContent = "Selected — copy manually"
+    }
+    setTimeout(() => { button.textContent = "Copy" }, 2500)
+  }
+  block.after(button)
+}

@@ -1,0 +1,36 @@
+name: Prediction mismatch
+description: Submit a sanitized prediction mismatch
+body:
+  - type: markdown
+    attributes:
+      value: "No private data, model files, sensitive logs or credentials. Follow SECURITY.md for vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "XGBlood and XGBoost versions"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Platform, CPU, Python and NumPy versions"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Model type, objective and early stopping settings"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Input format, dtype and missing values"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Numerical differences including margins, max absolute and relative errors and tolerance"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Minimal synthetic reproduction"
+    validations:
+      required: true

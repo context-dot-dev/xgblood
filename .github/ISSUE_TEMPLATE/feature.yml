@@ -1,0 +1,21 @@
+name: Feature request
+description: Submit a sanitized feature request
+body:
+  - type: markdown
+    attributes:
+      value: "No private data, model files, sensitive logs or credentials. Follow SECURITY.md for vulnerabilities."
+  - type: textarea
+    attributes:
+      label: "Use case and constraints"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Proposed behavior"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: "Alternatives considered"
+    validations:
+      required: true

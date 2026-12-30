@@ -6,9 +6,12 @@ build-backend = "setuptools.build_meta"
 name = "xgblood"
 version = "0.1.0"
 description = "CPU prediction for XGBoost tree ensembles in Blood"
+readme = "PACKAGE.md"
+authors = [{name = "Context.dev"}]
+classifiers = ["Programming Language :: Python :: 3.12", "Programming Language :: Python :: Implementation :: CPython", "Operating System :: MacOS", "Operating System :: POSIX :: Linux"]
 requires-python = ">=3.12"
 license = "Apache-2.0"
-license-files = ["LICENSE", "XGBOOST-LICENSE", "BLOOD-LICENSE"]
+license-files = ["LICENSE", "XGBOOST-LICENSE", "BLOOD-LICENSE", "THIRD-PARTY.md"]
 dependencies = ["numpy>=2"]
 
 [project.scripts]
@@ -16,3 +19,14 @@ xgblood = "xgblood.cli:main"
 
 [tool.setuptools]
 packages = ["xgblood", "xgblood.inference"]
+
+[project.optional-dependencies]
+verify = [
+  "xgboost-cpu==3.5.0; sys_platform == 'linux'",
+  "xgboost==3.5.0; sys_platform == 'darwin'",
+]
+
+[project.urls]
+Homepage = "https://xgblood.context.dev"
+Documentation = "https://xgblood.context.dev/#build"
+Support = "https://xgblood.context.dev/#support"

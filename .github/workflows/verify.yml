@@ -1,0 +1,26 @@
+name: Verify
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      benchmark:
+        type: boolean
+        default: false
+        description: Time the small synthetic example
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Linux verification
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/check
+        env:
+          BENCH: ${{ inputs.benchmark || 'false' }}
